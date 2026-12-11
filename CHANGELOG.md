@@ -11,5 +11,6 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Estado de implementación y endpoints de planes y autenticación.
 
 ### Cambiado
+- El agente fusiona en local la rama de tarea en `release` y `snapshot` y hace push tras el OK del responsable (guía §2.1, ADR-016).
 - Flujo de ramas en `docs/10-repositorios.md` y loop de trabajo en `docs/13-desarrollo-agentico.md`.
 - Estado de implementación con las ramas `v0.1.0` y el problema de la dependencia del contrato.

@@ -39,7 +39,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 2. Revisar el diff del workflow y del `AGENTS.md`.
 
 **Changelog**: sección `[0.2.0]` completa (es la primera).
-**Pasos manuales después**: merge a snapshot y release; **crear y subir el tag `v0.2.0`** sobre `v0.1.0/release`.
+**Pasos manuales después**: ya hecho — tag `v0.2.0` creado el 2026-12-11 (y contrato fijado a `v0.2.0` en api y app).
 
 ---
 
@@ -191,7 +191,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 **Verificación manual**: `pnpm test` y revisar el diff de `dist/index.d.ts`.
 
 **Changelog**: `[0.3.0] Añadido — Esquemas de organización y paginación (T08).`
-**Pasos manuales después**: merge + **tag `v0.3.0`**.
+**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.3.0`** sobre `v‹ver›/release`.
 
 ---
 
@@ -314,7 +314,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 **Verificación manual**: revisar `dist/index.d.ts` y la sección de errores de `docs/contract.md`.
 
 **Changelog**: `[0.4.0] Añadido — Esquemas de recuperación, verificación, MFA, sesiones, términos e invitaciones (T14).`
-**Pasos manuales después**: merge + **tag `v0.4.0`**.
+**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.4.0`** sobre `v‹ver›/release`.
 
 ---
 

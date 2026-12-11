@@ -1,6 +1,6 @@
 # Guía de implementación paso a paso
 
-Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que la haga **un agente con contexto nuevo** en **un solo repositorio**, la pruebes en local y la fusiones tú. Las fichas de cada tarea están en:
+Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que la haga **un agente con contexto nuevo** en **un solo repositorio**, la pruebes en local y, con tu OK, **el propio agente la fusione en local** en `release` y `snapshot` y haga `git push`. Las fichas de cada tarea están en:
 
 | Fase | Fichero | Tareas |
 |---|---|---|
@@ -22,18 +22,18 @@ flowchart LR
     D --> E[Comprobaciones automáticas<br/>en verde]
     E --> F[Tú: verificación manual<br/>de la ficha]
     F -->|Falla| D
-    F -->|OK| G[Agente: commit y push de la rama]
-    G --> H[Tú: merge a v‹ver›/snapshot<br/>y a v‹ver›/release]
-    H --> I[Pasos manuales de la ficha<br/>p. ej. tag del contrato]
-    I --> J[Marcar ✅ en el tablero §7]
-    J --> A
+    F -->|OK| G[Agente: commit de la rama]
+    G --> H[Agente: merge local en v‹ver›/release<br/>y v‹ver›/snapshot + git push §2.1]
+    H --> J[Agente: marca ✅ en el tablero §7]
+    J --> I[Tú: pasos manuales de la ficha<br/>p. ej. tag del contrato]
+    I --> A
 ```
 
 Reglas del ciclo:
 
 1. **Una tarea = un repo = una rama = una sesión de agente.** Cuando acaba, se cierra la sesión; la siguiente tarea empieza con contexto limpio.
-2. El agente **nunca** fusiona en `snapshot`/`release`/`main`, ni crea tags, ni hace push forzado. Eso lo haces tú.
-3. Las tareas que tocan varios repos se encadenan: **contrato → (tú fusionas y etiquetas) → api → app**.
+2. Cuando todo funciona (comprobaciones automáticas en verde **y** tu OK a la verificación manual), el agente fusiona la rama de la tarea en `release` y en `snapshot` **en local** y hace `git push` (§2.1). Nunca toca `main`, nunca crea tags y nunca hace push forzado.
+3. Las tareas que tocan varios repos se encadenan: **contrato → (el agente fusiona; tú creas el tag) → api → app**.
 4. Si una tarea resulta más grande de lo previsto, el agente se detiene, propone cómo partirla y espera.
 5. Si falta contexto o hay una decisión de producto, el agente la registra en [docs/17](../docs/17-riesgos-y-preguntas-abiertas.md) (en un PR de `valeQR-docs`) o pregunta; no inventa requisitos.
 
@@ -41,8 +41,8 @@ Reglas del ciclo:
 
 | Rama | Para qué | Quién escribe |
 |---|---|---|
-| `v‹ver›/release` | Versión estable en curso. **Base de todas las ramas de tarea** | Solo tú (merge) |
-| `v‹ver›/snapshot` | Integración / pruebas (futuro despliegue automático a staging) | Solo tú (merge) |
+| `v‹ver›/release` | Versión estable en curso. **Base de todas las ramas de tarea** | Solo merges: el agente al terminar la tarea (§2.1) |
+| `v‹ver›/snapshot` | Integración / pruebas (futuro despliegue automático a staging) | Solo merges: el agente al terminar la tarea (§2.1) |
 | `v‹ver›/feat/‹titulo›` | Funcionalidad nueva | Agente |
 | `v‹ver›/fix/‹titulo›` | Corrección | Agente |
 | `v‹ver›/refactor/‹titulo›` | Cambio sin funcionalidad nueva (también tareas de mantenimiento: changelog, CI, dependencias, tests) | Agente |
@@ -52,9 +52,30 @@ Reglas del ciclo:
 - `‹titulo›` en kebab-case, en español, corto (`recuperar-password`, `sedes-ui`). La ficha propone uno.
 - Para **cerrar una versión** (decisión tuya): fusionar `v‹ver›/release` en `main`, etiquetar `v‹ver›` en los repos de código (salvo el contrato, ver abajo), mover `[Unreleased]` del CHANGELOG a `[‹ver›]` y crear `v‹ver+1›/release` y `v‹ver+1›/snapshot` desde `main`.
 
+### 2.1 Merge y push al terminar una tarea (lo hace el agente)
+
+Solo con las comprobaciones automáticas en verde y tu OK a la verificación manual:
+
+```bash
+cd valeQR-‹repo›
+RAMA=v‹ver›/‹tipo›/‹titulo›
+git fetch origin
+git checkout v‹ver›/release  && git pull --ff-only && git merge --no-ff "$RAMA" -m "Merge $RAMA (T‹NN›)"
+git checkout v‹ver›/snapshot && git pull --ff-only && git merge --no-ff "$RAMA" -m "Merge $RAMA (T‹NN›)"
+git checkout v‹ver›/release  # repetir las comprobaciones automáticas de §4 sobre el resultado
+git push origin "$RAMA" v‹ver›/release v‹ver›/snapshot
+```
+
+- **Conflicto** en cualquiera de los dos merges → `git merge --abort`, no se sube nada y el agente te explica el conflicto y espera.
+- Si las comprobaciones fallan en `release` tras el merge → no se hace push; se corrige en la rama de la tarea y se repite.
+- **Push rechazado** (protección de rama, no fast-forward) → el agente para y te lo cuenta; nunca `--force`.
+- La rama de la tarea se conserva (no se borra).
+- Después, el agente marca la tarea como ✅ en el tablero §7 de `valeQR-docs` (commit directo en `v‹ver›/release` y `v‹ver›/snapshot` de docs, con push).
+- Si tienes ramas protegidas en GitHub que exigen PR, permite el push a tu usuario o quita esa regla en `release`/`snapshot`; si no, el push fallará.
+
 ### Versiones del contrato
 
-`valeQR-contract` tiene además su propia versión de paquete (`package.json` y tags `vX.Y.Z`: ya existen `v0.1.0`…`v0.1.2`). `api` y `app` la fijan por tag. Cada tarea del contrato sube la versión MINOR del paquete (o PATCH si es una corrección) y regenera `dist/`; **tras fusionar en `release`, tú creas el tag** que indica la ficha:
+`valeQR-contract` tiene además su propia versión de paquete (`package.json` y tags `vX.Y.Z`: ya existen `v0.1.0`…`v0.1.2`). `api` y `app` la fijan por tag. Cada tarea del contrato sube la versión MINOR del paquete (o PATCH si es una corrección) y regenera `dist/`; **cuando el agente ha fusionado en `release`, tú creas el tag** que indica la ficha:
 
 ```bash
 cd valeQR-contract && git checkout v0.1.0/release && git pull
@@ -86,8 +107,9 @@ Procedimiento obligatorio:
 6. Ejecuta las comprobaciones automáticas y deja todo en verde.
 7. Actualiza documento de contexto, docs/index.md y CHANGELOG.md ([Unreleased]).
 8. Dime exactamente cómo hacer la verificación manual de la ficha y espera mi OK.
-9. Con mi OK: commit (commits convencionales) y push de la rama. No fusiones ni crees tags.
-10. Termina con: rama, resumen, entrada de changelog, pasos manuales que me tocan y documentos de valeQR-docs que convendría actualizar.
+9. Con mi OK: commit (commits convencionales), merge local en v‹ver›/release y v‹ver›/snapshot y git push según §2.1 (si hay conflicto o el push se rechaza, para y avísame; nunca --force, nunca main, no crees tags).
+10. Marca la tarea como ✅ en el tablero §7 de valeQR-docs (commit directo en release y snapshot de docs, con push).
+11. Termina con: rama, commits de merge, resumen, entrada de changelog, pasos manuales que me tocan (p. ej. tag del contrato) y documentos de valeQR-docs que convendría actualizar.
 ```
 
 ## 4. Definición de hecho (todas las tareas)
@@ -109,6 +131,7 @@ Procedimiento obligatorio:
 - [ ] Documento de contexto e `docs/index.md` del repo actualizados (o creados desde `_template.md`).
 - [ ] `CHANGELOG.md` con la entrada en `[Unreleased]`.
 - [ ] Verificación manual de la ficha superada **por ti**.
+- [ ] Rama fusionada en `v‹ver›/release` y `v‹ver›/snapshot` y subida (§2.1); tablero actualizado.
 - [ ] Si cambia comportamiento de producto, API o modelo: aviso de qué documento de `valeQR-docs` actualizar (`08-api`, `05-modelo`, `19-estado`...).
 
 ## 5. Formato del CHANGELOG
@@ -163,9 +186,9 @@ curl -s localhost:3000/v1/me -H "Authorization: Bearer $TOKEN" | jq
 
 ## 7. Tablero de estado
 
-Marca la columna **Estado** al fusionar en `release` (⬜ pendiente · 🔄 en curso · ✅ hecha · ⏸️ aplazada). Las dependencias señalan qué tareas (y tags del contrato) deben estar fusionadas antes.
+El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente · 🔄 en curso · ✅ hecha · ⏸️ aplazada). Las dependencias señalan qué tareas (y tags del contrato) deben estar fusionadas antes.
 
-**Excepción al flujo**: actualizar este tablero (solo la columna Estado) lo haces tú con un commit directo en `valeQR-docs` sobre `v‹ver›/release` y `v‹ver›/snapshot`; no necesita rama de tarea.
+**Excepción al flujo**: actualizar este tablero (solo la columna Estado) se hace con un commit directo en `valeQR-docs` sobre `v‹ver›/release` y `v‹ver›/snapshot`; no necesita rama de tarea.
 
 ### Fase 1 — Cierre de cimientos
 
@@ -303,5 +326,5 @@ Para añadir tareas nuevas, copia este bloque en el fichero de su fase y añade 
 1. …
 
 **Changelog**: `Añadido — …`
-**Pasos manuales después**: merge a snapshot y release (+ tag si es el contrato).
+**Pasos manuales después**: tag si es el contrato (el merge lo hace el agente, §2.1).
 ```

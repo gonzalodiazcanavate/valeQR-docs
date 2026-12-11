@@ -30,7 +30,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 **Verificación manual**: revisar `dist/index.d.ts`.
 **Changelog**: `[0.5.0] Añadido — Esquemas de organización, miembros, sedes, invitaciones y plataforma (T24).`
-**Pasos manuales después**: merge + **tag `v0.5.0`**.
+**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.5.0`** sobre `v‹ver›/release`.
 
 ---
 
@@ -379,7 +379,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - No: cambiar el formato de QR existente (si hace falta, ADR).
 **Verificación manual**: revisar `dist/index.d.ts`.
 **Changelog**: `[0.6.0] Añadido — Esquemas de tickets, QR y canje (T45).`
-**Pasos manuales después**: merge + **tag `v0.6.0`**.
+**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.6.0`** sobre `v‹ver›/release`.
 
 ---
 
@@ -645,7 +645,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Alcance**
 - Sí: filtros comunes (`from`, `to`, `granularity` día/semana/mes, `location_id`, `employee_id`, `client_id`, `ticket_type_id`) y respuestas de `stats/me`, `stats/employee`, `stats/overview`, `stats/clients`, `stats/employees` (series temporales y rankings). Versión `0.7.0`.
 **Changelog**: `[0.7.0] Añadido — Esquemas de estadísticas (T64).`
-**Pasos manuales después**: merge + **tag `v0.7.0`**.
+**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.7.0`** sobre `v‹ver›/release`.
 
 ---
 

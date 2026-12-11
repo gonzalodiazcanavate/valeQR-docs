@@ -76,7 +76,7 @@ flowchart TD
     G --> H[8. Abre PR con plantilla]
     H --> I[9. CI + Security Reviewer + QA]
     I -->|Hallazgos| E
-    I -->|OK| J[10. Humano verifica en local y fusiona en snapshot y release]
+    I -->|OK| J[10. Humano verifica en local; el agente fusiona en release y snapshot y hace push]
     J --> K[11. Deploy staging desde snapshot]
     K --> L[12. Humano valida; tag para prod]
 ```
