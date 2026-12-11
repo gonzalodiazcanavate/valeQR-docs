@@ -53,7 +53,7 @@ Punto de entrada. Cada fila indica qué funcionalidad/tema cubre cada documento.
 
 | Recurso | Ubicación |
 |---|---|
-| `AGENTS.md`, `index.md` y documento de contexto para cada repo de código | [templates/repo/](templates/repo/) |
+| `AGENTS.md`, `CHANGELOG.md`, plantilla de PR, `index.md` y documento de contexto para cada repo de código | [templates/repo/](templates/repo/) |
 | Definiciones de agentes (`*.agent.md`) | [templates/agents/](templates/agents/) |
-| Skills (`SKILL.md`) | [templates/skills/](templates/skills/) |
+| Skills (`SKILL.md`, incl. `release` para cerrar versión) | [templates/skills/](templates/skills/) |
 | Logo y marca (SVG) | [assets/](assets/) |
