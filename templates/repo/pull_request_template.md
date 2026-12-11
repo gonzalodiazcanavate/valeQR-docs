@@ -1,3 +1,6 @@
+## Tarea
+T‹NN› (ID de `valeQR-docs/implementacion/`)
+
 ## Qué y por qué
 <!-- Resumen del cambio y motivo -->
 
@@ -19,6 +22,7 @@
 ## Checklist
 - [ ] Lint, tipos y tests en verde
 - [ ] Contexto y `docs/index.md` actualizados
+- [ ] CHANGELOG actualizado (`[Unreleased]`, con el ID de la tarea)
 - [ ] Sin secretos ni datos personales reales
 - [ ] Sin dependencias nuevas, o justificadas arriba
 - [ ] Migración reversible o expand/contract (si aplica)
