@@ -36,6 +36,7 @@ Punto de entrada. Cada fila indica qué funcionalidad/tema cubre cada documento.
 | Riesgos y preguntas abiertas (**leer primero**) | [docs/17-riesgos-y-preguntas-abiertas.md](docs/17-riesgos-y-preguntas-abiertas.md) |
 | Glosario | [docs/18-glosario.md](docs/18-glosario.md) |
 | Estado de implementación y pasos manuales pendientes | [docs/19-estado-de-implementacion.md](docs/19-estado-de-implementacion.md) |
+| **Guía de implementación paso a paso**: ciclo por tarea, ramas, changelog, prompt para agentes y tablero de tareas T00–T95 | [implementacion/README.md](implementacion/README.md) |
 
 ## Legal (borradores pendientes de revisión por asesor)
 

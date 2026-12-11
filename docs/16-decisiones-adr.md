@@ -92,3 +92,7 @@ Añade nuevas decisiones al final con ID incremental.
 ## ADR-015 — Planes por organización
 **Decisión**: cada organización tiene un plan (`basic`, `advanced`, `professional`) que limita sedes, empleados y clientes. Catálogo en `valeQR-contract`; la columna `organizations.plan` guarda solo el id. El plan lo asigna la plataforma; la aplicación sigue sin cobrar. Sustituye al criterio previo "sin campo de plan" (RF-PLAT-10 retirado).
 **Consecuencias**: los límites se aplican en servidor con bloqueo de la organización (sin carreras). Cambiar precios o límites exige nueva versión del contrato. Una bajada de plan se rechaza si el uso actual no cabe.
+
+## ADR-016 — Ramas por versión (release/snapshot) y changelog
+**Decisión**: sustituye al flujo trunk-based. Cada repo tiene `v‹ver›/release` (base de las tareas) y `v‹ver›/snapshot` (integración/staging); cada tarea va en `v‹ver›/{feat|fix|refactor}/‹titulo›` creada desde `release`, la verifica el responsable en local y, con su OK, el agente la fusiona en ambas en local y hace `git push` (cambio del 2026-12-11; antes fusionaba el responsable). Cada repo mantiene `CHANGELOG.md` (Keep a Changelog). Las ramas `v0.1.0/*` se crearon desde `main` el 2026-12-11.
+**Consecuencias**: el responsable controla todo lo que entra en cada versión; los agentes trabajan en tareas pequeñas con contexto nuevo ([guía](../implementacion/README.md)). La CI y el despliegue deben dispararse en ramas de versión (tareas T01–T04, T70). `main` solo guarda versiones cerradas.

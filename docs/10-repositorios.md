@@ -74,10 +74,21 @@ secrets/              # cifrados con sops
 
 ## Flujo de ramas y versiones
 
-- Trunk-based: `main` protegida, ramas cortas `feat/...`, `fix/...`, PR obligatorio con CI en verde.
-- Commits convencionales (`feat:`, `fix:`, `docs:`, `chore:`), versionado semántico por repo.
+Detalle operativo y ciclo por tarea en la [guía de implementación](../implementacion/README.md#2-ramas-y-versiones) (ADR-016).
+
+| Rama | Uso |
+|---|---|
+| `v‹ver›/release` | Versión estable en curso; base de todas las ramas de tarea. Solo recibe merges de ramas de tarea |
+| `v‹ver›/snapshot` | Integración y pruebas; desplegará a staging. Solo recibe merges de ramas de tarea |
+| `v‹ver›/feat/‹titulo›` · `v‹ver›/fix/‹titulo›` · `v‹ver›/refactor/‹titulo›` | Una por tarea, creada desde `v‹ver›/release` por el agente |
+| `main` | Histórico de versiones cerradas |
+
+- `‹ver›` es la versión en curso de la línea de releases (hoy `0.1.0`), común a los cinco repos; no sube por tarea.
+- Con las comprobaciones en verde y el OK del responsable a la verificación manual, el **agente** fusiona la rama de tarea en `release` y en `snapshot` en local y hace `git push` ([procedimiento](../implementacion/README.md#21-merge-y-push-al-terminar-una-tarea-lo-hace-el-agente)). No toca `main`, no crea tags y nunca fuerza el push.
+- Cada repo tiene `CHANGELOG.md` (Keep a Changelog); cada tarea añade su entrada en `[Unreleased]`.
+- Commits convencionales (`feat:`, `fix:`, `docs:`, `refactor:`), versionado semántico por repo.
 - `valeQR-contract` etiqueta versiones `vMAJOR.MINOR.PATCH` y los consumidores las fijan; cambios incompatibles requieren `MAJOR` y `API v2` o campo opcional.
-- Entornos: PR → CI; `main` → `staging` automático; tag `vX.Y.Z` → `prod` con aprobación manual.
+- Entornos: PR y ramas de versión → CI; `v‹ver›/snapshot` → `staging` automático (cuando exista, T70); tag `vX.Y.Z` creado en `v‹ver›/release` → `prod` con aprobación manual.
 - Apps móviles: versión de store independiente (`versionName`/`CFBundleShortVersionString`), con versión mínima soportada controlada desde `/v1/app-config`.
 
 ## Plantilla mínima de CI (por repo)

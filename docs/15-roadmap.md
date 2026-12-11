@@ -1,6 +1,6 @@
 # 15 — Roadmap
 
-Por fases y con criterios de salida (sin estimaciones temporales).
+Por fases y con criterios de salida (sin estimaciones temporales). El desglose en tareas para agentes de las fases 1–3 está en la [guía de implementación](../implementacion/README.md).
 
 ## Fase 0 — Documentación y fundamentos (completada)
 
