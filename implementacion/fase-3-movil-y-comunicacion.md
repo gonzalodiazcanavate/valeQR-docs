@@ -17,7 +17,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 **Alcance**
 - Sí: notificación (tipo, título, cuerpo, enlace, `read_at`), tipos de evento SSE (`ticket.redeemed`, `ticket.granted`, `notification.created`, `message.created`), dispositivo push (registro), conversación (categoría `question`/`complaint`, estado, referencia opcional a ticket/canje), mensaje (texto ≤ 2000), perfil (`PATCH /me`: nombre, teléfono, idioma), cambio de email y de contraseña, borrado de cuenta (confirmación con contraseña). Versión `0.8.0`.
 **Changelog**: `[0.8.0] Añadido — Esquemas de notificaciones, SSE, mensajería y perfil (T75).`
-**Pasos manuales después**: merge + **tag `v0.8.0`**.
+**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.8.0`** sobre `v‹ver›/release`.
 
 ---
 
