@@ -200,7 +200,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T03 | app | Fijar contrato `v0.2.0`, CHANGELOG, CI y AGENTS | T01 (tag `v0.2.0`) | ✅ |
 | T04 | infra | CHANGELOG, CI por ramas de versión, AGENTS | T00 | ✅ |
 | T05 | docs | Plantillas (`AGENTS.md`, PR) con el nuevo flujo | T00 | ✅ |
-| T06 | api | CORS restringido por configuración | T02 | ⬜ |
+| T06 | api | CORS restringido por configuración | T02 | ✅ |
 | T07 | app | TanStack Router con rutas protegidas | T03 | ⬜ |
 | T08 | contract | Esquemas de organización (recurso, listados) → `v0.3.0` | T01 | ⬜ |
 | T09 | app | Usar los esquemas de organización del contrato | T07, T08 (tag `v0.3.0`) | ⬜ |
