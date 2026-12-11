@@ -211,7 +211,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T19 | api | Términos y privacidad: versión vigente, aceptación, guardia | T14 | ✅ |
 | T20 | app | Pantallas de recuperación de contraseña y verificación de email | T07, T15, T16 | ✅ |
 | T21 | app | MFA: segundo paso del login y alta TOTP | T07, T17b | ✅ |
-| T22 | app | Aceptación de términos y gestión de sesiones | T07, T18, T19 | ⬜ |
+| T22 | app | Aceptación de términos y gestión de sesiones | T07, T18, T19 | ✅ |
 | T23 | api | MFA reciente obligatorio en rutas de plataforma | T17b, T21 | ⬜ |
 
 ### Fase 2 — Núcleo del producto
