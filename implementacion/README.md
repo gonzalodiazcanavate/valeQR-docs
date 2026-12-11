@@ -203,7 +203,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T06 | api | CORS restringido por configuración | T02 | ✅ |
 | T07 | app | TanStack Router con rutas protegidas | T03 | ✅ |
 | T08 | contract | Esquemas de organización (recurso, listados) → `v0.3.0` | T01 | ✅ |
-| T09 | app | Usar los esquemas de organización del contrato | T07, T08 (tag `v0.3.0`) | ⬜ |
+| T09 | app | Usar los esquemas de organización del contrato | T07, T08 (tag `v0.3.0`) | ✅ (contrato por SHA) |
 | T10 | api | Respuestas de plataforma validadas con el contrato + paginación por cursor | T08 (tag `v0.3.0`) | ⬜ |
 | T11 | api | Worker pg-boss (proceso, cola, job de ejemplo) | T02 | ✅ |
 | T12 | infra | Servicio worker en Compose y Mailpit en dev | T04, T11 | ✅ |
