@@ -207,7 +207,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T10 | api | Respuestas de plataforma validadas con el contrato + paginación por cursor | T08 (tag `v0.3.0`) | ⬜ |
 | T11 | api | Worker pg-boss (proceso, cola, job de ejemplo) | T02 | ✅ |
 | T12 | infra | Servicio worker en Compose y Mailpit en dev | T04, T11 | ✅ |
-| T13 | api | Módulo de email (SMTP, plantillas, job `email.send`) | T11, T12 | ⬜ |
+| T13 | api | Módulo de email (SMTP, plantillas, job `email.send`) | T11, T12 | ✅ |
 | T14 | contract | Esquemas de auth II (recuperación, verificación, MFA, sesiones, términos, invitación) → `v0.4.0` | T08 | ⬜ |
 | T15 | api | Recuperación de contraseña | T13, T14 (tag `v0.4.0`) | ⬜ |
 | T16 | api | Verificación de email | T15 | ⬜ |
