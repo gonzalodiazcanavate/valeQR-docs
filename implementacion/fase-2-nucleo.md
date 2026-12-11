@@ -1,0 +1,778 @@
+# Fase 2 — Núcleo del producto (T24–T74)
+
+Objetivo: organizaciones, miembros y sedes; tickets, QR y canje; estadísticas; staging. Salida: criterios 1–5 del [BRD](../docs/01-brd.md) en staging. Proceso general en [README.md](README.md).
+
+Todas las tareas de API de esta fase cumplen siempre:
+- Rutas `/v1/orgs/{orgId}/...` pasan por el contexto de organización de T25 y por `withTenant`.
+- Cada endpoint nuevo tiene tests de **rol** (matriz de [02](../docs/02-usuarios-y-roles.md)) y de **aislamiento** (org A no ve ni toca org B).
+- Acciones sensibles → `audit_log`. Límites de plan → `PLAN_LIMIT_REACHED`.
+- Skill `new-endpoint` (y `new-migration` si hay cambios de BD).
+
+Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin conexión; textos en `i18n`; accesibilidad AA; elementos táctiles ≥ 44 px; tests de la pantalla.
+
+---
+
+## Organizaciones, miembros y sedes
+
+### T24 — Contrato: miembros, sedes, invitaciones y ajustes → `v0.5.0`
+
+- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-miembros-sedes`
+- **Depende de**: T14
+- **Requisitos**: RF-ORG-01..04, 06, 07, 09..11, RF-PLAT-02, 04, 05 · **Leer**: `docs/contract.md` · `valeQR-docs/docs/05-modelo-de-dominio.md`, `08-api.md` (Organización, Plataforma)
+
+**Alcance**
+- Sí: esquemas de respuesta y petición para: organización vista por miembro y ajustes (`PATCH`: nombre, zona horaria, `require_mfa`, `allow_static_qr`, caducidad por defecto), plan con uso (`limits`, `usage`), sede, miembro (usuario + rol + estado + sedes), alta manual de miembro, cambio de rol/estado, asignación de sedes, invitación (crear, listar, respuesta), invitación de plataforma (`org_onboarding`), usuario de plataforma y su `PATCH`, entrada de auditoría y filtros. Versión `0.5.0`.
+- No: api/app.
+
+**Criterios de aceptación**
+- [ ] Cubre todos los endpoints de Organización de `08-api.md`.
+- [ ] Longitudes máximas y enums del contrato (roles, estados).
+
+**Verificación manual**: revisar `dist/index.d.ts`.
+**Changelog**: `[0.5.0] Añadido — Esquemas de organización, miembros, sedes, invitaciones y plataforma (T24).`
+**Pasos manuales después**: merge + **tag `v0.5.0`**.
+
+---
+
+### T25 — API: contexto de organización y `GET /orgs/{orgId}`
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/contexto-organizacion`
+- **Depende de**: T24 (tag `v0.5.0`)
+- **Requisitos**: RNF-SEC-02, RF-PLAT-03 · **Leer**: `docs/data-and-tenancy.md`, `docs/auth.md` · `valeQR-docs/docs/02-usuarios-y-roles.md`, `06-arquitectura.md` (multi-tenancy)
+
+**Alcance**
+- Sí: contrato a `v0.5.0`. Plugin/guardia `orgContext(minRole)`: valida `orgId`, membership activa del usuario, rol mínimo (`client < employee < org_admin`), organización `suspended` → `ORG_SUSPENDED` (403), `closed` → 404; expone `request.org` y ejecuta el handler con `withTenant({ orgId, userId })`. Aplica también `requireTermsAccepted` (T19). `GET /v1/orgs/{orgId}` (cualquier miembro). `GET /v1/me/memberships`.
+- No: ajustes (T26).
+
+**Criterios de aceptación**
+- [ ] Tests: no miembro → 404 (no filtra existencia), miembro `removed`/`suspended` → 404/403, org suspendida → `ORG_SUSPENDED`, cada rol accede según mínimo.
+- [ ] Nuevo `docs/org-context.md` en el índice.
+
+**Verificación manual**: crear una org y un `org_admin` en BD (o con T28 si ya existe), login y `GET /v1/orgs/<id>`; con otro usuario → 404.
+
+**Changelog**: `Añadido — Contexto de organización por petición y GET /v1/orgs/{orgId} (T25).`
+
+---
+
+### T26 — API: ajustes de organización y plan con uso
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/ajustes-organizacion`
+- **Depende de**: T25
+- **Requisitos**: RF-ORG-06, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md`
+
+**Alcance**
+- Sí: `PATCH /v1/orgs/{orgId}` (`org_admin`; campos en `organizations` y `settings`), `GET /v1/orgs/{orgId}/plan` (plan, límites y uso actual de sedes, empleados y clientes). Auditoría `organization.settings_changed`.
+- No: logo (subida de ficheros, aplazado).
+
+**Criterios de aceptación**
+- [ ] Zona horaria validada (IANA). Empleado o cliente → `FORBIDDEN_ROLE`.
+
+**Verificación manual**: `PATCH` con `{"timezone":"Atlantic/Canary"}` y comprobar `GET`; `GET /plan` con números coherentes con la BD.
+**Changelog**: `Añadido — Ajustes de organización y consulta de plan y uso (T26).`
+
+---
+
+### T27 — API: aceptar invitación
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/aceptar-invitacion`
+- **Depende de**: T25
+- **Requisitos**: RF-AUTH-01, RF-AUTH-08, RF-AUD-01 · **Leer**: `docs/auth.md`, `docs/plans.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, ADR-013
+
+**Alcance**
+- Sí: servicio `createInvitation(...)` (token aleatorio, solo hash en BD) usado por T28 y T33. `GET /v1/auth/invitations/{token}` (organización, rol, email enmascarado; rate limit). `POST /v1/auth/invitations/{token}/accept`: sin sesión → crea usuario (nombre, contraseña, aceptación de términos) y membership; con sesión del mismo email → añade membership. `kind = org_onboarding` crea además la organización pendiente (ver T28). Comprueba límite del plan. Un solo uso, caducada o revocada → `INVITATION_INVALID` (410). Email del usuario queda verificado al aceptar.
+- No: crear invitaciones por HTTP (T28, T33).
+
+**Criterios de aceptación**
+- [ ] Tests: nueva cuenta, cuenta existente, email distinto al de la sesión, reutilizada, caducada, revocada, límite de plan, concurrencia (dos aceptaciones simultáneas → una).
+
+**Verificación manual**: generar una invitación con un script de desarrollo documentado (`pnpm dev:invite <orgId> <email> <rol>`), `GET` y `POST accept` con curl, y login con la cuenta creada.
+**Changelog**: `Añadido — Aceptación de invitaciones (T27, RF-AUTH-01, RF-AUTH-08).`
+
+---
+
+### T28 — API: invitación de organización desde plataforma
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/invitacion-plataforma`
+- **Depende de**: T13, T27
+- **Requisitos**: RF-PLAT-01, RF-PLAT-02 · **Leer**: `docs/platform-orgs.md`, `docs/email.md`
+
+**Alcance**
+- Sí: `POST /v1/platform/org-invitations` (email del futuro admin + datos de la org) → invitación `org_onboarding` y email. Al aceptarla se crea la org (si no existía) y el primer `org_admin`. Alta manual: `POST /v1/platform/orgs` acepta `admin_email` opcional y crea la invitación de `org_admin` de esa org. `GET /v1/platform/org-invitations`. La respuesta incluye el enlace para compartirlo a mano (R9).
+- No: UI (T43).
+
+**Criterios de aceptación**
+- [ ] Tests del flujo completo hasta que el nuevo admin hace `GET /v1/orgs/{orgId}`.
+
+**Verificación manual**: crear invitación con curl, abrir el email en Mailpit, aceptar con curl y entrar con el nuevo admin.
+**Changelog**: `Añadido — Alta de organizaciones por invitación (T28, RF-PLAT-01, RF-PLAT-02).`
+
+---
+
+### T29 — API: sedes
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/sedes`
+- **Depende de**: T25
+- **Requisitos**: RF-ORG-09, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md`
+
+**Alcance**
+- Sí: `GET /v1/orgs/{orgId}/locations` (cualquier miembro, solo activas salvo `org_admin` con `?include_inactive=true`), `POST` y `PATCH /{id}` (`org_admin`; nombre, dirección, `active`). Límite de plan en alta y reactivación.
+- No: asignación (T32).
+
+**Criterios de aceptación**
+- [ ] No se puede desactivar la última sede activa (error de validación documentado).
+
+**Verificación manual**: crear sedes hasta el límite del plan `basic` (1) y comprobar `PLAN_LIMIT_REACHED`.
+**Changelog**: `Añadido — Gestión de sedes (T29, RF-ORG-09).`
+
+---
+
+### T30 — API: miembros (listado y alta manual)
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/miembros-alta`
+- **Depende de**: T25
+- **Requisitos**: RF-ORG-01, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md` · `valeQR-docs/docs/02-usuarios-y-roles.md` (Q13: qué ve un empleado)
+
+**Alcance**
+- Sí: `GET /v1/orgs/{orgId}/members?role=&q=&cursor=` (`org_admin` todos; `employee` solo `role=client` con nombre, email y teléfono). `POST /members` (`org_admin`): email existente → añade membership; nuevo → crea usuario sin contraseña y envía invitación para fijarla (reutiliza T27/T13 si ya están; si no, deja el usuario sin contraseña y documenta). Límite de plan.
+- No: cambio de rol ni baja (T31).
+
+**Criterios de aceptación**
+- [ ] Empleado no ve empleados ni admins; cliente → `FORBIDDEN_ROLE`.
+- [ ] Búsqueda por nombre o email, paginada.
+
+**Verificación manual**: alta de un cliente y un empleado con curl; listar como empleado → solo clientes.
+**Changelog**: `Añadido — Listado y alta manual de miembros (T30, RF-ORG-01).`
+
+---
+
+### T31 — API: miembros (cambio de rol y baja)
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/miembros-rol-baja`
+- **Depende de**: T30
+- **Requisitos**: RF-ORG-03, RF-ORG-04 · **Leer**: `docs/members.md` (creado en T30)
+
+**Alcance**
+- Sí: `PATCH /members/{userId}` (rol, estado `active`/`suspended`) y `DELETE /members/{userId}` (baja lógica: `removed`, `removed_at`; revoca acceso a la org). Regla del último admin → `LAST_ADMIN` (409) con bloqueo para evitar carreras. Límites de plan al cambiar de rol (p. ej. cliente → empleado). Auditoría.
+- No: borrar usuarios.
+
+**Criterios de aceptación**
+- [ ] Test concurrente: dos admins se degradan a la vez → al menos uno queda.
+- [ ] Un miembro dado de baja no accede (`404` en la org).
+
+**Verificación manual**: intentar degradar al único admin → 409; cambiar un cliente a empleado y comprobar `GET /v1/me/memberships` de ese usuario.
+**Changelog**: `Añadido — Cambio de rol y baja de miembros con regla del último admin (T31).`
+
+---
+
+### T32 — API: asignación de empleados a sedes
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/miembros-sedes`
+- **Depende de**: T29, T30
+- **Requisitos**: RF-ORG-10, RF-RDM-11 · **Leer**: `docs/members.md`, `docs/redemptions.md`
+
+**Alcance**
+- Sí: `PUT /members/{userId}/locations` (`org_admin`; lista completa de sedes activas; solo para `employee` u `org_admin`). Las sedes asignadas aparecen en el miembro y en `GET /v1/me/memberships`.
+- No: lógica de canje.
+
+**Criterios de aceptación**
+- [ ] Sede de otra organización → error; asignar a un cliente → error.
+
+**Verificación manual**: asignar dos sedes a un empleado y comprobarlo en su `/v1/me/memberships`.
+**Changelog**: `Añadido — Asignación de empleados a sedes (T32, RF-ORG-10).`
+
+---
+
+### T33 — API: invitaciones de organización
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/invitaciones-organizacion`
+- **Depende de**: T13, T27
+- **Requisitos**: RF-ORG-02, RF-ORG-07 · **Leer**: `docs/auth.md`, `docs/email.md`, `docs/members.md`
+
+**Alcance**
+- Sí: `GET/POST /v1/orgs/{orgId}/invitations` (rol, email, caducidad configurable 1–30 días), `DELETE /{id}` (revocar), `POST /{id}/resend` (nuevo token, invalida el anterior, rate limit). Email por cola. Comprueba límite de plan contando invitaciones pendientes como plazas reservadas (documentar decisión).
+- No: UI (T42).
+
+**Criterios de aceptación**
+- [ ] Revocada o reenviada → el token anterior da `INVITATION_INVALID`.
+
+**Verificación manual**: invitar un empleado, reenviar, comprobar en Mailpit que el primer enlace ya no vale y el segundo sí.
+**Changelog**: `Añadido — Invitaciones de organización (T33, RF-ORG-02, RF-ORG-07).`
+
+---
+
+### T34 — API: usuarios de plataforma
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/plataforma-usuarios`
+- **Depende de**: T17, T24
+- **Requisitos**: RF-PLAT-04, RF-PLAT-05 · **Leer**: `docs/platform-orgs.md`, `docs/auth.md`
+
+**Alcance**
+- Sí: `GET /v1/platform/users?q=&cursor=` y `GET /{id}` (con memberships), `PATCH /{id}`: bloquear/desbloquear (revoca sesiones), forzar cambio de contraseña (envía enlace de recuperación), resetear MFA. Auditoría de cada acción.
+- No: suplantación (fase 5).
+
+**Criterios de aceptación**
+- [ ] Usuario bloqueado no puede usar sesiones existentes.
+
+**Verificación manual**: bloquear un usuario con curl y comprobar que su token da 401.
+**Changelog**: `Añadido — Gestión de usuarios de plataforma (T34, RF-PLAT-04, RF-PLAT-05).`
+
+---
+
+### T35 — API: auditoría de plataforma
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/plataforma-auditoria`
+- **Depende de**: T25
+- **Requisitos**: RF-PLAT-07 · **Leer**: `docs/data-and-tenancy.md`, `docs/platform-orgs.md`
+
+**Alcance**
+- Sí: `GET /v1/platform/audit?org_id=&actor_id=&action=&from=&to=&cursor=`. Sin datos sensibles en la respuesta (revisar qué guarda `audit_log.metadata`).
+- No: auditoría por organización (RF-AUD-02, fase S).
+
+**Criterios de aceptación**
+- [ ] Filtros combinables y paginación estable.
+
+**Verificación manual**: filtrar por `action=auth.login_failed` tras provocar un fallo de login.
+**Changelog**: `Añadido — Consulta de auditoría global (T35, RF-PLAT-07).`
+
+---
+
+### T36 — API: tests automáticos de aislamiento y autorización
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/refactor/tests-aislamiento-autorizacion`
+- **Depende de**: T31, T33
+- **Requisitos**: RNF-SEC-02, R2 · **Leer**: `docs/data-and-tenancy.md`, `docs/org-context.md` · `valeQR-docs/docs/14-testing-y-calidad.md` (Pruebas críticas)
+
+**Alcance**
+- Sí: semilla determinista (2 organizaciones, todos los roles, un usuario multi-org, miembro `removed`, org suspendida). Test que recorre **todas las rutas registradas** con `{orgId}` y comprueba que un usuario de la org A no lee ni escribe en la B. Matriz rol × endpoint declarativa (tabla en el test) para las rutas existentes. Un test falla si se registra una ruta con `{orgId}` que no está en la matriz.
+- No: cambiar código de producción salvo bugs que aparezcan (cada bug, su línea en el changelog `Corregido`).
+
+**Criterios de aceptación**
+- [ ] Añadir una ruta nueva sin declararla en la matriz rompe el test.
+
+**Verificación manual**: `pnpm test test/isolation` y revisar la matriz.
+**Changelog**: `Añadido — Tests automáticos de aislamiento y matriz de autorización (T36).`
+
+---
+
+### T37 — App: aceptar invitación
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/aceptar-invitacion-ui`
+- **Depende de**: T09, T27
+- **Requisitos**: RF-AUTH-01, RF-AUTH-08, RF-AUTH-10 · **Leer**: `docs/auth.md`, `docs/routing.md`
+
+**Alcance**
+- Sí: contrato a `v0.5.0`. Ruta pública `/invite/:token`: muestra organización y rol; si no hay sesión, formulario (nombre, contraseña, términos) o «ya tengo cuenta» (login y vuelta); si hay sesión con otro email, aviso. Errores `INVITATION_INVALID` claros.
+- No: deep links móviles (T93).
+
+**Verificación manual**: con una invitación generada (T27/T33), abrir el enlace de Mailpit en el navegador y completar el alta.
+**Changelog**: `Añadido — Pantalla de aceptación de invitación (T37).`
+
+---
+
+### T38 — App: selector de organización y layout por rol
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/selector-organizacion`
+- **Depende de**: T09, T25
+- **Requisitos**: RF-PLT-01 · **Leer**: `docs/dashboard.md`, `docs/shell-and-platform.md`, `docs/routing.md` · `valeQR-docs/docs/12-diseno-y-marca.md`
+
+**Alcance**
+- Sí: rutas `/o/:orgId/...`; selector de organización en el header (con rol en cada una) a partir de `/v1/me/memberships`; recordar la última; sin memberships → pantalla vacía explicativa. Navegación por rol en `nav.ts` (cliente: Mis tickets; empleado: + Escanear, Canjes; admin: + Miembros, Sedes, Tickets, Estadísticas, Ajustes) con pantallas «próximamente». `platform_admin` mantiene su dashboard.
+- No: contenido de las secciones.
+
+**Verificación manual**: un usuario con dos memberships cambia de organización y ve un menú distinto por rol.
+**Changelog**: `Añadido — Selector de organización y navegación por rol (T38).`
+
+---
+
+### T39 — App: ajustes de organización y plan
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/ajustes-organizacion-ui`
+- **Depende de**: T38, T26
+- **Requisitos**: RF-ORG-06, RF-ORG-11 · **Leer**: `docs/dashboard.md`
+
+**Alcance**
+- Sí: `/o/:orgId/settings` (formulario de ajustes) y tarjeta de plan con barras de uso (sedes, empleados, clientes).
+**Verificación manual**: cambiar la zona horaria y ver el uso del plan.
+**Changelog**: `Añadido — Ajustes de organización y uso del plan (T39).`
+
+---
+
+### T40 — App: sedes
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/sedes-ui`
+- **Depende de**: T38, T29
+- **Requisitos**: RF-ORG-09
+
+**Alcance**
+- Sí: `/o/:orgId/locations`: lista, crear, editar, desactivar/reactivar con confirmación; `PLAN_LIMIT_REACHED` explicado.
+**Verificación manual**: crear y desactivar sedes desde la web.
+**Changelog**: `Añadido — Gestión de sedes (T40).`
+
+---
+
+### T41 — App: miembros
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/miembros-ui`
+- **Depende de**: T38, T31, T32
+- **Requisitos**: RF-ORG-01, 03, 04, 10
+
+**Alcance**
+- Sí: `/o/:orgId/members`: tabla con filtros por rol y búsqueda, paginación; alta manual; detalle con cambio de rol, suspender, baja (confirmación) y sedes asignadas (empleados). Mensajes para `LAST_ADMIN` y `PLAN_LIMIT_REACHED`.
+- No: invitaciones (T42).
+**Verificación manual**: alta de un cliente, pasarlo a empleado, asignarle sede y darlo de baja.
+**Changelog**: `Añadido — Gestión de miembros (T41).`
+
+---
+
+### T42 — App: invitaciones de organización
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/invitaciones-ui`
+- **Depende de**: T41, T33
+- **Requisitos**: RF-ORG-02, RF-ORG-07
+
+**Alcance**
+- Sí: pestaña «Invitaciones» en miembros: invitar (email, rol, caducidad), lista de pendientes, reenviar, revocar, copiar enlace.
+**Verificación manual**: invitar un empleado, aceptar en otra ventana privada (T37) y verlo en la lista de miembros.
+**Changelog**: `Añadido — Invitaciones desde la web (T42).`
+
+---
+
+### T43 — App: plataforma — invitar organización
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/plataforma-invitar-org-ui`
+- **Depende de**: T28 (y T09)
+- **Requisitos**: RF-PLAT-01, RF-PLAT-02 · **Leer**: `docs/dashboard.md`
+
+**Alcance**
+- Sí: en Organizaciones, «Invitar organización» (email del admin + datos) y campo opcional de email del primer admin al crear manualmente; lista de invitaciones de plataforma con enlace copiable.
+**Verificación manual**: invitar una autoescuela y completar el alta con el enlace.
+**Changelog**: `Añadido — Invitación de organizaciones desde el dashboard de plataforma (T43).`
+
+---
+
+### T44 — App: plataforma — usuarios y auditoría
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/plataforma-usuarios-ui`
+- **Depende de**: T34, T35
+- **Requisitos**: RF-PLAT-04, 05, 07
+
+**Alcance**
+- Sí: secciones «Usuarios» (búsqueda, detalle con memberships, bloquear, forzar cambio, reset MFA) y «Auditoría» (filtros, tabla paginada). Manejo de `AUTH_MFA_REQUIRED` por MFA no reciente (re-verificación, T23).
+**Verificación manual**: bloquear y desbloquear un usuario; filtrar la auditoría por esa acción.
+**Changelog**: `Añadido — Usuarios y auditoría en el dashboard de plataforma (T44).`
+
+---
+
+## Tickets, QR y canje
+
+### T45 — Contrato: tickets, tipos, QR y canje → `v0.6.0`
+
+- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-tickets`
+- **Depende de**: T24
+- **Requisitos**: RF-TKT-*, RF-RDM-* · **Leer**: `docs/contract.md` (Estados del ticket, Formato de QR, Esquemas) · `valeQR-docs/docs/05-modelo-de-dominio.md`, `06-arquitectura.md` (QR), `08-api.md` (Tickets y canje)
+
+**Alcance**
+- Sí: completar lo que falte: tipo de ticket (respuesta, alta, edición, `metadata` clave/valor con límites), ticket (respuesta para titular y para admin), filtros de listado, emisión (respuesta de lote), anulación, respuesta de QR dinámico (`token`, `expires_at`), QR estático, preview de canje (cliente: nombre, email, teléfono; tipo; saldo restante; sedes elegibles), canje (respuesta, `replayed`), listado de canjes, reversión. Versión `0.6.0`.
+- No: cambiar el formato de QR existente (si hace falta, ADR).
+**Verificación manual**: revisar `dist/index.d.ts`.
+**Changelog**: `[0.6.0] Añadido — Esquemas de tickets, QR y canje (T45).`
+**Pasos manuales después**: merge + **tag `v0.6.0`**.
+
+---
+
+### T46 — API: tipos de ticket
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/tipos-ticket`
+- **Depende de**: T25, T45 (tag `v0.6.0`)
+- **Requisitos**: RF-TKT-07, RF-TKT-13 · **Leer**: `docs/org-context.md`, `docs/data-and-tenancy.md`
+
+**Alcance**
+- Sí: contrato a `v0.6.0`. `GET /ticket-types` (cualquier miembro), `POST` y `PATCH /{id}` (`org_admin`; nombre, descripción, utilidad, metadatos, caducidad por defecto en días opcional, `active`).
+- No: emisión.
+**Verificación manual**: crear «Clase práctica» con metadato `duracion=45min` y listarlo como cliente.
+**Changelog**: `Añadido — Tipos de ticket (T46, RF-TKT-07).`
+
+---
+
+### T47 — API: emisión de tickets
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/emision-tickets`
+- **Depende de**: T46
+- **Requisitos**: RF-TKT-01, 03, 08, 13, RF-AUD-01 · **Leer**: `docs/redemptions.md` (patrón de idempotencia), `docs/data-and-tenancy.md` · `valeQR-docs/docs/08-api.md` (Idempotencia)
+
+**Alcance**
+- Sí: `POST /tickets` (`org_admin`; `client_ids[]` ≤ 100, `ticket_type_id`, `quantity` ≤ 100 por cliente, `expires_at?` o caducidad por defecto del tipo, `note`) con `Idempotency-Key` obligatoria (tabla `idempotency_keys`). Todo en una transacción: `tickets`, `ticket_events` (`granted`), auditoría. Solo a miembros con rol `client` activos.
+- No: notificación al cliente (T78).
+
+**Criterios de aceptación**
+- [ ] Reintento con la misma clave → misma respuesta, sin duplicados (también concurrente).
+- [ ] Cliente de otra org o dado de baja → error y nada creado.
+**Verificación manual**: emitir 5 tickets a 2 clientes con curl, repetir con la misma `Idempotency-Key` y comprobar en BD que hay 10.
+**Changelog**: `Añadido — Emisión de tickets individual y en lote, idempotente (T47, RF-TKT-01).`
+
+---
+
+### T48 — API: consulta y anulación de tickets
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/consulta-anulacion-tickets`
+- **Depende de**: T47
+- **Requisitos**: RF-TKT-02, 04, 05 · **Leer**: `docs/tickets.md` (creado en T47)
+
+**Alcance**
+- Sí: `GET /tickets?client_id=&status=&type_id=&cursor=` (`org_admin` todos; cliente y empleado solo los suyos como titular), `GET /tickets/{id}` (titular o admin), `POST /tickets/{id}/void` (`org_admin`, motivo obligatorio, solo `active`; `ticket_events` + auditoría). Estado `expired` calculado si `expires_at` pasó aunque el job no haya corrido.
+**Verificación manual**: anular un ticket con motivo; como cliente, ver solo los propios.
+**Changelog**: `Añadido — Consulta y anulación de tickets (T48, RF-TKT-04, RF-TKT-05).`
+
+---
+
+### T49 — API: job de caducidad
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/caducidad-tickets`
+- **Depende de**: T11, T47
+- **Requisitos**: RF-TKT-02, RF-TKT-13 · **Leer**: `docs/worker.md`, `docs/tickets.md`
+
+**Alcance**
+- Sí: job programado (cada 15 min) que pasa a `expired` los tickets activos con `expires_at` vencido, por lotes, con `ticket_events` (`expired`). Idempotente y seguro frente a un canje simultáneo (no caduca un ticket recién canjeado).
+**Verificación manual**: emitir un ticket con caducidad en 1 minuto, esperar y lanzar el job a mano (comando documentado) → `expired`.
+**Changelog**: `Añadido — Caducidad automática de tickets (T49).`
+
+---
+
+### T50 — API: firma de QR y QR dinámico
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/qr-dinamico`
+- **Depende de**: T48
+- **Requisitos**: RF-TKT-06 · **Leer**: `docs/redemptions.md`, `valeQR-contract/docs/contract.md` (Formato de QR) · `valeQR-docs/docs/06-arquitectura.md` (QR), ADR-007
+
+**Alcance**
+- Sí: `src/modules/qr/`: firma y verificación HMAC-SHA256 con `kid` (claves en `QR_SIGNING_KEYS` = `kid:base64,...`, la primera firma, todas verifican), comparación en tiempo constante, formato del contrato. `POST /tickets/{id}/qr` (solo titular, ticket activo) → token de 90 s con nonce.
+- No: estático (T51), canje (T52).
+**Criterios de aceptación**
+- [ ] Tests: firma válida, manipulada, `kid` desconocido, caducado, rotación (token firmado con clave antigua aún válida).
+**Verificación manual**: como cliente, pedir el QR de un ticket y decodificar el token (sin datos personales).
+**Changelog**: `Añadido — Firma de QR y QR dinámico de 90 s (T50, RF-TKT-06).`
+
+---
+
+### T51 — API: QR estático y regeneración
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/qr-estatico`
+- **Depende de**: T50
+- **Requisitos**: RF-TKT-11, RF-TKT-12, N5, N6 · **Leer**: `docs/qr.md` (creado en T50)
+
+**Alcance**
+- Sí: `GET /tickets/{id}/static-qr` (titular o admin; respeta `allow_static_qr` de la org) y `POST /tickets/{id}/static-qr/regenerate` (titular o admin; incrementa `static_qr_version`, `ticket_events` `static_qr_regenerated`, auditoría).
+**Verificación manual**: obtener el estático, regenerar y comprobar que la versión del token cambia.
+**Changelog**: `Añadido — QR estático y regeneración (T51, RF-TKT-11, RF-TKT-12).`
+
+---
+
+### T52 — API: endpoints de canje
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/canje-endpoints`
+- **Depende de**: T51
+- **Requisitos**: RF-RDM-02..05, 09..11 · **Leer**: `docs/redemptions.md`, `docs/qr.md` · `valeQR-docs/docs/14-testing-y-calidad.md` (Canje)
+
+**Alcance**
+- Sí: `POST /redemptions/preview` (`employee`; acepta QR dinámico o estático; verifica firma, caducidad, versión estática → `QR_STATIC_REVOKED`, organización → `TICKET_WRONG_ORG`, estado; devuelve datos del cliente, tipo, saldo restante y sedes elegibles). `POST /redemptions` (`Idempotency-Key`, `qr`, `location_id`; sede por defecto si el empleado solo tiene una y la org una; reutiliza `redeemTicket`; registra `qr_kind` y dispositivo). Rate limit específico.
+- No: notificación al cliente (T77).
+**Criterios de aceptación**
+- [ ] Un mismo ticket con QR dinámico y estático → solo un canje.
+- [ ] Todos los rechazos de la sección Canje de [14](../docs/14-testing-y-calidad.md) con su `code`.
+**Verificación manual**: cliente pide QR (T50), empleado hace preview y canje con curl; repetir canje → `TICKET_ALREADY_REDEEMED`; repetir con la misma clave → `replayed: true`.
+**Changelog**: `Añadido — Endpoints de previsualización y canje (T52, RF-RDM-02).`
+
+---
+
+### T53 — API: listado de canjes
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/listado-canjes`
+- **Depende de**: T52
+- **Requisitos**: RF-RDM-05, RF-STAT-01, 02 · **Leer**: `docs/redemptions.md`
+
+**Alcance**
+- Sí: `GET /redemptions?employee_id=&client_id=&location_id=&from=&to=&cursor=` (admin todos; empleado los que hizo; cliente los suyos). Incluye reversión si existe.
+**Verificación manual**: listar como cada rol.
+**Changelog**: `Añadido — Listado de canjes por rol (T53).`
+
+---
+
+### T54 — API: reversión de canje
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/reversion-canje`
+- **Depende de**: T52, T23
+- **Requisitos**: RF-PLAT-06, RF-AUD-01, ADR-008 · **Leer**: `docs/redemptions.md`, `docs/data-and-tenancy.md`
+
+**Alcance**
+- Sí: `POST /v1/platform/redemptions/{id}/reverse` (motivo obligatorio, MFA reciente): inserta `redemption_reversals`, ticket a `active` (o `expired` si caducó), `ticket_events` (`redemption_reverted`), auditoría. Un canje solo se revierte una vez. Nada se modifica ni borra en tablas append-only.
+**Criterios de aceptación**
+- [ ] Test de la sección Reversión de [14](../docs/14-testing-y-calidad.md).
+**Verificación manual**: revertir un canje y volver a canjear el ticket.
+**Changelog**: `Añadido — Reversión de canjes por la plataforma (T54, RF-PLAT-06).`
+
+---
+
+### T55 — API: PDF imprimible
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/pdf-ticket`
+- **Depende de**: T51
+- **Requisitos**: RF-TKT-10 · **Leer**: `docs/qr.md` · `valeQR-docs/docs/12-diseno-y-marca.md`
+
+**Alcance**
+- Sí: `GET /tickets/{id}/pdf` (titular o admin): A4/A6 con nombre de la org, tipo, titular, caducidad, QR estático y código corto. Librerías de PDF y de QR justificadas (tamaño, mantenimiento, licencia). Respuesta `application/pdf`, `Cache-Control: no-store`.
+**Verificación manual**: descargar el PDF con curl, abrirlo y escanear el QR con el móvil (debe leerse el token estático).
+**Changelog**: `Añadido — PDF imprimible del ticket (T55, RF-TKT-10).`
+
+---
+
+### T56 — Infra: claves de firma de QR
+
+- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/claves-qr`
+- **Depende de**: T50
+- **Leer**: `docs/secrets.md`
+
+**Alcance**
+- Sí: `QR_SIGNING_KEYS` en los `*.env.example` y en la plantilla de secretos cifrados; runbook de rotación (añadir clave nueva al principio, desplegar, retirar la antigua tras la vida máxima del estático) en `docs/secrets.md`.
+**Verificación manual**: revisar el runbook.
+**Changelog**: `Añadido — Gestión y rotación de claves de firma de QR (T56).`
+
+---
+
+### T57 — App: tipos de ticket
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/tipos-ticket-ui`
+- **Depende de**: T38, T46
+- **Requisitos**: RF-TKT-07
+
+**Alcance**
+- Sí: contrato a `v0.6.0`. `/o/:orgId/ticket-types`: lista, crear, editar, metadatos clave/valor, activar/desactivar.
+**Verificación manual**: crear un tipo con dos metadatos.
+**Changelog**: `Añadido — Tipos de ticket (T57).`
+
+---
+
+### T58 — App: emisión de tickets
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/emision-ui`
+- **Depende de**: T57, T47
+- **Requisitos**: RF-TKT-01, 03, 08
+
+**Alcance**
+- Sí: diálogo «Emitir tickets» (selección de uno o varios clientes con búsqueda, tipo, cantidad, caducidad opcional, nota). Genera `Idempotency-Key` por envío y la reutiliza en reintentos. Accesible desde miembros y desde tickets.
+**Verificación manual**: emitir 3 tickets a 2 clientes; cortar la red a mitad (DevTools offline) y reintentar → no se duplican.
+**Changelog**: `Añadido — Emisión de tickets (T58).`
+
+---
+
+### T59 — App: tickets de la organización
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/tickets-organizacion-ui`
+- **Depende de**: T58, T48
+- **Requisitos**: RF-TKT-02, 04
+
+**Alcance**
+- Sí: `/o/:orgId/tickets`: tabla con filtros (cliente, estado, tipo), detalle con historial de eventos y anulación con motivo.
+**Verificación manual**: filtrar por cliente y anular un ticket.
+**Changelog**: `Añadido — Gestión de tickets de la organización (T59).`
+
+---
+
+### T60 — App: mis tickets (cliente)
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/mis-tickets`
+- **Depende de**: T38, T48
+- **Requisitos**: RF-TKT-05 · **Leer**: `valeQR-docs/docs/12-diseno-y-marca.md` (pantallas de cliente)
+
+**Alcance**
+- Sí: `/o/:orgId/tickets/mine`: saldo destacado, pestañas activos/canjeados/caducados/anulados, detalle.
+**Verificación manual**: como cliente con tickets en varios estados.
+**Changelog**: `Añadido — Mis tickets (T60, RF-TKT-05).`
+
+---
+
+### T61 — App: QR del cliente y PDF
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/qr-cliente`
+- **Depende de**: T60, T51, T55
+- **Requisitos**: RF-TKT-06, 10..12
+
+**Alcance**
+- Sí: pantalla de QR a pantalla completa (brillo y contraste altos), renovación automática antes de los 90 s con cuenta atrás; pestaña «Impreso»: descargar PDF y regenerar QR estático (confirmación explicando que invalida los impresos). Librería de QR justificada (compartir con T21 si ya existe).
+- No: actualización instantánea tras canje (SSE, T84).
+**Verificación manual**: mostrar el QR, escanearlo con la pantalla del empleado (T62) o con curl de preview.
+**Changelog**: `Añadido — QR dinámico, QR estático y PDF para el cliente (T61).`
+
+---
+
+### T62 — App: escáner web y confirmación
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/escaner-web`
+- **Depende de**: T38, T52
+- **Requisitos**: RF-RDM-01..04, 10, 11 · **Leer**: `docs/shell-and-platform.md` (`platform/scanner.ts`) · `valeQR-docs/docs/12-diseno-y-marca.md` (flujo del empleado)
+
+**Alcance**
+- Sí: implementación web de `platform/scanner` (cámara del navegador; `BarcodeDetector` con alternativa en librería justificada). Flujo ≤ 3 toques: escanear → preview (cliente, tipo, saldo) → elegir sede si hace falta → confirmar → resultado verde/rojo con motivo. `Idempotency-Key` por intento de confirmación. Entrada manual del token para pruebas en escritorio (solo desarrollo).
+- No: escáner nativo (T90).
+**Verificación manual**: móvil en la misma red abriendo la web (`pnpm dev --host`) como empleado; escanear el QR mostrado por un cliente en el ordenador. Probar también QR ya usado y PDF impreso.
+**Changelog**: `Añadido — Escáner web con previsualización y confirmación (T62, RF-RDM-01).`
+
+---
+
+### T63 — App: historial de canjes
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/historial-canjes`
+- **Depende de**: T62, T53
+- **Requisitos**: RF-RDM-05, RF-STAT-01, 02
+
+**Alcance**
+- Sí: `/o/:orgId/redemptions`: lista paginada por rol con filtros (fechas, cliente, empleado, sede según rol); marca de canjes revertidos.
+**Verificación manual**: ver el historial como empleado (solo propios) y como admin (todos).
+**Changelog**: `Añadido — Historial de canjes (T63).`
+
+---
+
+## Estadísticas
+
+### T64 — Contrato: estadísticas → `v0.7.0`
+
+- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-estadisticas`
+- **Depende de**: T45
+- **Requisitos**: RF-STAT-01..06 · **Leer**: `valeQR-docs/docs/08-api.md` (Estadísticas)
+
+**Alcance**
+- Sí: filtros comunes (`from`, `to`, `granularity` día/semana/mes, `location_id`, `employee_id`, `client_id`, `ticket_type_id`) y respuestas de `stats/me`, `stats/employee`, `stats/overview`, `stats/clients`, `stats/employees` (series temporales y rankings). Versión `0.7.0`.
+**Changelog**: `[0.7.0] Añadido — Esquemas de estadísticas (T64).`
+**Pasos manuales después**: merge + **tag `v0.7.0`**.
+
+---
+
+### T65 — API: estadísticas de cliente y empleado
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/stats-cliente-empleado`
+- **Depende de**: T53, T64 (tag `v0.7.0`)
+- **Requisitos**: RF-STAT-01, RF-STAT-02 · **Leer**: `docs/redemptions.md`, `docs/tickets.md` · `valeQR-docs/docs/14-testing-y-calidad.md` (Estadísticas)
+
+**Alcance**
+- Sí: contrato a `v0.7.0`. `GET /stats/me` y `GET /stats/employee` (empleado propias; admin con `?employee_id=`). Agregación en SQL con la **zona horaria de la organización** (`date_trunc` en `timezone`). Excluye canjes revertidos.
+**Criterios de aceptación**
+- [ ] Tests con datos conocidos, rango vacío y cambio de hora (último domingo de marzo/octubre).
+**Verificación manual**: comparar los números con consultas SQL hechas a mano.
+**Changelog**: `Añadido — Estadísticas de cliente y empleado (T65).`
+
+---
+
+### T66 — API: estadísticas de organización (resumen)
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/stats-resumen`
+- **Depende de**: T65
+- **Requisitos**: RF-STAT-03, RF-STAT-06
+
+**Alcance**
+- Sí: `GET /stats/overview`: emitidos vs canjeados vs caducados vs anulados por periodo, con todos los filtros. Índices nuevos solo si se justifican con `EXPLAIN`.
+**Verificación manual**: semilla con datos de 3 meses y revisión de la serie.
+**Changelog**: `Añadido — Resumen temporal de la organización (T66, RF-STAT-03).`
+
+---
+
+### T67 — API: estadísticas de organización (clientes y empleados)
+
+- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/stats-rankings`
+- **Depende de**: T65
+- **Requisitos**: RF-STAT-04, RF-STAT-05
+
+**Alcance**
+- Sí: `GET /stats/clients` (saldo vivo, último canje, sin saldo, inactivos N días) y `GET /stats/employees` (ranking de canjes por periodo), paginados y ordenables.
+**Verificación manual**: comprobar que un cliente sin tickets aparece como «sin saldo».
+**Changelog**: `Añadido — Estadísticas por cliente y por empleado (T67, RF-STAT-04, RF-STAT-05).`
+
+---
+
+### T68 — App: estadísticas de cliente y empleado
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/stats-cliente-empleado-ui`
+- **Depende de**: T65
+- **Requisitos**: RF-STAT-01, 02 · **Leer**: `valeQR-docs/docs/12-diseno-y-marca.md`
+
+**Alcance**
+- Sí: contrato a `v0.7.0`. Tarjetas de resumen y gráfico de serie temporal (librería ligera justificada o SVG propio) en el inicio del cliente y del empleado; selector de periodo.
+**Verificación manual**: con datos de semilla, ver las gráficas en móvil y escritorio.
+**Changelog**: `Añadido — Estadísticas de cliente y empleado (T68).`
+
+---
+
+### T69 — App: estadísticas de organización
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/stats-organizacion-ui`
+- **Depende de**: T66, T67
+- **Requisitos**: RF-STAT-03..06
+
+**Alcance**
+- Sí: `/o/:orgId/stats`: filtros, serie temporal, rankings de empleados y clientes, listas de sin saldo e inactivos con acceso directo a «Emitir».
+**Verificación manual**: filtrar por sede y empleado.
+**Changelog**: `Añadido — Panel de estadísticas de la organización (T69).`
+
+---
+
+## Entornos y calidad
+
+### T70 — Infra: staging
+
+- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/staging`
+- **Depende de**: T12 (y decisión N3 de proveedor; si no está, preparar sin ejecutar)
+- **Requisitos**: RNF-DISP-02, R16 · **Leer**: `docs/stack.md`, `docs/deploy.md` · `valeQR-docs/docs/11-despliegue-e-infraestructura.md`
+
+**Alcance**
+- Sí: `compose/staging` (mismo VPS, proyecto Compose separado, BD propia, límites de memoria bajos, subdominios `staging.*`); workflow que despliega a staging la imagen construida desde `v*/snapshot` de la API. Runbook.
+- No: ejecutar nada en el VPS (lo hace el operador).
+**Verificación manual**: `docker compose config` y lectura del runbook; si ya hay VPS, despliegue guiado por ti.
+**Changelog**: `Añadido — Entorno de staging desplegado desde snapshot (T70).`
+
+---
+
+### T71 — Infra: despliegue automático de la web
+
+- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/despliegue-web`
+- **Depende de**: T70
+- **Leer**: `docs/deploy.md`
+
+**Alcance**
+- Sí: workflow que recibe el artefacto `dist.tar.gz` de la CI de la app (snapshot → staging, tag → producción con aprobación) y ejecuta `web-deploy.sh`. Ajuste correspondiente documentado para la CI de la app (tarea aparte en app si hace falta).
+**Changelog**: `Añadido — Despliegue automático de la web (T71).`
+
+---
+
+### T72 — App: E2E con Playwright
+
+- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/e2e-playwright`
+- **Depende de**: T62
+- **Leer**: `valeQR-docs/docs/14-testing-y-calidad.md` (E2E web)
+
+**Alcance**
+- Sí: Playwright con API y BD levantadas por Compose (imagen de la API por tag) y semilla; tests: login, emitir ticket, cliente muestra QR, empleado canjea (inyectando el token en el escáner), segundo canje rechazado; `axe` en esas pantallas. Job opcional de CI.
+**Verificación manual**: `pnpm e2e` en local.
+**Changelog**: `Añadido — Tests E2E con Playwright (T72).`
+
+---
+
+### T73 — Infra: WAL continuo con pgBackRest
+
+- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/pgbackrest`
+- **Depende de**: T70 (y N3: almacenamiento de backups)
+- **Requisitos**: RNF-DUR-01..03, R4 · **Leer**: `docs/backups.md`
+
+**Alcance**
+- Sí: pgBackRest con archivado WAL a almacenamiento externo cifrado; `restore-test.sh` ampliado a restauración a un instante (PITR). Runbook.
+**Verificación manual**: PITR en local a un instante anterior a un borrado de prueba.
+**Changelog**: `Añadido — Archivado WAL y PITR (T73).`
+
+---
+
+### T74 — Infra: monitorización y Sentry
+
+- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/monitorizacion`
+- **Depende de**: T70
+- **Leer**: `valeQR-docs/docs/11-despliegue-e-infraestructura.md` (observabilidad)
+
+**Alcance**
+- Sí: Uptime Kuma (o comprobación externa equivalente) para `/healthz`, `/readyz` y la web; variables `SENTRY_DSN` para API, worker y app (la integración en código va en tareas aparte de api/app si hace falta); alertas por email. Runbook.
+**Changelog**: `Añadido — Monitorización y gestión de errores (T74).`

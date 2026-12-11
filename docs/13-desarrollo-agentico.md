@@ -68,7 +68,7 @@ flowchart TD
     A[1. Petición del humano] --> B[2. Planner: lee índice y contexto, propone plan]
     B --> C{3. ¿Humano aprueba?}
     C -- No --> B
-    C -- Sí --> D[4. Agente de implementación en rama feat/...]
+    C -- Sí --> D[4. Agente de implementación en rama v‹ver›/feat/... desde v‹ver›/release]
     D --> E[5. Tests primero para reglas críticas; implementa]
     E --> F[6. Ejecuta lint, tipos y tests locales]
     F -->|Falla| E
@@ -76,10 +76,12 @@ flowchart TD
     G --> H[8. Abre PR con plantilla]
     H --> I[9. CI + Security Reviewer + QA]
     I -->|Hallazgos| E
-    I -->|OK| J[10. Revisión humana y merge]
-    J --> K[11. Deploy staging automático]
+    I -->|OK| J[10. Humano verifica en local y fusiona en snapshot y release]
+    J --> K[11. Deploy staging desde snapshot]
     K --> L[12. Humano valida; tag para prod]
 ```
+
+El ciclo concreto (prompt de lanzamiento, ramas, CHANGELOG, verificación manual y tablero de tareas) está en la [guía de implementación](../implementacion/README.md). Cada tarea se ejecuta con un agente nuevo y un solo repositorio.
 
 ### Plantilla de PR (resumen)
 
@@ -91,7 +93,7 @@ flowchart TD
 
 ### Definición de "hecho"
 
-Código + tests en verde + documentación actualizada + índice al día + CI en verde + revisión de seguridad si toca auth, permisos, tenancy, canje, datos personales o infra.
+Código + tests en verde + documentación actualizada + índice al día + entrada en `CHANGELOG.md` + verificación manual del responsable + CI en verde + revisión de seguridad si toca auth, permisos, tenancy, canje, datos personales o infra.
 
 ## 6. Reglas de oro para los agentes (resumidas en cada `AGENTS.md`)
 
