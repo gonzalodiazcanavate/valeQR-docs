@@ -11,25 +11,23 @@ Cuenta en GitHub: `gonzalodiazcanavate`. Todos los repos son **privados** y se a
 | Repo | URL | Contenido | Tecnología |
 |---|---|---|---|
 | `valeQR-docs` | `git@github.com:gonzalodiazcanavate/valeQR-docs.git` | Esta documentación: producto, requisitos, arquitectura, plantillas de agentes/skills, marca, borradores legales | Markdown, Mermaid, SVG |
-| `valeQR-contract` | `git@github.com:gonzalodiazcanavate/valeQR-contract.git` | Esquemas Zod, tipos, errores de dominio, constantes (roles, estados). Paquete `@autoqr/contract`, consumido por tag de git (ver nota) | TypeScript |
-| `valeQR-api` | `git@github.com:gonzalodiazcanavate/valeQR-api.git` | Backend: API Fastify, worker pg-boss, migraciones, tests | Node.js, Fastify, Drizzle, PostgreSQL |
-| `valeQR-app` | `git@github.com:gonzalodiazcanavate/valeQR-app.git` | Cliente único: SPA web + proyectos Capacitor Android/iOS | React, Vite, Tailwind, Capacitor |
+| `valeQR-api` | `git@github.com:gonzalodiazcanavate/valeQR-api.git` | Backend: API Fastify, worker pg-boss, migraciones, tests y esquemas Zod de la API (`src/contract/`) | Node.js, Fastify, Drizzle, PostgreSQL |
+| `valeQR-app` | `git@github.com:gonzalodiazcanavate/valeQR-app.git` | Cliente único: SPA web + proyectos Capacitor Android/iOS; copia de los esquemas de la API (`src/contract/`) | React, Vite, Tailwind, Capacitor |
 | `valeQR-infra` | `git@github.com:gonzalodiazcanavate/valeQR-infra.git` | Docker Compose, Caddy, scripts de despliegue y backup, runbooks, monitorización | Docker, Bash, YAML, sops/age |
 
 > Los nombres de repo conservan el prefijo `valeQR`; el producto se llama **AutoQR**.
 
-> **Distribución del contrato**: `api` y `app` lo declaran como dependencia git fijada por tag (`git+ssh://git@github.com/gonzalodiazcanavate/valeQR-contract.git#vX.Y.Z`). `dist/` **va versionado** en el repo del contrato (pnpm no ejecuta scripts de build de dependencias git sin una lista de permitidos ligada al commit) y `zod` es *peerDependency* para compartir una sola copia. Evita operar un registro privado. La CI de `api` y `app` necesita la deploy key `CONTRACT_DEPLOY_KEY`. Si más adelante molesta, pasar a GitHub Packages (o a monorepo).
+> **Esquemas de la API**: el repo `valeQR-contract` fue retirado ([ADR-017](16-decisiones-adr.md)). `api` y `app` llevan cada uno sus esquemas Zod en `src/contract/` (ficheros idénticos; el cambio se hace en `api` y se replica en `app`). No hay paquete, tags ni deploy key; la CI no necesita acceso a otro repo.
 
 ```mermaid
 flowchart LR
-    docs[valeQR-docs] -. contexto .-> api & app & infra & contracts
-    contracts --> api
-    contracts --> app
+    docs[valeQR-docs] -. contexto .-> api & app & infra
+    api -- esquemas src/contract copiados --> app
     api -- imagen Docker --> infra
     app -- build estático --> infra
 ```
 
-> Alternativa considerada: monorepo (pnpm workspaces) con `api`, `app`, `contract`. Es más simple para cambios transversales (un único PR). **Decisión (responsable indiferente, criterio del agente)**: se mantiene multi-repo, ya creado, con el contrato por tag de git; **si la fricción de contratos resulta alta, migrar a monorepo es la primera optimización** (ver ADR-009).
+> Alternativa considerada: monorepo (pnpm workspaces) con `api` y `app`. Es más simple para cambios transversales (un único PR). **Decisión**: se mantiene multi-repo, ya creado, con los esquemas duplicados en `src/contract/` ([ADR-009](16-decisiones-adr.md), [ADR-017](16-decisiones-adr.md)); **si la deriva entre copias resulta costosa, migrar a monorepo es la primera optimización**.
 
 ## Estructura propuesta por repo
 
@@ -83,11 +81,11 @@ Detalle operativo y ciclo por tarea en la [guía de implementación](../implemen
 | `v‹ver›/feat/‹titulo›` · `v‹ver›/fix/‹titulo›` · `v‹ver›/refactor/‹titulo›` | Una por tarea, creada desde `v‹ver›/release` por el agente |
 | `main` | Histórico de versiones cerradas |
 
-- `‹ver›` es la versión en curso de la línea de releases (hoy `0.1.0`), común a los cinco repos; no sube por tarea.
+- `‹ver›` es la versión en curso de la línea de releases (hoy `0.1.0`), común a los cuatro repos; no sube por tarea.
 - Con las comprobaciones en verde y el OK del responsable a la verificación manual, el **agente** fusiona la rama de tarea en `release` y en `snapshot` en local y hace `git push` ([procedimiento](../implementacion/README.md#21-merge-y-push-al-terminar-una-tarea-lo-hace-el-agente)). No toca `main`, no crea tags y nunca fuerza el push.
 - Cada repo tiene `CHANGELOG.md` (Keep a Changelog); cada tarea añade su entrada en `[Unreleased]`.
 - Commits convencionales (`feat:`, `fix:`, `docs:`, `refactor:`), versionado semántico por repo.
-- `valeQR-contract` etiqueta versiones `vMAJOR.MINOR.PATCH` y los consumidores las fijan; cambios incompatibles requieren `MAJOR` y `API v2` o campo opcional.
+- Los esquemas de la API no se versionan aparte: los cambios incompatibles requieren campo opcional o `API v2`.
 - Entornos: PR y ramas de versión → CI; `v‹ver›/snapshot` → `staging` automático (cuando exista, T70); tag `vX.Y.Z` creado en `v‹ver›/release` → `prod` con aprobación manual.
 - Apps móviles: versión de store independiente (`versionName`/`CFBundleShortVersionString`), con versión mínima soportada controlada desde `/v1/app-config`.
 

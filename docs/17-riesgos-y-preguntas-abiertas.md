@@ -15,7 +15,7 @@
 | Q9 | Soporte | `soporte@autoqr.com` (puede cambiar) | [11](11-despliegue-e-infraestructura.md) |
 | Q10 | Escala esperada | 1 organización piloto; hasta ~10 a medio plazo | RNF-CAP-01, RNF-COST-01, escalado nivel 0 |
 | Q11 | Proveedores y presupuesto | UE (a ser posible España), bajo coste, ~10 €/mes en total | VPS 2 vCPU/4 GB; Sentry SaaS en lugar de GlitchTip; staging ligero |
-| Q12 | Multi-repo o monorepo | Indiferente; criterio del agente | Multi-repo (ya creado) con contrato por tag de git; ADR-009 aceptada |
+| Q12 | Multi-repo o monorepo | Indiferente; criterio del agente | Multi-repo (ya creado); contrato por tag sustituido por esquemas en cada repo (ADR-009, ADR-017) |
 | Q13 | Datos de clientes visibles para empleados | Nombre, email y teléfono (opcional) | Matriz de permisos [02](02-usuarios-y-roles.md) |
 | Q14 | Geolocalización | No | Sin cambios |
 | Q15 | Términos al registrarse | Sí, aceptar términos y condiciones | RF-AUTH-10, `terms_acceptances` |
@@ -50,6 +50,6 @@
 | R11 | Dependencias de plugins Capacitor sin mantenimiento | Media | Medio | Usar plugins oficiales/activos, aislar tras `platform/`, revisión en Renovate |
 | R12 | Coste de cuentas de tienda y compilación iOS dentro de un presupuesto de ~10 €/mes | Cierta | Bajo | Las cuentas de tienda son costes aparte del VPS; CI con macOS gratuito mientras sea viable |
 | R13 | Sobre-ingeniería por parte de agentes | Media | Medio | Reglas en `AGENTS.md`, revisión humana, alcance por fases |
-| R14 | Cambio de contratos rompe apps ya publicadas | Media | Alto | Compatibilidad hacia atrás, versión mínima soportada, `/v1` estable |
+| R14 | Cambio de esquemas de la API rompe apps ya publicadas, o deriva entre `src/contract/` de api y app | Media | Alto | Compatibilidad hacia atrás, versión mínima soportada, `/v1` estable |
 | R15 | Documentos legales redactados sin revisión profesional | Media | Alto | Marcados como borrador; revisión por asesor antes de tratar datos reales |
 | R16 | Recursos justos en un VPS de 4 GB (API + worker + PostgreSQL + staging) | Media | Medio | Límites de memoria por contenedor, staging bajo demanda, monitorización de RAM, subir de plan es barato |

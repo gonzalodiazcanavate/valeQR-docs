@@ -13,13 +13,15 @@ Añade nuevas decisiones al final con ID incremental.
 | ADR-006 | Sesiones opacas en BD (no JWT) | Propuesta |
 | ADR-007 | QR firmado (dinámico de corta vida + estático imprimible revocable) y canje atómico | Propuesta |
 | ADR-008 | Libro de canjes append-only con reversión por admin de plataforma | Propuesta |
-| ADR-009 | Multi-repo (`valeQR-*`) con contrato consumido por tag de git (posible monorepo futuro) | Aceptada |
+| ADR-009 | Multi-repo (`valeQR-*`); el contrato por tag de git fue sustituido por ADR-017 (posible monorepo futuro) | Aceptada (contrato: Sustituida por ADR-017) |
 | ADR-010 | Cola de trabajos en PostgreSQL (pg-boss) | Propuesta |
 | ADR-011 | VPS + Docker Compose + Caddy; sin Kubernetes | Propuesta |
 | ADR-012 | SSE para tiempo real | Propuesta |
 | ADR-013 | Registro solo por invitación; sin registro público | Propuesta |
 | ADR-014 | Canje solo online en el MVP | Propuesta |
 | ADR-015 | Planes por organización con límites; sin cobro en la aplicación | Propuesta |
+| ADR-016 | Ramas por versión (release/snapshot) y changelog por repo | Aceptada |
+| ADR-017 | Retirada del repo `valeQR-contract`: esquemas en cada repo (`src/contract/`) | Aceptada |
 
 ---
 
@@ -64,9 +66,9 @@ Añade nuevas decisiones al final con ID incremental.
 **Decisión**: los canjes no se editan; el administrador de plataforma crea una **reversión** con motivo. Permisos de BD y triggers impiden `UPDATE`/`DELETE`.
 **Consecuencias**: trazabilidad total; estadísticas deben restar canjes revertidos.
 
-## ADR-009 — Multi-repo con paquete de contratos
+## ADR-009 — Multi-repo con paquete de contratos (parcialmente sustituida por ADR-017)
 **Contexto**: la descripción plantea varios repositorios con su propio `AGENTS.md`; el responsable es indiferente y ha creado ya los repos.
-**Decisión**: `valeQR-docs`, `valeQR-contract`, `valeQR-api`, `valeQR-app`, `valeQR-infra`. El contrato se consume como dependencia git fijada por tag.
+**Decisión**: `valeQR-docs`, `valeQR-contract`, `valeQR-api`, `valeQR-app`, `valeQR-infra`. El contrato se consume como dependencia git fijada por tag. *(El repo de contrato se retiró en [ADR-017](#adr-017--retirada-del-repo-valeqr-contract-esquemas-en-cada-repo).)*
 **Consecuencias**: aislamiento de contexto por agente; fricción al cambiar contratos. **Plan B**: monorepo `api + app + contract` si el coste de sincronización se vuelve alto.
 
 ## ADR-010 — Cola en PostgreSQL (pg-boss)
@@ -90,9 +92,14 @@ Añade nuevas decisiones al final con ID incremental.
 **Consecuencias**: evita conflictos y fraude; zonas sin cobertura quedan sin servicio. Revisitar en fase 5 (RF-RDM-08).
 
 ## ADR-015 — Planes por organización
-**Decisión**: cada organización tiene un plan (`basic`, `advanced`, `professional`) que limita sedes, empleados y clientes. Catálogo en `valeQR-contract`; la columna `organizations.plan` guarda solo el id. El plan lo asigna la plataforma; la aplicación sigue sin cobrar. Sustituye al criterio previo "sin campo de plan" (RF-PLAT-10 retirado).
-**Consecuencias**: los límites se aplican en servidor con bloqueo de la organización (sin carreras). Cambiar precios o límites exige nueva versión del contrato. Una bajada de plan se rechaza si el uso actual no cabe.
+**Decisión**: cada organización tiene un plan (`basic`, `advanced`, `professional`) que limita sedes, empleados y clientes. Catálogo en `src/contract/plans.ts` (antes `valeQR-contract`); la columna `organizations.plan` guarda solo el id. El plan lo asigna la plataforma; la aplicación sigue sin cobrar. Sustituye al criterio previo "sin campo de plan" (RF-PLAT-10 retirado).
+**Consecuencias**: los límites se aplican en servidor con bloqueo de la organización (sin carreras). Cambiar precios o límites exige cambiar `src/contract/plans.ts` en `api` y `app`. Una bajada de plan se rechaza si el uso actual no cabe.
 
 ## ADR-016 — Ramas por versión (release/snapshot) y changelog
 **Decisión**: sustituye al flujo trunk-based. Cada repo tiene `v‹ver›/release` (base de las tareas) y `v‹ver›/snapshot` (integración/staging); cada tarea va en `v‹ver›/{feat|fix|refactor}/‹titulo›` creada desde `release`, la verifica el responsable en local y, con su OK, el agente la fusiona en ambas en local y hace `git push` (cambio del 2026-12-11; antes fusionaba el responsable). Cada repo mantiene `CHANGELOG.md` (Keep a Changelog). Las ramas `v0.1.0/*` se crearon desde `main` el 2026-12-11.
 **Consecuencias**: el responsable controla todo lo que entra en cada versión; los agentes trabajan en tareas pequeñas con contexto nuevo ([guía](../implementacion/README.md)). La CI y el despliegue deben dispararse en ramas de versión (tareas T01–T04, T70). `main` solo guarda versiones cerradas.
+
+## ADR-017 — Retirada del repo `valeQR-contract`: esquemas en cada repo
+**Contexto**: el contrato (esquemas Zod, errores, roles, planes) vivía en `valeQR-contract` y se consumía desde `api` y `app` como dependencia git fijada por tag (ADR-009). En la práctica añadió fricción: `dist/` versionado, `zod` como peerDependency, deploy key `CONTRACT_DEPLOY_KEY` en la CI, tags manuales, instalaciones limpias rotas por tags desfasados y tareas de repo propias que encadenaban `contrato → tag → api → app`.
+**Decisión**: se retira `valeQR-contract` (sin borrar el repo; queda con aviso de retirado). `api` y `app` llevan sus propios esquemas en `src/contract/` (copia del contrato 0.4.0, commit `564e42f`) sin dependencia `@autoqr/contract`. No hay tags de contrato ni «contrato por SHA». Un cambio de API se implementa en `api` y se replica en `app` en la misma tarea o en la tarea de `app` que lo consume. Las tareas de contrato pendientes del plan (T24, T45, T64, T75) quedan absorbidas por la primera tarea de `api` que necesita cada esquema.
+**Consecuencias**: menos piezas (4 repos, sin deploy key ni tags, CI sin acceso cruzado entre repos) y tareas más pequeñas. **Riesgo**: deriva entre las copias de `api` y `app`. Mitigación: ficheros idénticos (`diff -r valeQR-api/src/contract valeQR-app/src/contract`), tests de contrato en `api` (respuestas vs esquemas), regla de no definir esquemas de la API fuera de `src/contract/` y documentación del procedimiento en [08-api](08-api.md#esquemas-de-la-api). Si la deriva resulta costosa, el plan B es un monorepo `api + app` (o un paquete compartido en un registro).

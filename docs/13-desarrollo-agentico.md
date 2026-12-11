@@ -32,19 +32,21 @@ Descrito en cada `AGENTS.md`:
 3. ¿No encaja? → es una funcionalidad nueva: planificar y **crear** un documento de contexto desde la plantilla.
 4. Implementar el cambio.
 5. Actualizar el documento de contexto (o crearlo) y `docs/index.md`.
-6. Si el cambio afecta a otros repos (contrato API, modelo de datos, infra), actualizar el documento del repo correspondiente y/o abrir una tarea en él, y reflejarlo en `valeQR-docs`.
+6. Si el cambio afecta a otros repos (esquemas de API, modelo de datos, infra), actualizar el documento del repo correspondiente y/o abrir una tarea en él, y reflejarlo en `valeQR-docs`.
 
 ## 3. Roles de agente
 
 | Agente | Responsabilidad | Herramientas/permisos | Entrada → Salida |
 |---|---|---|---|
 | **Planner** | Convierte una necesidad en un plan con tareas, criterios de aceptación y documentos afectados | Lectura de repos y docs | Petición → plan + checklist |
-| **Backend** | Implementa API, migraciones, jobs en `valeQR-api` | Lectura/escritura en `valeQR-api` y `valeQR-contract`; terminal para tests | Tarea → PR con código, tests y docs |
+| **Backend** | Implementa API, migraciones, jobs en `valeQR-api` | Lectura/escritura en `valeQR-api` (incluye `src/contract/`); terminal para tests | Tarea → PR con código, tests y docs |
 | **Frontend/Mobile** | Implementa UI y capa nativa en `valeQR-app` | Lectura/escritura en `valeQR-app`; terminal para build/test | Tarea → PR con UI, tests y docs |
 | **QA** | Escribe y ejecuta tests E2E, de aislamiento y de autorización; busca casos límite | Lectura general, escritura en carpetas de test | PR/Funcionalidad → informe + tests |
 | **Security Reviewer** | Revisa PRs contra [seguridad](09-seguridad-y-privacidad.md), OWASP y checklist de release | Solo lectura | PR → informe de hallazgos |
 | **Docs Keeper** | Verifica que índice y contexto estén sincronizados con el cambio; mantiene `valeQR-docs` | Escritura en docs | Diff → docs actualizadas o lista de lagunas |
 | **DevOps** | Mantiene `valeQR-infra`, pipelines, runbooks | Escritura en `valeQR-infra`; sin acceso a prod | Tarea → PR de infra |
+
+Un cambio de API se implementa en `api` y se replica en `app` (mismos ficheros en `src/contract/`; [ADR-017](16-decisiones-adr.md)).
 
 Definiciones concretas (formato `*.agent.md`) en [templates/agents/](../templates/agents/).
 
@@ -53,7 +55,7 @@ Definiciones concretas (formato `*.agent.md`) en [templates/agents/](../template
 | Skill | Cuándo se invoca | Contenido |
 |---|---|---|
 | `context-sync` | Siempre antes y después de implementar | Procedimiento del protocolo de contexto (buscar en índice, leer, actualizar, crear) |
-| `new-endpoint` | Añadir endpoint a la API | Pasos: esquema Zod en contract, ruta, policy, servicio, repositorio, tests de rol, auditoría, OpenAPI, doc |
+| `new-endpoint` | Añadir endpoint a la API | Pasos: esquema Zod en `src/contract/`, ruta, policy, servicio, repositorio, tests de rol, auditoría, OpenAPI, doc |
 | `new-migration` | Cambios de BD | SQL expand/contract, RLS, permisos del rol de app, trigger append-only si procede, test de migración |
 | `new-screen` | Añadir pantalla en el cliente | Ruta, feature, i18n, estados vacío/carga/error, accesibilidad, test |
 | `release` | Preparar versión | Checklist de [seguridad](09-seguridad-y-privacidad.md), changelog, versión, tag |
@@ -104,7 +106,7 @@ Código + tests en verde + documentación actualizada + índice al día + entrad
 - No añadas dependencias sin justificarlo (tamaño, mantenimiento, licencia) en el PR.
 - No hagas refactors ajenos a la tarea.
 - Sin secretos ni datos personales reales en código, tests, logs ni documentos.
-- Los cambios en contratos son compatibles hacia atrás salvo decisión explícita (ADR).
+- Los cambios en los esquemas de la API (`src/contract/`) son compatibles hacia atrás salvo decisión explícita (ADR).
 
 ## 7. Gestión de tareas
 
