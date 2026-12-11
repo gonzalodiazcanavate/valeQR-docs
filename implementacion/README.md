@@ -206,7 +206,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T15 | api | Recuperación de contraseña | T13, T14 | ✅ |
 | T16 | api | Verificación de email | T15 | ✅ |
 | T17 | api | MFA TOTP: algoritmo, cifrado del secreto, alta y confirmación | T14 | ✅ |
-| T17b | api | MFA: login en dos pasos | T17 | ⬜ |
+| T17b | api | MFA: login en dos pasos | T17 | ✅ |
 | T18 | api | Sesiones (listar, cerrar remota) y bloqueo progresivo | T14 | ⬜ |
 | T19 | api | Términos y privacidad: versión vigente, aceptación, guardia | T14 | ⬜ |
 | T20 | app | Pantallas de recuperación de contraseña y verificación de email | T07, T15, T16 | ⬜ |
