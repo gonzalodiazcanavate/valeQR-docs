@@ -7,7 +7,6 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 ### Añadido
 - Guía de implementación paso a paso con tareas T00–T95 para agentes (`implementacion/`).
 - ADR-016: ramas por versión (`release`/`snapshot`) y changelog por repositorio.
-
 - Documentación inicial de AutoQR: producto, requisitos, arquitectura, legal (borradores), plantillas de agentes y skills, marca.
 - Estado de implementación y endpoints de planes y autenticación.
 
