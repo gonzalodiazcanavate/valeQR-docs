@@ -10,7 +10,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T75 — Contrato: notificaciones, mensajería y perfil → `v0.8.0`
 
-- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-comunicacion`
+- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-comunicacion`
 - **Depende de**: T64
 - **Requisitos**: RF-NTF-01..03, RF-MSG-01..05, RF-PRF-01, 02, RF-AUTH-09 · **Leer**: `valeQR-docs/docs/08-api.md` (Mensajería y notificaciones), `05-modelo-de-dominio.md`
 
@@ -23,7 +23,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T76 — API: notificaciones in-app
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/notificaciones`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/notificaciones`
 - **Depende de**: T75 (tag `v0.8.0`)
 - **Requisitos**: RF-NTF-01 · **Leer**: `docs/data-and-tenancy.md`, `docs/worker.md`, skill `new-migration`
 
@@ -36,7 +36,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T77 — API: SSE y evento de canje
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/sse`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sse`
 - **Depende de**: T76
 - **Requisitos**: RF-RDM-06, ADR-012 · **Leer**: `docs/notifications.md` (creado en T76) · `valeQR-docs/docs/06-arquitectura.md` (SSE)
 
@@ -49,7 +49,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T78 — API: emails de tickets
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/emails-tickets`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/emails-tickets`
 - **Depende de**: T13, T76
 - **Requisitos**: RF-TKT-09, RF-NTF-03 · **Leer**: `docs/email.md`, `docs/notifications.md`
 
@@ -62,7 +62,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T79 — API: push FCM/APNs
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/push`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/push`
 - **Depende de**: T76
 - **Requisitos**: RF-NTF-02 · **Leer**: `docs/notifications.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`
 
@@ -75,7 +75,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T80 — API: conversaciones
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/conversaciones`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/conversaciones`
 - **Depende de**: T75 (tag `v0.8.0`)
 - **Requisitos**: RF-MSG-01, 03, 04 · **Leer**: `docs/org-context.md`, skill `new-migration`
 
@@ -89,7 +89,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T81 — API: mensajes
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/mensajes`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/mensajes`
 - **Depende de**: T80
 - **Requisitos**: RF-MSG-02, RF-MSG-05 · **Leer**: `docs/messaging.md` (creado en T80)
 
@@ -102,7 +102,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T82 — API: perfil
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/perfil`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/perfil`
 - **Depende de**: T16, T75
 - **Requisitos**: RF-PRF-01, RF-PRF-02 · **Leer**: `docs/auth.md`
 
@@ -116,7 +116,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T83 — API: borrado de cuenta
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/borrado-cuenta`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/borrado-cuenta`
 - **Depende de**: T82
 - **Requisitos**: RF-AUTH-09 · **Leer**: `docs/auth.md`, `docs/data-and-tenancy.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, `legal/02-politica-de-privacidad.md`
 
@@ -131,7 +131,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T84 — App: notificaciones y SSE
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/notificaciones-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/notificaciones-ui`
 - **Depende de**: T38, T77
 - **Requisitos**: RF-NTF-01, RF-RDM-06
 
@@ -144,7 +144,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T85 — App: mensajería (cliente)
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/mensajeria-cliente`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/mensajeria-cliente`
 - **Depende de**: T38, T81
 - **Requisitos**: RF-MSG-01, 03, 04
 
@@ -157,7 +157,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T86 — App: mensajería (organización)
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/mensajeria-organizacion`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/mensajeria-organizacion`
 - **Depende de**: T85
 - **Requisitos**: RF-MSG-02, 04
 
@@ -170,7 +170,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T87 — App: perfil y borrado de cuenta
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/perfil-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/perfil-ui`
 - **Depende de**: T82, T83
 - **Requisitos**: RF-PRF-01, 02, RF-AUTH-09
 
@@ -185,7 +185,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T88 — App: proyectos Capacitor
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/capacitor`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/capacitor`
 - **Depende de**: T07
 - **Requisitos**: RF-PLT-02 · **Leer**: `docs/shell-and-platform.md` · `valeQR-docs/docs/07-stack-tecnologico.md`, `12-diseno-y-marca.md` (iconos)
 
@@ -199,7 +199,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T89 — App: almacenamiento seguro y Bearer en móvil
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/almacenamiento-seguro`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/almacenamiento-seguro`
 - **Depende de**: T88
 - **Requisitos**: RNF-SEC-01 · **Leer**: `docs/api-client.md`, `docs/mobile.md`
 
@@ -212,7 +212,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T90 — App: escáner nativo
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/escaner-nativo`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/escaner-nativo`
 - **Depende de**: T88, T62
 - **Requisitos**: RF-RDM-01, RF-PLT-02 · **Leer**: `docs/shell-and-platform.md`, `docs/mobile.md`
 
@@ -225,7 +225,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T91 — App: forzar actualización
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/forzar-actualizacion`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/forzar-actualizacion`
 - **Depende de**: T88
 - **Requisitos**: RF-PLT-04 · **Leer**: `docs/api-client.md`
 
@@ -238,7 +238,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T92 — Infra: app links y universal links
 
-- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/app-links`
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/feat/app-links`
 - **Depende de**: T70
 - **Requisitos**: RF-PLT-03 · **Leer**: `docs/stack.md` (Caddy)
 
@@ -251,7 +251,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T93 — App: deep links de invitación
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/deep-links`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/deep-links`
 - **Depende de**: T37, T88, T92
 - **Requisitos**: RF-PLT-03
 
@@ -264,7 +264,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T94 — App: registro de push
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/push-nativo`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/push-nativo`
 - **Depende de**: T79, T89
 - **Requisitos**: RF-NTF-02
 
@@ -277,7 +277,7 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ### T95 — App: PWA
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/pwa`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/pwa`
 - **Depende de**: T07
 - **Requisitos**: RF-PLT-01
 

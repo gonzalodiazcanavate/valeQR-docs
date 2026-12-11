@@ -16,7 +16,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T24 — Contrato: miembros, sedes, invitaciones y ajustes → `v0.5.0`
 
-- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-miembros-sedes`
+- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-miembros-sedes`
 - **Depende de**: T14
 - **Requisitos**: RF-ORG-01..04, 06, 07, 09..11, RF-PLAT-02, 04, 05 · **Leer**: `docs/contract.md` · `valeQR-docs/docs/05-modelo-de-dominio.md`, `08-api.md` (Organización, Plataforma)
 
@@ -36,7 +36,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T25 — API: contexto de organización y `GET /orgs/{orgId}`
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/contexto-organizacion`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/contexto-organizacion`
 - **Depende de**: T24 (tag `v0.5.0`)
 - **Requisitos**: RNF-SEC-02, RF-PLAT-03 · **Leer**: `docs/data-and-tenancy.md`, `docs/auth.md` · `valeQR-docs/docs/02-usuarios-y-roles.md`, `06-arquitectura.md` (multi-tenancy)
 
@@ -56,7 +56,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T26 — API: ajustes de organización y plan con uso
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/ajustes-organizacion`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/ajustes-organizacion`
 - **Depende de**: T25
 - **Requisitos**: RF-ORG-06, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md`
 
@@ -72,14 +72,14 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ---
 
-### T27 — API: aceptar invitación
+### T27 — API: aceptar invitación de miembro
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/aceptar-invitacion`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/aceptar-invitacion`
 - **Depende de**: T25
 - **Requisitos**: RF-AUTH-01, RF-AUTH-08, RF-AUD-01 · **Leer**: `docs/auth.md`, `docs/plans.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, ADR-013
 
 **Alcance**
-- Sí: servicio `createInvitation(...)` (token aleatorio, solo hash en BD) usado por T28 y T33. `GET /v1/auth/invitations/{token}` (organización, rol, email enmascarado; rate limit). `POST /v1/auth/invitations/{token}/accept`: sin sesión → crea usuario (nombre, contraseña, aceptación de términos) y membership; con sesión del mismo email → añade membership. `kind = org_onboarding` crea además la organización pendiente (ver T28). Comprueba límite del plan. Un solo uso, caducada o revocada → `INVITATION_INVALID` (410). Email del usuario queda verificado al aceptar.
+- Sí: servicio `createInvitation(...)` (token aleatorio, solo hash en BD) usado por T28 y T33. `GET /v1/auth/invitations/{token}` (organización, rol, email enmascarado; rate limit). `POST /v1/auth/invitations/{token}/accept`: sin sesión → crea usuario (nombre, contraseña, aceptación de términos) y membership; con sesión del mismo email → añade membership. Solo invitaciones `kind = member`; las `org_onboarding` responden `INVITATION_INVALID` hasta T28. Comprueba límite del plan. Un solo uso, caducada o revocada → `INVITATION_INVALID` (410). Email del usuario queda verificado al aceptar.
 - No: crear invitaciones por HTTP (T28, T33).
 
 **Criterios de aceptación**
@@ -92,12 +92,15 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T28 — API: invitación de organización desde plataforma
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/invitacion-plataforma`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/invitacion-plataforma`
 - **Depende de**: T13, T27
 - **Requisitos**: RF-PLAT-01, RF-PLAT-02 · **Leer**: `docs/platform-orgs.md`, `docs/email.md`
 
 **Alcance**
-- Sí: `POST /v1/platform/org-invitations` (email del futuro admin + datos de la org) → invitación `org_onboarding` y email. Al aceptarla se crea la org (si no existía) y el primer `org_admin`. Alta manual: `POST /v1/platform/orgs` acepta `admin_email` opcional y crea la invitación de `org_admin` de esa org. `GET /v1/platform/org-invitations`. La respuesta incluye el enlace para compartirlo a mano (R9).
+- Sí: dos caminos, ambos documentados en `docs/platform-orgs.md`:
+  1. **Por invitación (RF-PLAT-02)**: migración que añade `invitations.payload jsonb` (plan asignado y nombre sugerido). `POST /v1/platform/org-invitations` (email del futuro admin, `plan`, nombre sugerido opcional) → invitación `org_onboarding` + email. Al aceptarla, **el invitado completa los datos de la organización** (nombre, slug, razón social, NIF) junto con su cuenta; en una transacción se crean la organización con el plan del `payload` y su membership `org_admin`. Amplía el `accept` de T27 para este `kind`.
+  2. **Alta manual (RF-PLAT-01)**: `POST /v1/platform/orgs` acepta `admin_email` opcional y crea, además de la org, una invitación `member` con rol `org_admin` (encaja en el `CHECK` existente).
+  - `GET /v1/platform/org-invitations` (pendientes, con revocación). Las respuestas incluyen el enlace para compartirlo a mano (R9).
 - No: UI (T43).
 
 **Criterios de aceptación**
@@ -110,7 +113,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T29 — API: sedes
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/sedes`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sedes`
 - **Depende de**: T25
 - **Requisitos**: RF-ORG-09, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md`
 
@@ -128,12 +131,12 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T30 — API: miembros (listado y alta manual)
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/miembros-alta`
-- **Depende de**: T25
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/miembros-alta`
+- **Depende de**: T25, T15
 - **Requisitos**: RF-ORG-01, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md` · `valeQR-docs/docs/02-usuarios-y-roles.md` (Q13: qué ve un empleado)
 
 **Alcance**
-- Sí: `GET /v1/orgs/{orgId}/members?role=&q=&cursor=` (`org_admin` todos; `employee` solo `role=client` con nombre, email y teléfono). `POST /members` (`org_admin`): email existente → añade membership; nuevo → crea usuario sin contraseña y envía invitación para fijarla (reutiliza T27/T13 si ya están; si no, deja el usuario sin contraseña y documenta). Límite de plan.
+- Sí: `GET /v1/orgs/{orgId}/members?role=&q=&cursor=` (`org_admin` todos; `employee` solo `role=client` con nombre, email y teléfono). `POST /members` (`org_admin`): email existente → añade membership; nuevo → crea usuario sin contraseña y le envía un enlace para fijarla (token de `auth_tokens` con `purpose = password_set`, 7 días, reutilizando el flujo de T15; si `purpose` tiene un `CHECK`, ampliarlo con una migración nueva). Límite de plan.
 - No: cambio de rol ni baja (T31).
 
 **Criterios de aceptación**
@@ -147,7 +150,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T31 — API: miembros (cambio de rol y baja)
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/miembros-rol-baja`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/miembros-rol-baja`
 - **Depende de**: T30
 - **Requisitos**: RF-ORG-03, RF-ORG-04 · **Leer**: `docs/members.md` (creado en T30)
 
@@ -166,7 +169,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T32 — API: asignación de empleados a sedes
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/miembros-sedes`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/miembros-sedes`
 - **Depende de**: T29, T30
 - **Requisitos**: RF-ORG-10, RF-RDM-11 · **Leer**: `docs/members.md`, `docs/redemptions.md`
 
@@ -184,7 +187,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T33 — API: invitaciones de organización
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/invitaciones-organizacion`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/invitaciones-organizacion`
 - **Depende de**: T13, T27
 - **Requisitos**: RF-ORG-02, RF-ORG-07 · **Leer**: `docs/auth.md`, `docs/email.md`, `docs/members.md`
 
@@ -202,8 +205,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T34 — API: usuarios de plataforma
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/plataforma-usuarios`
-- **Depende de**: T17, T24
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/plataforma-usuarios`
+- **Depende de**: T17b, T24
 - **Requisitos**: RF-PLAT-04, RF-PLAT-05 · **Leer**: `docs/platform-orgs.md`, `docs/auth.md`
 
 **Alcance**
@@ -220,7 +223,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T35 — API: auditoría de plataforma
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/plataforma-auditoria`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/plataforma-auditoria`
 - **Depende de**: T25
 - **Requisitos**: RF-PLAT-07 · **Leer**: `docs/data-and-tenancy.md`, `docs/platform-orgs.md`
 
@@ -238,7 +241,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T36 — API: tests automáticos de aislamiento y autorización
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/refactor/tests-aislamiento-autorizacion`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/refactor/tests-aislamiento-autorizacion`
 - **Depende de**: T31, T33
 - **Requisitos**: RNF-SEC-02, R2 · **Leer**: `docs/data-and-tenancy.md`, `docs/org-context.md` · `valeQR-docs/docs/14-testing-y-calidad.md` (Pruebas críticas)
 
@@ -256,7 +259,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T37 — App: aceptar invitación
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/aceptar-invitacion-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/aceptar-invitacion-ui`
 - **Depende de**: T09, T27
 - **Requisitos**: RF-AUTH-01, RF-AUTH-08, RF-AUTH-10 · **Leer**: `docs/auth.md`, `docs/routing.md`
 
@@ -271,7 +274,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T38 — App: selector de organización y layout por rol
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/selector-organizacion`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/selector-organizacion`
 - **Depende de**: T09, T25
 - **Requisitos**: RF-PLT-01 · **Leer**: `docs/dashboard.md`, `docs/shell-and-platform.md`, `docs/routing.md` · `valeQR-docs/docs/12-diseno-y-marca.md`
 
@@ -286,7 +289,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T39 — App: ajustes de organización y plan
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/ajustes-organizacion-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/ajustes-organizacion-ui`
 - **Depende de**: T38, T26
 - **Requisitos**: RF-ORG-06, RF-ORG-11 · **Leer**: `docs/dashboard.md`
 
@@ -299,7 +302,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T40 — App: sedes
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/sedes-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/sedes-ui`
 - **Depende de**: T38, T29
 - **Requisitos**: RF-ORG-09
 
@@ -312,7 +315,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T41 — App: miembros
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/miembros-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/miembros-ui`
 - **Depende de**: T38, T31, T32
 - **Requisitos**: RF-ORG-01, 03, 04, 10
 
@@ -326,7 +329,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T42 — App: invitaciones de organización
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/invitaciones-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/invitaciones-ui`
 - **Depende de**: T41, T33
 - **Requisitos**: RF-ORG-02, RF-ORG-07
 
@@ -339,7 +342,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T43 — App: plataforma — invitar organización
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/plataforma-invitar-org-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/plataforma-invitar-org-ui`
 - **Depende de**: T28 (y T09)
 - **Requisitos**: RF-PLAT-01, RF-PLAT-02 · **Leer**: `docs/dashboard.md`
 
@@ -352,7 +355,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T44 — App: plataforma — usuarios y auditoría
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/plataforma-usuarios-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/plataforma-usuarios-ui`
 - **Depende de**: T34, T35
 - **Requisitos**: RF-PLAT-04, 05, 07
 
@@ -367,7 +370,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T45 — Contrato: tickets, tipos, QR y canje → `v0.6.0`
 
-- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-tickets`
+- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-tickets`
 - **Depende de**: T24
 - **Requisitos**: RF-TKT-*, RF-RDM-* · **Leer**: `docs/contract.md` (Estados del ticket, Formato de QR, Esquemas) · `valeQR-docs/docs/05-modelo-de-dominio.md`, `06-arquitectura.md` (QR), `08-api.md` (Tickets y canje)
 
@@ -382,7 +385,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T46 — API: tipos de ticket
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/tipos-ticket`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/tipos-ticket`
 - **Depende de**: T25, T45 (tag `v0.6.0`)
 - **Requisitos**: RF-TKT-07, RF-TKT-13 · **Leer**: `docs/org-context.md`, `docs/data-and-tenancy.md`
 
@@ -396,7 +399,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T47 — API: emisión de tickets
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/emision-tickets`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/emision-tickets`
 - **Depende de**: T46
 - **Requisitos**: RF-TKT-01, 03, 08, 13, RF-AUD-01 · **Leer**: `docs/redemptions.md` (patrón de idempotencia), `docs/data-and-tenancy.md` · `valeQR-docs/docs/08-api.md` (Idempotencia)
 
@@ -414,7 +417,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T48 — API: consulta y anulación de tickets
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/consulta-anulacion-tickets`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/consulta-anulacion-tickets`
 - **Depende de**: T47
 - **Requisitos**: RF-TKT-02, 04, 05 · **Leer**: `docs/tickets.md` (creado en T47)
 
@@ -427,7 +430,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T49 — API: job de caducidad
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/caducidad-tickets`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/caducidad-tickets`
 - **Depende de**: T11, T47
 - **Requisitos**: RF-TKT-02, RF-TKT-13 · **Leer**: `docs/worker.md`, `docs/tickets.md`
 
@@ -440,7 +443,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T50 — API: firma de QR y QR dinámico
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/qr-dinamico`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/qr-dinamico`
 - **Depende de**: T48
 - **Requisitos**: RF-TKT-06 · **Leer**: `docs/redemptions.md`, `valeQR-contract/docs/contract.md` (Formato de QR) · `valeQR-docs/docs/06-arquitectura.md` (QR), ADR-007
 
@@ -456,7 +459,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T51 — API: QR estático y regeneración
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/qr-estatico`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/qr-estatico`
 - **Depende de**: T50
 - **Requisitos**: RF-TKT-11, RF-TKT-12, N5, N6 · **Leer**: `docs/qr.md` (creado en T50)
 
@@ -469,7 +472,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T52 — API: endpoints de canje
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/canje-endpoints`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/canje-endpoints`
 - **Depende de**: T51
 - **Requisitos**: RF-RDM-02..05, 09..11 · **Leer**: `docs/redemptions.md`, `docs/qr.md` · `valeQR-docs/docs/14-testing-y-calidad.md` (Canje)
 
@@ -486,7 +489,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T53 — API: listado de canjes
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/listado-canjes`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/listado-canjes`
 - **Depende de**: T52
 - **Requisitos**: RF-RDM-05, RF-STAT-01, 02 · **Leer**: `docs/redemptions.md`
 
@@ -499,7 +502,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T54 — API: reversión de canje
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/reversion-canje`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/reversion-canje`
 - **Depende de**: T52, T23
 - **Requisitos**: RF-PLAT-06, RF-AUD-01, ADR-008 · **Leer**: `docs/redemptions.md`, `docs/data-and-tenancy.md`
 
@@ -514,7 +517,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T55 — API: PDF imprimible
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/pdf-ticket`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/pdf-ticket`
 - **Depende de**: T51
 - **Requisitos**: RF-TKT-10 · **Leer**: `docs/qr.md` · `valeQR-docs/docs/12-diseno-y-marca.md`
 
@@ -527,7 +530,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T56 — Infra: claves de firma de QR
 
-- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/claves-qr`
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/feat/claves-qr`
 - **Depende de**: T50
 - **Leer**: `docs/secrets.md`
 
@@ -540,7 +543,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T57 — App: tipos de ticket
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/tipos-ticket-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/tipos-ticket-ui`
 - **Depende de**: T38, T46
 - **Requisitos**: RF-TKT-07
 
@@ -553,7 +556,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T58 — App: emisión de tickets
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/emision-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/emision-ui`
 - **Depende de**: T57, T47
 - **Requisitos**: RF-TKT-01, 03, 08
 
@@ -566,7 +569,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T59 — App: tickets de la organización
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/tickets-organizacion-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/tickets-organizacion-ui`
 - **Depende de**: T58, T48
 - **Requisitos**: RF-TKT-02, 04
 
@@ -579,7 +582,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T60 — App: mis tickets (cliente)
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/mis-tickets`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/mis-tickets`
 - **Depende de**: T38, T48
 - **Requisitos**: RF-TKT-05 · **Leer**: `valeQR-docs/docs/12-diseno-y-marca.md` (pantallas de cliente)
 
@@ -592,7 +595,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T61 — App: QR del cliente y PDF
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/qr-cliente`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/qr-cliente`
 - **Depende de**: T60, T51, T55
 - **Requisitos**: RF-TKT-06, 10..12
 
@@ -606,7 +609,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T62 — App: escáner web y confirmación
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/escaner-web`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/escaner-web`
 - **Depende de**: T38, T52
 - **Requisitos**: RF-RDM-01..04, 10, 11 · **Leer**: `docs/shell-and-platform.md` (`platform/scanner.ts`) · `valeQR-docs/docs/12-diseno-y-marca.md` (flujo del empleado)
 
@@ -620,7 +623,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T63 — App: historial de canjes
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/historial-canjes`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/historial-canjes`
 - **Depende de**: T62, T53
 - **Requisitos**: RF-RDM-05, RF-STAT-01, 02
 
@@ -635,7 +638,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T64 — Contrato: estadísticas → `v0.7.0`
 
-- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-estadisticas`
+- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-estadisticas`
 - **Depende de**: T45
 - **Requisitos**: RF-STAT-01..06 · **Leer**: `valeQR-docs/docs/08-api.md` (Estadísticas)
 
@@ -648,7 +651,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T65 — API: estadísticas de cliente y empleado
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/stats-cliente-empleado`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/stats-cliente-empleado`
 - **Depende de**: T53, T64 (tag `v0.7.0`)
 - **Requisitos**: RF-STAT-01, RF-STAT-02 · **Leer**: `docs/redemptions.md`, `docs/tickets.md` · `valeQR-docs/docs/14-testing-y-calidad.md` (Estadísticas)
 
@@ -663,7 +666,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T66 — API: estadísticas de organización (resumen)
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/stats-resumen`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/stats-resumen`
 - **Depende de**: T65
 - **Requisitos**: RF-STAT-03, RF-STAT-06
 
@@ -676,7 +679,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T67 — API: estadísticas de organización (clientes y empleados)
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/stats-rankings`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/stats-rankings`
 - **Depende de**: T65
 - **Requisitos**: RF-STAT-04, RF-STAT-05
 
@@ -689,7 +692,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T68 — App: estadísticas de cliente y empleado
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/stats-cliente-empleado-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/stats-cliente-empleado-ui`
 - **Depende de**: T65
 - **Requisitos**: RF-STAT-01, 02 · **Leer**: `valeQR-docs/docs/12-diseno-y-marca.md`
 
@@ -702,7 +705,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T69 — App: estadísticas de organización
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/stats-organizacion-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/stats-organizacion-ui`
 - **Depende de**: T66, T67
 - **Requisitos**: RF-STAT-03..06
 
@@ -717,7 +720,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T70 — Infra: staging
 
-- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/staging`
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/feat/staging`
 - **Depende de**: T12 (y decisión N3 de proveedor; si no está, preparar sin ejecutar)
 - **Requisitos**: RNF-DISP-02, R16 · **Leer**: `docs/stack.md`, `docs/deploy.md` · `valeQR-docs/docs/11-despliegue-e-infraestructura.md`
 
@@ -731,7 +734,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T71 — Infra: despliegue automático de la web
 
-- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/despliegue-web`
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/feat/despliegue-web`
 - **Depende de**: T70
 - **Leer**: `docs/deploy.md`
 
@@ -743,7 +746,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T72 — App: E2E con Playwright
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/e2e-playwright`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/e2e-playwright`
 - **Depende de**: T62
 - **Leer**: `valeQR-docs/docs/14-testing-y-calidad.md` (E2E web)
 
@@ -756,7 +759,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T73 — Infra: WAL continuo con pgBackRest
 
-- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/pgbackrest`
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/feat/pgbackrest`
 - **Depende de**: T70 (y N3: almacenamiento de backups)
 - **Requisitos**: RNF-DUR-01..03, R4 · **Leer**: `docs/backups.md`
 
@@ -769,7 +772,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ### T74 — Infra: monitorización y Sentry
 
-- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/monitorizacion`
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/feat/monitorizacion`
 - **Depende de**: T70
 - **Leer**: `valeQR-docs/docs/11-despliegue-e-infraestructura.md` (observabilidad)
 

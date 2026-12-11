@@ -108,9 +108,9 @@ Código + tests en verde + documentación actualizada + índice al día + entrad
 
 ## 7. Gestión de tareas
 
-- Backlog en GitHub Projects (un tablero para todos los repos), issues con etiquetas `repo:*`, `rf:*`, `area:*`.
-- Cada issue referencia IDs de requisitos y documentos de contexto.
-- Cada issue pequeño y verificable (criterios de aceptación en forma de lista comprobable).
+- Backlog y estado: tablero de la [guía de implementación](../implementacion/README.md#7-tablero-de-estado), con una ficha por tarea (repo, rama, dependencias, requisitos, criterios de aceptación y verificación manual).
+- Cada tarea referencia IDs de requisitos y documentos de contexto, y es pequeña y verificable (criterios en forma de lista comprobable).
+- Si más adelante se usa GitHub Projects, el tablero de la guía sigue siendo la referencia para los agentes.
 
 ## 8. Gobernanza y calidad del contexto
 

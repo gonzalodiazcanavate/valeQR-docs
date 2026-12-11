@@ -21,7 +21,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T01 — Contrato: CHANGELOG, CI por ramas de versión y publicar `v0.2.0`
 
-- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/refactor/changelog-y-ramas`
+- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/refactor/changelog-y-ramas`
 - **Depende de**: T00
 - **Leer**: `AGENTS.md`, `docs/contract.md` · `valeQR-docs/docs/10-repositorios.md` (flujo de ramas), [README §2 y §5](README.md)
 
@@ -45,12 +45,12 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T02 — API: fijar contrato `v0.2.0`, CHANGELOG, CI y AGENTS
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/fix/contrato-v0-2-0`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/fix/contrato-v0-2-0`
 - **Depende de**: T01 (tag `v0.2.0` publicado)
 - **Leer**: `AGENTS.md`, `docs/dev-and-ci.md`
 
 **Alcance**
-- Sí: dependencia `@autoqr/contract` → `git+ssh://git@github.com/gonzalodiazcanavate/valeQR-contract.git#v0.2.0`; regenerar `pnpm-lock.yaml` con instalación limpia (`rm -rf node_modules && pnpm install`). Crear `CHANGELOG.md` con `[Unreleased]` y `[0.1.0]` reconstruido desde `git log`. CI (`.github/workflows/ci.yml`): `push` a `v*/snapshot`, `v*/release` y `main`; la publicación de imagen pasa de `main` a `v*/release` (tags `sha-<commit>`; quitar `latest`). `AGENTS.md`: flujo de ramas y changelog (igual que T01).
+- Sí: dependencia `@autoqr/contract` → `git+ssh://git@github.com/gonzalodiazcanavate/valeQR-contract.git#v0.2.0`; regenerar `pnpm-lock.yaml` con instalación limpia (`rm -rf node_modules && pnpm install`). Crear `CHANGELOG.md` con `[Unreleased]` que resuma el trabajo previo desde `git log` (sin sección `[0.1.0]`: se crea al cerrar la versión). Alinear `.env.example` con `valeQR-infra/compose/dev.yml` (contraseñas `dev-app`/`dev-owner`). CI (`.github/workflows/ci.yml`): `push` a `v*/snapshot`, `v*/release` y `main`; la publicación de imagen pasa de `main` a `v*/release` (tags `sha-<commit>`; quitar `latest`). `AGENTS.md`: flujo de ramas y changelog (igual que T01).
 - No: código de la aplicación.
 
 **Criterios de aceptación**
@@ -68,7 +68,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T03 — App: fijar contrato `v0.2.0`, CHANGELOG, CI y AGENTS
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/fix/contrato-v0-2-0`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/fix/contrato-v0-2-0`
 - **Depende de**: T01 (tag `v0.2.0`)
 - **Leer**: `AGENTS.md`, `docs/foundation.md`
 
@@ -90,12 +90,12 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T04 — Infra: CHANGELOG, CI por ramas de versión y AGENTS
 
-- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/refactor/changelog-y-ramas`
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/refactor/changelog-y-ramas`
 - **Depende de**: T00
 - **Leer**: `AGENTS.md`, `docs/deploy.md` · `valeQR-docs/docs/11-despliegue-e-infraestructura.md`
 
 **Alcance**
-- Sí: `CHANGELOG.md` (`[Unreleased]` + `[0.1.0]`). Workflows de validación en `pull_request` y `push` a `v*/snapshot`, `v*/release`, `main`. `docs/deploy.md`: documentar que producción se despliega desde tags creados en `v‹ver›/release` y que `snapshot` desplegará a staging cuando exista (T70). `AGENTS.md`: flujo de ramas y changelog.
+- Sí: `CHANGELOG.md` (solo `[Unreleased]`, con el trabajo previo resumido desde `git log`). Workflows de validación en `pull_request` y `push` a `v*/snapshot`, `v*/release`, `main`. `docs/deploy.md`: documentar que producción se despliega desde tags creados en `v‹ver›/release` y que `snapshot` desplegará a staging cuando exista (T70). `AGENTS.md`: flujo de ramas y changelog.
 - No: crear staging ni tocar scripts de despliegue.
 
 **Criterios de aceptación**
@@ -110,7 +110,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T05 — Docs: plantillas con el nuevo flujo
 
-- **Repo**: `valeQR-docs` · **Rama**: `v0.1.0/refactor/plantillas-flujo-ramas`
+- **Repo**: `valeQR-docs` · **Rama**: `v‹ver›/refactor/plantillas-flujo-ramas`
 - **Depende de**: T00
 - **Leer**: `AGENTS.md`, `templates/`, [README §2 y §5](README.md)
 
@@ -130,7 +130,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T06 — API: CORS restringido
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/cors`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/cors`
 - **Depende de**: T02
 - **Requisitos**: RNF-SEC-01 · **Leer**: `docs/foundation.md` · `valeQR-docs/docs/08-api.md` (Seguridad específica)
 
@@ -153,7 +153,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T07 — App: TanStack Router con rutas protegidas
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/router`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/router`
 - **Depende de**: T03
 - **Requisitos**: RF-PLT-01 · **Leer**: `docs/foundation.md`, `docs/auth.md`, `docs/dashboard.md`, `docs/shell-and-platform.md` · `valeQR-docs/docs/06-arquitectura.md` (Cliente)
 
@@ -176,7 +176,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T08 — Contrato: esquemas de organización → `v0.3.0`
 
-- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-organizacion`
+- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-organizacion`
 - **Depende de**: T01
 - **Requisitos**: RF-PLAT-01, RF-PLAT-04, RF-PLAT-11 · **Leer**: `docs/contract.md` · `valeQR-app/src/features/organizations/api.ts` (esquema a mover), `valeQR-api/src/modules/platform/` · `valeQR-docs/docs/05-modelo-de-dominio.md`, `08-api.md`
 
@@ -197,7 +197,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T09 — App: usar los esquemas de organización del contrato
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/refactor/esquemas-org-contrato`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/refactor/esquemas-org-contrato`
 - **Depende de**: T07, T08 (tag `v0.3.0`)
 - **Leer**: `docs/dashboard.md`, `docs/api-client.md`
 
@@ -217,7 +217,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T10 — API: respuestas de plataforma con el contrato y paginación
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/paginacion-plataforma`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/paginacion-plataforma`
 - **Depende de**: T08 (tag `v0.3.0`)
 - **Requisitos**: RF-PLAT-04 · **Leer**: `docs/platform-orgs.md` · `valeQR-docs/docs/08-api.md` (Convenciones)
 
@@ -237,7 +237,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T11 — API: worker pg-boss
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/worker`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/worker`
 - **Depende de**: T02
 - **Requisitos**: ADR-010 · **Leer**: `docs/foundation.md`, `docs/dev-and-ci.md` · `valeQR-docs/docs/06-arquitectura.md`, `16-decisiones-adr.md` (ADR-010)
 
@@ -259,7 +259,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T12 — Infra: servicio worker y Mailpit
 
-- **Repo**: `valeQR-infra` · **Rama**: `v0.1.0/feat/worker-y-mailpit`
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/feat/worker-y-mailpit`
 - **Depende de**: T04, T11
 - **Leer**: `docs/stack.md`, `docs/deploy.md`
 
@@ -279,7 +279,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T13 — API: módulo de email
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/email`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/email`
 - **Depende de**: T11, T12
 - **Requisitos**: RF-NTF-03 · **Leer**: `docs/worker.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, `12-diseno-y-marca.md`
 
@@ -299,7 +299,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T14 — Contrato: esquemas de auth II → `v0.4.0`
 
-- **Repo**: `valeQR-contract` · **Rama**: `v0.1.0/feat/esquemas-auth`
+- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-auth`
 - **Depende de**: T08
 - **Requisitos**: RF-AUTH-01, 03..06, 08, 10 · **Leer**: `docs/contract.md` · `valeQR-docs/docs/08-api.md` (Auth), `03-requisitos-funcionales.md`
 
@@ -320,7 +320,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T15 — API: recuperación de contraseña
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/recuperar-password`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/recuperar-password`
 - **Depende de**: T13, T14 (tag `v0.4.0`)
 - **Requisitos**: RF-AUTH-04, RF-AUD-01 · **Leer**: `docs/auth.md`, `docs/email.md`, `docs/data-and-tenancy.md`, skill `new-migration` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`
 
@@ -341,7 +341,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T16 — API: verificación de email
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/verificacion-email`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/verificacion-email`
 - **Depende de**: T15
 - **Requisitos**: RF-AUTH-03 · **Leer**: `docs/auth.md`, `docs/email.md`
 
@@ -358,29 +358,48 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ---
 
-### T17 — API: MFA TOTP
+### T17 — API: MFA TOTP (algoritmo, alta y confirmación)
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/mfa-totp`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/mfa-totp`
 - **Depende de**: T14 (tag `v0.4.0`)
 - **Requisitos**: RF-AUTH-06, RF-AUD-01 · **Leer**: `docs/auth.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, `02-usuarios-y-roles.md`
 
 **Alcance**
-- Sí: TOTP RFC 6238 (SHA-1, 6 dígitos, 30 s, ventana ±1) implementado con `node:crypto` (o librería justificada), con los vectores de prueba del RFC. Secreto cifrado en `users.mfa_secret_enc` con AES-256-GCM y clave `MFA_ENCRYPTION_KEY`. `POST /v1/auth/mfa/enroll` y `/confirm` (activa tras validar un código). Login: si hay MFA, responde `mfa_required` con `mfa_token` de corta vida (5 min, un solo uso) en lugar de sesión; `POST /v1/auth/mfa/verify` crea la sesión. Anti-repetición del mismo código. Auditoría de alta, fallo y éxito. `platform_admin` sin MFA: el login funciona pero `GET /v1/me` indica `mfa_enrollment_required: true`.
-- No: códigos de recuperación (registrar como pendiente), MFA reciente en plataforma (T23).
+- Sí: TOTP RFC 6238 (SHA-1, 6 dígitos, 30 s, ventana ±1) implementado con `node:crypto` (o librería justificada), con los vectores de prueba del RFC. Secreto cifrado en `users.mfa_secret_enc` con AES-256-GCM y clave `MFA_ENCRYPTION_KEY`. `POST /v1/auth/mfa/enroll` (genera secreto pendiente y `otpauth_url`) y `/confirm` (lo activa tras validar un código). Auditoría de alta. `GET /v1/me` expone `mfa_enabled` y, para `platform_admin` sin MFA, `mfa_enrollment_required: true`.
+- No: login en dos pasos (T17b), códigos de recuperación (registrar como pendiente), MFA reciente (T23).
 
 **Criterios de aceptación**
-- [ ] Vectores del RFC 6238 en test unitario.
-- [ ] Integración: alta → login pide MFA → código correcto crea sesión; incorrecto o reutilizado falla; `mfa_token` caducado falla.
+- [ ] Vectores del RFC 6238 en test unitario; cifrado/descifrado con clave errónea falla.
+- [ ] Confirmación con código incorrecto no activa MFA.
 
-**Verificación manual**: dar de alta MFA con `$TOKEN`, escanear el `otpauth_url` (convertirlo en QR con `qrencode -t ansiutf8 "<url>"`) en una app TOTP y completar el login en dos pasos con curl.
+**Verificación manual**: dar de alta MFA con `$TOKEN`, convertir el `otpauth_url` en QR (`qrencode -t ansiutf8 "<url>"`), escanearlo con una app TOTP y confirmar con su código. En BD, `mfa_secret_enc` no es legible.
 
-**Changelog**: `Añadido — MFA TOTP con login en dos pasos (T17, RF-AUTH-06).`
+**Changelog**: `Añadido — Alta de MFA TOTP con secreto cifrado (T17, RF-AUTH-06).`
+
+---
+
+### T17b — API: MFA en el login (dos pasos)
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/mfa-login`
+- **Depende de**: T17
+- **Requisitos**: RF-AUTH-06, RF-AUD-01 · **Leer**: `docs/auth.md`
+
+**Alcance**
+- Sí: si el usuario tiene MFA, `POST /v1/auth/login` responde `mfa_required` con `mfa_token` de corta vida (5 min, un solo uso, solo hash en BD) en lugar de sesión; `POST /v1/auth/mfa/verify` (`mfa_token` + código) crea la sesión y rellena `sessions.mfa_verified_at`. Anti-repetición del mismo código. Límite de intentos por `mfa_token`. Auditoría de fallo y éxito. Sustituye el comportamiento actual (`AUTH_MFA_REQUIRED` sin salida).
+- No: MFA reciente en plataforma (T23).
+
+**Criterios de aceptación**
+- [ ] Integración: login pide MFA → código correcto crea sesión; incorrecto o reutilizado falla; `mfa_token` caducado o reutilizado falla.
+
+**Verificación manual**: con la cuenta de T17, login con curl → `mfa_token`; `POST /v1/auth/mfa/verify` con el código de la app → token de sesión válido en `/v1/me`.
+
+**Changelog**: `Añadido — Login en dos pasos con TOTP (T17b, RF-AUTH-06).`
 
 ---
 
 ### T18 — API: sesiones y bloqueo progresivo
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/sesiones`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sesiones`
 - **Depende de**: T14 (tag `v0.4.0`)
 - **Requisitos**: RF-AUTH-05 · **Leer**: `docs/auth.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`
 
@@ -400,7 +419,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T19 — API: términos y privacidad
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/terminos`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/terminos`
 - **Depende de**: T14 (tag `v0.4.0`)
 - **Requisitos**: RF-AUTH-10 · **Leer**: `docs/auth.md`, `docs/data-and-tenancy.md` · `valeQR-docs/legal/README.md`
 
@@ -421,7 +440,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T20 — App: recuperación de contraseña y verificación de email
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/recuperar-password-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/recuperar-password-ui`
 - **Depende de**: T07, T15, T16 (contrato `v0.4.0` en la app)
 - **Requisitos**: RF-AUTH-03, RF-AUTH-04 · **Leer**: `docs/auth.md`, `docs/routing.md` · `valeQR-docs/docs/12-diseno-y-marca.md`
 
@@ -441,8 +460,8 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T21 — App: MFA
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/mfa-ui`
-- **Depende de**: T07, T17
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/mfa-ui`
+- **Depende de**: T07, T17b
 - **Requisitos**: RF-AUTH-06 · **Leer**: `docs/auth.md`
 
 **Alcance**
@@ -460,7 +479,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T22 — App: términos y sesiones
 
-- **Repo**: `valeQR-app` · **Rama**: `v0.1.0/feat/terminos-y-sesiones-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/terminos-y-sesiones-ui`
 - **Depende de**: T07, T18, T19
 - **Requisitos**: RF-AUTH-05, RF-AUTH-10 · **Leer**: `docs/auth.md`, `docs/dashboard.md`
 
@@ -479,12 +498,12 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T23 — API: MFA reciente en rutas de plataforma
 
-- **Repo**: `valeQR-api` · **Rama**: `v0.1.0/feat/mfa-reciente-plataforma`
-- **Depende de**: T17, T21 (sin la UI de MFA el dashboard de plataforma quedaría inaccesible)
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/mfa-reciente-plataforma`
+- **Depende de**: T17b, T21 (sin la UI de MFA el dashboard de plataforma quedaría inaccesible)
 - **Requisitos**: RF-AUTH-06, R10 · **Leer**: `docs/auth.md`, `docs/platform-orgs.md` · `valeQR-docs/docs/08-api.md` (Plataforma)
 
 **Alcance**
-- Sí: rellenar `sessions.mfa_verified_at` (la columna ya existe) al verificar MFA; guardia `requireRecentMfa(minutes)` (por defecto `PLATFORM_MFA_MAX_AGE_MIN=720`) en `/v1/platform/*` → `AUTH_MFA_REQUIRED` si no hay MFA o es antiguo. Endpoint para re-verificar con código sin cerrar sesión. Actualizar `create-admin-cli` y documentación para el primer acceso (alta de MFA obligatoria antes de usar plataforma).
+- Sí: guardia `requireRecentMfa(minutes)` (por defecto `PLATFORM_MFA_MAX_AGE_MIN=720`) en `/v1/platform/*` → `AUTH_MFA_REQUIRED` si no hay MFA o es antiguo. Endpoint para re-verificar con código sin cerrar sesión (actualiza `sessions.mfa_verified_at`, que rellena T17b). Actualizar `create-admin-cli` y documentación para el primer acceso (alta de MFA obligatoria antes de usar plataforma).
 - No: UI de re-verificación (añadir a T44 si hace falta).
 
 **Criterios de aceptación**

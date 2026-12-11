@@ -4,7 +4,7 @@ Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que 
 
 | Fase | Fichero | Tareas |
 |---|---|---|
-| 1 — Cierre de cimientos (flujo, contrato, worker, email, auth completa) | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 |
+| 1 — Cierre de cimientos (flujo, contrato, worker, email, auth completa) | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 (incluye T17b) |
 | 2 — Núcleo del producto (organizaciones, tickets, QR, canje, estadísticas, staging) | [fase-2-nucleo.md](fase-2-nucleo.md) | T24–T74 |
 | 3 — Comunicación y móvil (notificaciones, SSE, mensajería, perfil, Capacitor) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95 |
 
@@ -65,6 +65,12 @@ La versión del paquete del contrato es independiente del `‹ver›` de las ram
 
 ## 3. Prompt para lanzar una tarea
 
+Antes de cada sesión, pon la guía al día (el agente la lee del checkout local):
+
+```bash
+git -C valeQR-docs checkout v‹ver›/release && git -C valeQR-docs pull
+```
+
 Abre el agente **en la carpeta raíz `autoQR/`** (para que vea todos los repos) y pega, cambiando el ID:
 
 ```text
@@ -74,6 +80,7 @@ Procedimiento obligatorio:
 1. Lee valeQR-docs/implementacion/README.md (§2 ramas, §4 definición de hecho, §5 changelog) y la ficha de la tarea.
 2. Comprueba que las tareas de las que depende están hechas (tablero §7 y que el código/tags existen). Si no, detente y avísame.
 3. En el repo de la tarea: git fetch, crea la rama indicada en la ficha desde origin/v‹ver›/release actualizada.
+   Si la tarea necesita un tag del contrato mayor que el que fija el repo (package.json), el primer commit lo sube (instalación limpia + lock). Nunca definas esquemas de la API en local.
 4. Sigue el AGENTS.md del repo (protocolo de contexto: docs/index.md → documento de contexto) y lee los documentos que cita la ficha.
 5. Implementa SOLO el alcance de la ficha. Si es más grande de lo previsto, para y propón cómo dividirla.
 6. Ejecuta las comprobaciones automáticas y deja todo en verde.
@@ -87,6 +94,7 @@ Procedimiento obligatorio:
 
 - [ ] Rama con el nombre correcto, creada desde `v‹ver›/release` actualizada.
 - [ ] Solo el alcance de la ficha; sin refactors ajenos ni dependencias sin justificar.
+- [ ] En `api`/`app`: el contrato fijado es al menos el tag que pide la ficha (si no, se sube en el primer commit con instalación limpia); ningún esquema de la API se define en local.
 - [ ] Comprobaciones automáticas en verde:
 
 | Repo | Comandos |
@@ -120,12 +128,11 @@ Todos los cambios relevantes de este repositorio. Formato: Keep a Changelog; ver
 ### Corregido
 - Dependencia del contrato fijada a `v0.2.0` (T02).
 
-## [0.1.0] - 2026-11-06
-### Añadido
-- …
 ```
 
-En `valeQR-contract` las secciones se titulan con la versión del paquete (`## [0.3.0]`) en la propia tarea, porque cada tarea genera un tag.
+En `api`, `app`, `infra` y `docs` **no** existe todavía ninguna sección de versión: todo, incluido el trabajo previo, va en `[Unreleased]` hasta que cierres `0.1.0` (§2), y entonces se renombra a `## [0.1.0] - ‹fecha›`.
+
+Excepción: en `valeQR-contract` las secciones se titulan con la versión del paquete (`## [0.3.0]`) en la propia tarea, porque cada tarea genera un tag.
 
 ## 6. Verificación manual: recetas comunes
 
@@ -137,6 +144,10 @@ cd valeQR-api && cp -n .env.example .env && pnpm migrate:dev && pnpm dev   # API
 cd valeQR-app && pnpm dev                                       # Web en :5173 (proxy /v1 → :3000)
 cd valeQR-api && pnpm worker:dev                                 # Worker (desde T11)
 ```
+
+En `valeQR-api/.env`, las contraseñas de `DATABASE_URL` y `MIGRATION_DATABASE_URL` deben coincidir con `compose/dev.yml` (`dev-app` y `dev-owner`; `.env.example` aún dice `cambiame`, lo corrige T02).
+
+**Crear el administrador de plataforma**: rellenar `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME` en `.env` antes de `pnpm migrate:dev`, o bien `BOOTSTRAP_EMAIL=… BOOTSTRAP_NAME=… BOOTSTRAP_PASSWORD=… pnpm admin:create`.
 
 **Llamar a la API sin CSRF** (modo móvil, token Bearer):
 
@@ -153,6 +164,8 @@ curl -s localhost:3000/v1/me -H "Authorization: Bearer $TOKEN" | jq
 ## 7. Tablero de estado
 
 Marca la columna **Estado** al fusionar en `release` (⬜ pendiente · 🔄 en curso · ✅ hecha · ⏸️ aplazada). Las dependencias señalan qué tareas (y tags del contrato) deben estar fusionadas antes.
+
+**Excepción al flujo**: actualizar este tablero (solo la columna Estado) lo haces tú con un commit directo en `valeQR-docs` sobre `v‹ver›/release` y `v‹ver›/snapshot`; no necesita rama de tarea.
 
 ### Fase 1 — Cierre de cimientos
 
@@ -175,13 +188,14 @@ Marca la columna **Estado** al fusionar en `release` (⬜ pendiente · 🔄 en c
 | T14 | contract | Esquemas de auth II (recuperación, verificación, MFA, sesiones, términos, invitación) → `v0.4.0` | T08 | ⬜ |
 | T15 | api | Recuperación de contraseña | T13, T14 (tag `v0.4.0`) | ⬜ |
 | T16 | api | Verificación de email | T15 | ⬜ |
-| T17 | api | MFA TOTP (alta, confirmación, login en dos pasos) | T14 (tag `v0.4.0`) | ⬜ |
+| T17 | api | MFA TOTP: algoritmo, cifrado del secreto, alta y confirmación | T14 (tag `v0.4.0`) | ⬜ |
+| T17b | api | MFA: login en dos pasos | T17 | ⬜ |
 | T18 | api | Sesiones (listar, cerrar remota) y bloqueo progresivo | T14 (tag `v0.4.0`) | ⬜ |
 | T19 | api | Términos y privacidad: versión vigente, aceptación, guardia | T14 (tag `v0.4.0`) | ⬜ |
 | T20 | app | Pantallas de recuperación de contraseña y verificación de email | T07, T15, T16 | ⬜ |
-| T21 | app | MFA: segundo paso del login y alta TOTP | T07, T17 | ⬜ |
+| T21 | app | MFA: segundo paso del login y alta TOTP | T07, T17b | ⬜ |
 | T22 | app | Aceptación de términos y gestión de sesiones | T07, T18, T19 | ⬜ |
-| T23 | api | MFA reciente obligatorio en rutas de plataforma | T17, T21 | ⬜ |
+| T23 | api | MFA reciente obligatorio en rutas de plataforma | T17b, T21 | ⬜ |
 
 ### Fase 2 — Núcleo del producto
 
@@ -190,14 +204,14 @@ Marca la columna **Estado** al fusionar en `release` (⬜ pendiente · 🔄 en c
 | T24 | contract | Esquemas de miembros, sedes, invitaciones y ajustes → `v0.5.0` | T14 | ⬜ |
 | T25 | api | Contexto de organización (membership, rol, org suspendida) + `GET /orgs/{orgId}` | T24 (tag `v0.5.0`) | ⬜ |
 | T26 | api | Ajustes de organización y plan con uso | T25 | ⬜ |
-| T27 | api | Aceptar invitación (cuenta nueva o existente) | T25 | ⬜ |
-| T28 | api | Invitación de organización desde plataforma (primer `org_admin`) | T13, T27 | ⬜ |
+| T27 | api | Aceptar invitación de miembro (cuenta nueva o existente) | T25 | ⬜ |
+| T28 | api | Alta de organización por invitación desde plataforma (primer `org_admin`) | T13, T27 | ⬜ |
 | T29 | api | Sedes | T25 | ⬜ |
-| T30 | api | Miembros: listado y alta manual | T25 | ⬜ |
+| T30 | api | Miembros: listado y alta manual | T25, T15 | ⬜ |
 | T31 | api | Miembros: cambio de rol y baja (último admin) | T30 | ⬜ |
 | T32 | api | Asignación de empleados a sedes | T29, T30 | ⬜ |
 | T33 | api | Invitaciones de organización (crear, reenviar, revocar) | T13, T27 | ⬜ |
-| T34 | api | Plataforma: usuarios (listar, bloquear, forzar cambio, reset MFA) | T17, T24 | ⬜ |
+| T34 | api | Plataforma: usuarios (listar, bloquear, forzar cambio, reset MFA) | T17b, T24 | ⬜ |
 | T35 | api | Plataforma: auditoría global con filtros | T25 | ⬜ |
 | T36 | api | Tests de aislamiento y matriz de autorización automáticos | T31, T33 | ⬜ |
 | T37 | app | Pantalla pública de aceptar invitación | T09, T27 | ⬜ |
