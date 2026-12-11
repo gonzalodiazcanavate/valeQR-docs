@@ -4,9 +4,9 @@
 
 | Nivel | Herramienta | Alcance | Obligatorio en |
 |---|---|---|---|
-| Unitarios | Vitest | Dominio puro: reglas de ticket, firma/verificación de QR, políticas de permisos | api, app, contract |
+| Unitarios | Vitest | Dominio puro: reglas de ticket, firma/verificación de QR, políticas de permisos | api, app |
 | Integración | Vitest + Testcontainers (PostgreSQL real) | Repositorios, transacciones, RLS, migraciones, jobs | api |
-| Contrato | Zod/OpenAPI; test que valida que la API cumple el contrato | Respuestas vs esquemas | api, contract |
+| Contrato | Zod/OpenAPI; test que valida que la API cumple el contrato | Respuestas vs esquemas | api |
 | E2E web | Playwright | Flujos por rol (login, emitir, canjear con QR simulado, estadísticas) | app (+ api levantada) |
 | E2E móvil | Maestro (opcional) / pruebas manuales guiadas en dispositivos reales | Escáner, push, deep links | app |
 | Seguridad | Tests de aislamiento y autorización, `gitleaks`, `pnpm audit`, Trivy | Ver abajo | api, app, infra |
