@@ -1,6 +1,6 @@
 # Fase 1 — Cierre de cimientos (T00–T23)
 
-Objetivo: dejar el flujo de ramas y changelog funcionando en los cinco repos, arreglar la dependencia del contrato, tener worker y email, y completar la autenticación (RF-AUTH-01..06, 08, 10). Proceso general en [README.md](README.md).
+Objetivo: dejar el flujo de ramas y changelog funcionando en los repos, tener worker y email, y completar la autenticación (RF-AUTH-01..06, 08, 10). Proceso general en [README.md](README.md).
 
 ---
 
@@ -15,11 +15,13 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 2. En `valeQR-docs`: fusionar `v0.1.0/feat/guia-implementacion` (esta guía) en `v0.1.0/snapshot` y `v0.1.0/release`.
 3. `valeQR-infra` no tiene trabajo pendiente: nada que fusionar.
 
-**Problema conocido que arregla T01–T03**: `api` y `app` importan `PLANS`, `PLAN_IDS`… del contrato, pero fijan el tag `v0.1.2`, que no los incluye (están en el commit «Planes añadidos», con `package.json` en `0.2.0` y sin tag). El `node_modules` local funciona porque se parcheó a mano; una instalación limpia **no compila**.
+**Problema conocido que arreglaron T01–T03** (histórico: el contrato se retiró después, ADR-017): `api` y `app` importan `PLANS`, `PLAN_IDS`… del contrato, pero fijan el tag `v0.1.2`, que no los incluye (están en el commit «Planes añadidos», con `package.json` en `0.2.0` y sin tag). El `node_modules` local funciona porque se parcheó a mano; una instalación limpia **no compila**.
 
 ---
 
 ### T01 — Contrato: CHANGELOG, CI por ramas de versión y publicar `v0.2.0`
+
+> Histórico: ✅ hecha antes de retirar `valeQR-contract` ([ADR-017](../docs/16-decisiones-adr.md)); el contrato se retiró después y sus esquemas viven ahora en `src/contract/` de api y app.
 
 - **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/refactor/changelog-y-ramas`
 - **Depende de**: T00
@@ -45,6 +47,8 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T02 — API: fijar contrato `v0.2.0`, CHANGELOG, CI y AGENTS
 
+> Histórico: ✅ hecha antes de retirar `valeQR-contract` ([ADR-017](../docs/16-decisiones-adr.md)); el contrato se retiró después y sus esquemas viven ahora en `src/contract/` de api y app.
+
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/fix/contrato-v0-2-0`
 - **Depende de**: T01 (tag `v0.2.0` publicado)
 - **Leer**: `AGENTS.md`, `docs/dev-and-ci.md`
@@ -68,8 +72,10 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T03 — App: fijar contrato `v0.2.0`, CHANGELOG, CI y AGENTS
 
+> Histórico: ✅ hecha antes de retirar `valeQR-contract` ([ADR-017](../docs/16-decisiones-adr.md)); el contrato se retiró después y sus esquemas viven ahora en `src/contract/` de api y app.
+
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/fix/contrato-v0-2-0`
-- **Depende de**: T01 (tag `v0.2.0`)
+- **Depende de**: T01
 - **Leer**: `AGENTS.md`, `docs/foundation.md`
 
 **Alcance**
@@ -176,6 +182,8 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T08 — Contrato: esquemas de organización → `v0.3.0`
 
+> Histórico: ✅ hecha antes de retirar `valeQR-contract` ([ADR-017](../docs/16-decisiones-adr.md)); el contrato se retiró después y sus esquemas viven ahora en `src/contract/` de api y app.
+
 - **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-organizacion`
 - **Depende de**: T01
 - **Requisitos**: RF-PLAT-01, RF-PLAT-04, RF-PLAT-11 · **Leer**: `docs/contract.md` · `valeQR-app/src/features/organizations/api.ts` (esquema a mover), `valeQR-api/src/modules/platform/` · `valeQR-docs/docs/05-modelo-de-dominio.md`, `08-api.md`
@@ -197,8 +205,10 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T09 — App: usar los esquemas de organización del contrato
 
+> Histórico: ✅ hecha antes de retirar `valeQR-contract` ([ADR-017](../docs/16-decisiones-adr.md)); el contrato se retiró después y sus esquemas viven ahora en `src/contract/` de api y app.
+
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/refactor/esquemas-org-contrato`
-- **Depende de**: T07, T08 (tag `v0.3.0`)
+- **Depende de**: T07, T08
 - **Leer**: `docs/dashboard.md`, `docs/api-client.md`
 
 **Alcance**
@@ -217,8 +227,10 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T10 — API: respuestas de plataforma con el contrato y paginación
 
+> Histórico: ✅ hecha antes de retirar `valeQR-contract` ([ADR-017](../docs/16-decisiones-adr.md)); el contrato se retiró después y sus esquemas viven ahora en `src/contract/` de api y app.
+
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/paginacion-plataforma`
-- **Depende de**: T08 (tag `v0.3.0`)
+- **Depende de**: T08
 - **Requisitos**: RF-PLAT-04 · **Leer**: `docs/platform-orgs.md` · `valeQR-docs/docs/08-api.md` (Convenciones)
 
 **Alcance**
@@ -299,6 +311,8 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 ### T14 — Contrato: esquemas de auth II → `v0.4.0`
 
+> Histórico: ✅ hecha antes de retirar `valeQR-contract` ([ADR-017](../docs/16-decisiones-adr.md)); el contrato se retiró después y sus esquemas viven ahora en `src/contract/` de api y app.
+
 - **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-auth`
 - **Depende de**: T08
 - **Requisitos**: RF-AUTH-01, 03..06, 08, 10 · **Leer**: `docs/contract.md` · `valeQR-docs/docs/08-api.md` (Auth), `03-requisitos-funcionales.md`
@@ -321,11 +335,11 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 ### T15 — API: recuperación de contraseña
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/recuperar-password`
-- **Depende de**: T13, T14 (tag `v0.4.0`)
+- **Depende de**: T13, T14
 - **Requisitos**: RF-AUTH-04, RF-AUD-01 · **Leer**: `docs/auth.md`, `docs/email.md`, `docs/data-and-tenancy.md`, skill `new-migration` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`
 
 **Alcance**
-- Sí: contrato a `v0.4.0`. Migración `auth_tokens` (`user_id`, `purpose`, `token_hash`, `expires_at`, `used_at`; sin `organization_id`: tabla de plataforma, documentar el criterio de RLS). `POST /v1/auth/password/forgot` (siempre 204, no revela si el email existe; rate limit propio; encola email con enlace de 1 h). `POST /v1/auth/password/reset` (token de un solo uso; nueva contraseña con argon2id; revoca todas las sesiones; auditoría).
+- Sí: Migración `auth_tokens` (`user_id`, `purpose`, `token_hash`, `expires_at`, `used_at`; sin `organization_id`: tabla de plataforma, documentar el criterio de RLS). `POST /v1/auth/password/forgot` (siempre 204, no revela si el email existe; rate limit propio; encola email con enlace de 1 h). `POST /v1/auth/password/reset` (token de un solo uso; nueva contraseña con argon2id; revoca todas las sesiones; auditoría).
 - No: verificación de email (T16), UI (T20).
 
 **Criterios de aceptación**
@@ -361,7 +375,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 ### T17 — API: MFA TOTP (algoritmo, alta y confirmación)
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/mfa-totp`
-- **Depende de**: T14 (tag `v0.4.0`)
+- **Depende de**: T14
 - **Requisitos**: RF-AUTH-06, RF-AUD-01 · **Leer**: `docs/auth.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, `02-usuarios-y-roles.md`
 
 **Alcance**
@@ -400,7 +414,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 ### T18 — API: sesiones y bloqueo progresivo
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sesiones`
-- **Depende de**: T14 (tag `v0.4.0`)
+- **Depende de**: T14
 - **Requisitos**: RF-AUTH-05 · **Leer**: `docs/auth.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`
 
 **Alcance**
@@ -420,7 +434,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 ### T19 — API: términos y privacidad
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/terminos`
-- **Depende de**: T14 (tag `v0.4.0`)
+- **Depende de**: T14
 - **Requisitos**: RF-AUTH-10 · **Leer**: `docs/auth.md`, `docs/data-and-tenancy.md` · `valeQR-docs/legal/README.md`
 
 **Alcance**
@@ -441,11 +455,11 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 ### T20 — App: recuperación de contraseña y verificación de email
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/recuperar-password-ui`
-- **Depende de**: T07, T15, T16 (contrato `v0.4.0` en la app)
+- **Depende de**: T07, T15, T16
 - **Requisitos**: RF-AUTH-03, RF-AUTH-04 · **Leer**: `docs/auth.md`, `docs/routing.md` · `valeQR-docs/docs/12-diseno-y-marca.md`
 
 **Alcance**
-- Sí: contrato a `v0.4.0`. Enlace «¿Has olvidado tu contraseña?» en login; rutas públicas `/forgot-password`, `/reset-password?token=`, `/verify-email?token=`. Aviso no bloqueante en el layout si `email_verified` es falso, con botón de reenviar. Estados de carga, error y éxito; textos en `i18n`.
+- Sí: los esquemas de auth II ya están en `src/contract/` de la app (copiados de `api`). Enlace «¿Has olvidado tu contraseña?» en login; rutas públicas `/forgot-password`, `/reset-password?token=`, `/verify-email?token=`. Aviso no bloqueante en el layout si `email_verified` es falso, con botón de reenviar. Estados de carga, error y éxito; textos en `i18n`.
 - No: perfil.
 
 **Criterios de aceptación**

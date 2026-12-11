@@ -1,6 +1,6 @@
 # 07 — Stack tecnológico
 
-Criterios: ligero, eficiente, sencillo, escalable, un único lenguaje (TypeScript) para facilitar el trabajo de los agentes y compartir contratos, y operable por una sola persona.
+Criterios: ligero, eficiente, sencillo, escalable, un único lenguaje (TypeScript) para facilitar el trabajo de los agentes y compartir esquemas, y operable por una sola persona.
 
 ## Resumen
 
@@ -53,7 +53,7 @@ Control sobre transacciones y consultas de estadísticas; migraciones en SQL rev
 
 Usar las últimas versiones LTS/estables en el momento de crear cada repo y **fijarlas** (`.nvmrc`/`engines`, lockfile, imágenes Docker con tag explícito). Renovate propone actualizaciones.
 
-Notas de la primera implementación: Node 22 LTS; pnpm 12 (`allowBuilds` en `pnpm-workspace.yaml`); **TypeScript 5.9** (typescript-eslint aún no soporta TS 7); **Zod 4** compartido entre contrato, API y app; Fastify 5, React 19, Vite 8, Tailwind 4, Vitest 5. Drizzle ORM no se ha incorporado aún: el API usa SQL explícito con `pg` y se decidirá al escribir las consultas de estadísticas.
+Notas de la primera implementación: Node 22 LTS; pnpm 12 (`allowBuilds` en `pnpm-workspace.yaml`); **TypeScript 5.9** (typescript-eslint aún no soporta TS 7); **Zod 4** en `src/contract/` de API y app; Fastify 5, React 19, Vite 8, Tailwind 4, Vitest 5. Drizzle ORM no se ha incorporado aún: el API usa SQL explícito con `pg` y se decidirá al escribir las consultas de estadísticas.
 
 ## Convenciones de código
 

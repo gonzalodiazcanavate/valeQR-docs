@@ -14,34 +14,22 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ## Organizaciones, miembros y sedes
 
-### T24 — Contrato: miembros, sedes, invitaciones y ajustes → `v0.5.0`
+### T24 — Contrato: esquemas de miembros, sedes, invitaciones y ajustes (⏸️ absorbida en T25)
 
-- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-miembros-sedes`
+> **Tarea retirada**: `valeQR-contract` ya no existe ([ADR-017](../docs/16-decisiones-adr.md)). No hay repo, rama, versión ni tag. Su alcance (los esquemas) se reparte entre las tareas de `api` T25–T35, cada una con «Sí: esquemas X en `src/contract/`»; las tareas de `app` que los consumen copian esos ficheros a su `src/contract/`.
+
 - **Depende de**: T14
-- **Requisitos**: RF-ORG-01..04, 06, 07, 09..11, RF-PLAT-02, 04, 05 · **Leer**: `docs/contract.md` · `valeQR-docs/docs/05-modelo-de-dominio.md`, `08-api.md` (Organización, Plataforma)
-
-**Alcance**
-- Sí: esquemas de respuesta y petición para: organización vista por miembro y ajustes (`PATCH`: nombre, zona horaria, `require_mfa`, `allow_static_qr`, caducidad por defecto), plan con uso (`limits`, `usage`), sede, miembro (usuario + rol + estado + sedes), alta manual de miembro, cambio de rol/estado, asignación de sedes, invitación (crear, listar, respuesta), invitación de plataforma (`org_onboarding`), usuario de plataforma y su `PATCH`, entrada de auditoría y filtros. Versión `0.5.0`.
-- No: api/app.
-
-**Criterios de aceptación**
-- [ ] Cubre todos los endpoints de Organización de `08-api.md`.
-- [ ] Longitudes máximas y enums del contrato (roles, estados).
-
-**Verificación manual**: revisar `dist/index.d.ts`.
-**Changelog**: `[0.5.0] Añadido — Esquemas de organización, miembros, sedes, invitaciones y plataforma (T24).`
-**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.5.0`** sobre `v‹ver›/release`.
 
 ---
 
 ### T25 — API: contexto de organización y `GET /orgs/{orgId}`
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/contexto-organizacion`
-- **Depende de**: T24 (tag `v0.5.0`)
+- **Depende de**: T14
 - **Requisitos**: RNF-SEC-02, RF-PLAT-03 · **Leer**: `docs/data-and-tenancy.md`, `docs/auth.md` · `valeQR-docs/docs/02-usuarios-y-roles.md`, `06-arquitectura.md` (multi-tenancy)
 
 **Alcance**
-- Sí: contrato a `v0.5.0`. Plugin/guardia `orgContext(minRole)`: valida `orgId`, membership activa del usuario, rol mínimo (`client < employee < org_admin`), organización `suspended` → `ORG_SUSPENDED` (403), `closed` → 404; expone `request.org` y ejecuta el handler con `withTenant({ orgId, userId })`. Aplica también `requireTermsAccepted` (T19). `GET /v1/orgs/{orgId}` (cualquier miembro). `GET /v1/me/memberships`.
+- Sí: esquemas de la organización vista por miembro y de membership en `src/contract/`; Plugin/guardia `orgContext(minRole)`: valida `orgId`, membership activa del usuario, rol mínimo (`client < employee < org_admin`), organización `suspended` → `ORG_SUSPENDED` (403), `closed` → 404; expone `request.org` y ejecuta el handler con `withTenant({ orgId, userId })`. Aplica también `requireTermsAccepted` (T19). `GET /v1/orgs/{orgId}` (cualquier miembro). `GET /v1/me/memberships`.
 - No: ajustes (T26).
 
 **Criterios de aceptación**
@@ -61,7 +49,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-ORG-06, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md`
 
 **Alcance**
-- Sí: `PATCH /v1/orgs/{orgId}` (`org_admin`; campos en `organizations` y `settings`), `GET /v1/orgs/{orgId}/plan` (plan, límites y uso actual de sedes, empleados y clientes). Auditoría `organization.settings_changed`.
+- Sí: esquemas de ajustes (`PATCH`: nombre, zona horaria, `require_mfa`, `allow_static_qr`, caducidad por defecto) y de plan con uso (`limits`, `usage`) en `src/contract/`; `PATCH /v1/orgs/{orgId}` (`org_admin`; campos en `organizations` y `settings`), `GET /v1/orgs/{orgId}/plan` (plan, límites y uso actual de sedes, empleados y clientes). Auditoría `organization.settings_changed`.
 - No: logo (subida de ficheros, aplazado).
 
 **Criterios de aceptación**
@@ -79,7 +67,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-AUTH-01, RF-AUTH-08, RF-AUD-01 · **Leer**: `docs/auth.md`, `docs/plans.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, ADR-013
 
 **Alcance**
-- Sí: servicio `createInvitation(...)` (token aleatorio, solo hash en BD) usado por T28 y T33. `GET /v1/auth/invitations/{token}` (organización, rol, email enmascarado; rate limit). `POST /v1/auth/invitations/{token}/accept`: sin sesión → crea usuario (nombre, contraseña, aceptación de términos) y membership; con sesión del mismo email → añade membership. Solo invitaciones `kind = member`; las `org_onboarding` responden `INVITATION_INVALID` hasta T28. Comprueba límite del plan. Un solo uso, caducada o revocada → `INVITATION_INVALID` (410). Email del usuario queda verificado al aceptar.
+- Sí: esquemas de aceptación de invitación en `src/contract/`; servicio `createInvitation(...)` (token aleatorio, solo hash en BD) usado por T28 y T33. `GET /v1/auth/invitations/{token}` (organización, rol, email enmascarado; rate limit). `POST /v1/auth/invitations/{token}/accept`: sin sesión → crea usuario (nombre, contraseña, aceptación de términos) y membership; con sesión del mismo email → añade membership. Solo invitaciones `kind = member`; las `org_onboarding` responden `INVITATION_INVALID` hasta T28. Comprueba límite del plan. Un solo uso, caducada o revocada → `INVITATION_INVALID` (410). Email del usuario queda verificado al aceptar.
 - No: crear invitaciones por HTTP (T28, T33).
 
 **Criterios de aceptación**
@@ -97,7 +85,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-PLAT-01, RF-PLAT-02 · **Leer**: `docs/platform-orgs.md`, `docs/email.md`
 
 **Alcance**
-- Sí: dos caminos, ambos documentados en `docs/platform-orgs.md`:
+- Sí: esquemas de invitación de plataforma (`org_onboarding`) en `src/contract/`; dos caminos, ambos documentados en `docs/platform-orgs.md`:
   1. **Por invitación (RF-PLAT-02)**: migración que añade `invitations.payload jsonb` (plan asignado y nombre sugerido). `POST /v1/platform/org-invitations` (email del futuro admin, `plan`, nombre sugerido opcional) → invitación `org_onboarding` + email. Al aceptarla, **el invitado completa los datos de la organización** (nombre, slug, razón social, NIF) junto con su cuenta; en una transacción se crean la organización con el plan del `payload` y su membership `org_admin`. Amplía el `accept` de T27 para este `kind`.
   2. **Alta manual (RF-PLAT-01)**: `POST /v1/platform/orgs` acepta `admin_email` opcional y crea, además de la org, una invitación `member` con rol `org_admin` (encaja en el `CHECK` existente).
   - `GET /v1/platform/org-invitations` (pendientes, con revocación). Las respuestas incluyen el enlace para compartirlo a mano (R9).
@@ -118,7 +106,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-ORG-09, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md`
 
 **Alcance**
-- Sí: `GET /v1/orgs/{orgId}/locations` (cualquier miembro, solo activas salvo `org_admin` con `?include_inactive=true`), `POST` y `PATCH /{id}` (`org_admin`; nombre, dirección, `active`). Límite de plan en alta y reactivación.
+- Sí: esquemas de sede en `src/contract/`; `GET /v1/orgs/{orgId}/locations` (cualquier miembro, solo activas salvo `org_admin` con `?include_inactive=true`), `POST` y `PATCH /{id}` (`org_admin`; nombre, dirección, `active`). Límite de plan en alta y reactivación.
 - No: asignación (T32).
 
 **Criterios de aceptación**
@@ -136,7 +124,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-ORG-01, RF-ORG-11 · **Leer**: `docs/org-context.md`, `docs/plans.md` · `valeQR-docs/docs/02-usuarios-y-roles.md` (Q13: qué ve un empleado)
 
 **Alcance**
-- Sí: `GET /v1/orgs/{orgId}/members?role=&q=&cursor=` (`org_admin` todos; `employee` solo `role=client` con nombre, email y teléfono). `POST /members` (`org_admin`): email existente → añade membership; nuevo → crea usuario sin contraseña y le envía un enlace para fijarla (token de `auth_tokens` con `purpose = password_set`, 7 días, reutilizando el flujo de T15; si `purpose` tiene un `CHECK`, ampliarlo con una migración nueva). Límite de plan.
+- Sí: esquemas de miembro (usuario + rol + estado + sedes) y de alta manual en `src/contract/`; `GET /v1/orgs/{orgId}/members?role=&q=&cursor=` (`org_admin` todos; `employee` solo `role=client` con nombre, email y teléfono). `POST /members` (`org_admin`): email existente → añade membership; nuevo → crea usuario sin contraseña y le envía un enlace para fijarla (token de `auth_tokens` con `purpose = password_set`, 7 días, reutilizando el flujo de T15; si `purpose` tiene un `CHECK`, ampliarlo con una migración nueva). Límite de plan.
 - No: cambio de rol ni baja (T31).
 
 **Criterios de aceptación**
@@ -155,7 +143,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-ORG-03, RF-ORG-04 · **Leer**: `docs/members.md` (creado en T30)
 
 **Alcance**
-- Sí: `PATCH /members/{userId}` (rol, estado `active`/`suspended`) y `DELETE /members/{userId}` (baja lógica: `removed`, `removed_at`; revoca acceso a la org). Regla del último admin → `LAST_ADMIN` (409) con bloqueo para evitar carreras. Límites de plan al cambiar de rol (p. ej. cliente → empleado). Auditoría.
+- Sí: esquemas de cambio de rol/estado en `src/contract/`; `PATCH /members/{userId}` (rol, estado `active`/`suspended`) y `DELETE /members/{userId}` (baja lógica: `removed`, `removed_at`; revoca acceso a la org). Regla del último admin → `LAST_ADMIN` (409) con bloqueo para evitar carreras. Límites de plan al cambiar de rol (p. ej. cliente → empleado). Auditoría.
 - No: borrar usuarios.
 
 **Criterios de aceptación**
@@ -174,7 +162,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-ORG-10, RF-RDM-11 · **Leer**: `docs/members.md`, `docs/redemptions.md`
 
 **Alcance**
-- Sí: `PUT /members/{userId}/locations` (`org_admin`; lista completa de sedes activas; solo para `employee` u `org_admin`). Las sedes asignadas aparecen en el miembro y en `GET /v1/me/memberships`.
+- Sí: esquemas de asignación de sedes en `src/contract/`; `PUT /members/{userId}/locations` (`org_admin`; lista completa de sedes activas; solo para `employee` u `org_admin`). Las sedes asignadas aparecen en el miembro y en `GET /v1/me/memberships`.
 - No: lógica de canje.
 
 **Criterios de aceptación**
@@ -192,7 +180,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-ORG-02, RF-ORG-07 · **Leer**: `docs/auth.md`, `docs/email.md`, `docs/members.md`
 
 **Alcance**
-- Sí: `GET/POST /v1/orgs/{orgId}/invitations` (rol, email, caducidad configurable 1–30 días), `DELETE /{id}` (revocar), `POST /{id}/resend` (nuevo token, invalida el anterior, rate limit). Email por cola. Comprueba límite de plan contando invitaciones pendientes como plazas reservadas (documentar decisión).
+- Sí: esquemas de invitación (crear, listar, respuesta) en `src/contract/`; `GET/POST /v1/orgs/{orgId}/invitations` (rol, email, caducidad configurable 1–30 días), `DELETE /{id}` (revocar), `POST /{id}/resend` (nuevo token, invalida el anterior, rate limit). Email por cola. Comprueba límite de plan contando invitaciones pendientes como plazas reservadas (documentar decisión).
 - No: UI (T42).
 
 **Criterios de aceptación**
@@ -206,11 +194,11 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 ### T34 — API: usuarios de plataforma
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/plataforma-usuarios`
-- **Depende de**: T17b, T24
+- **Depende de**: T17b, T25
 - **Requisitos**: RF-PLAT-04, RF-PLAT-05 · **Leer**: `docs/platform-orgs.md`, `docs/auth.md`
 
 **Alcance**
-- Sí: `GET /v1/platform/users?q=&cursor=` y `GET /{id}` (con memberships), `PATCH /{id}`: bloquear/desbloquear (revoca sesiones), forzar cambio de contraseña (envía enlace de recuperación), resetear MFA. Auditoría de cada acción.
+- Sí: esquemas de usuario de plataforma y su `PATCH` en `src/contract/`; `GET /v1/platform/users?q=&cursor=` y `GET /{id}` (con memberships), `PATCH /{id}`: bloquear/desbloquear (revoca sesiones), forzar cambio de contraseña (envía enlace de recuperación), resetear MFA. Auditoría de cada acción.
 - No: suplantación (fase 5).
 
 **Criterios de aceptación**
@@ -228,7 +216,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-PLAT-07 · **Leer**: `docs/data-and-tenancy.md`, `docs/platform-orgs.md`
 
 **Alcance**
-- Sí: `GET /v1/platform/audit?org_id=&actor_id=&action=&from=&to=&cursor=`. Sin datos sensibles en la respuesta (revisar qué guarda `audit_log.metadata`).
+- Sí: esquemas de entrada de auditoría y filtros en `src/contract/`; `GET /v1/platform/audit?org_id=&actor_id=&action=&from=&to=&cursor=`. Sin datos sensibles en la respuesta (revisar qué guarda `audit_log.metadata`).
 - No: auditoría por organización (RF-AUD-02, fase S).
 
 **Criterios de aceptación**
@@ -264,7 +252,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-AUTH-01, RF-AUTH-08, RF-AUTH-10 · **Leer**: `docs/auth.md`, `docs/routing.md`
 
 **Alcance**
-- Sí: contrato a `v0.5.0`. Ruta pública `/invite/:token`: muestra organización y rol; si no hay sesión, formulario (nombre, contraseña, términos) o «ya tengo cuenta» (login y vuelta); si hay sesión con otro email, aviso. Errores `INVITATION_INVALID` claros.
+- Sí: esquemas copiados de `valeQR-api/src/contract/` a `src/contract/` (ficheros idénticos). Ruta pública `/invite/:token`: muestra organización y rol; si no hay sesión, formulario (nombre, contraseña, términos) o «ya tengo cuenta» (login y vuelta); si hay sesión con otro email, aviso. Errores `INVITATION_INVALID` claros.
 - No: deep links móviles (T93).
 
 **Verificación manual**: con una invitación generada (T27/T33), abrir el enlace de Mailpit en el navegador y completar el alta.
@@ -368,29 +356,22 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ## Tickets, QR y canje
 
-### T45 — Contrato: tickets, tipos, QR y canje → `v0.6.0`
+### T45 — Contrato: esquemas de tickets, tipos, QR y canje (⏸️ absorbida en T46)
 
-- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-tickets`
+> **Tarea retirada**: `valeQR-contract` ya no existe ([ADR-017](../docs/16-decisiones-adr.md)). No hay repo, rama, versión ni tag. Su alcance (los esquemas) se reparte entre las tareas de `api` T46–T54, cada una con «Sí: esquemas X en `src/contract/`»; las tareas de `app` que los consumen copian esos ficheros a su `src/contract/`.
+
 - **Depende de**: T24
-- **Requisitos**: RF-TKT-*, RF-RDM-* · **Leer**: `docs/contract.md` (Estados del ticket, Formato de QR, Esquemas) · `valeQR-docs/docs/05-modelo-de-dominio.md`, `06-arquitectura.md` (QR), `08-api.md` (Tickets y canje)
-
-**Alcance**
-- Sí: completar lo que falte: tipo de ticket (respuesta, alta, edición, `metadata` clave/valor con límites), ticket (respuesta para titular y para admin), filtros de listado, emisión (respuesta de lote), anulación, respuesta de QR dinámico (`token`, `expires_at`), QR estático, preview de canje (cliente: nombre, email, teléfono; tipo; saldo restante; sedes elegibles), canje (respuesta, `replayed`), listado de canjes, reversión. Versión `0.6.0`.
-- No: cambiar el formato de QR existente (si hace falta, ADR).
-**Verificación manual**: revisar `dist/index.d.ts`.
-**Changelog**: `[0.6.0] Añadido — Esquemas de tickets, QR y canje (T45).`
-**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.6.0`** sobre `v‹ver›/release`.
 
 ---
 
 ### T46 — API: tipos de ticket
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/tipos-ticket`
-- **Depende de**: T25, T45 (tag `v0.6.0`)
+- **Depende de**: T25
 - **Requisitos**: RF-TKT-07, RF-TKT-13 · **Leer**: `docs/org-context.md`, `docs/data-and-tenancy.md`
 
 **Alcance**
-- Sí: contrato a `v0.6.0`. `GET /ticket-types` (cualquier miembro), `POST` y `PATCH /{id}` (`org_admin`; nombre, descripción, utilidad, metadatos, caducidad por defecto en días opcional, `active`).
+- Sí: esquemas de tipo de ticket (respuesta, alta, edición, `metadata` clave/valor con límites) en `src/contract/`; `GET /ticket-types` (cualquier miembro), `POST` y `PATCH /{id}` (`org_admin`; nombre, descripción, utilidad, metadatos, caducidad por defecto en días opcional, `active`).
 - No: emisión.
 **Verificación manual**: crear «Clase práctica» con metadato `duracion=45min` y listarlo como cliente.
 **Changelog**: `Añadido — Tipos de ticket (T46, RF-TKT-07).`
@@ -404,7 +385,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-TKT-01, 03, 08, 13, RF-AUD-01 · **Leer**: `docs/redemptions.md` (patrón de idempotencia), `docs/data-and-tenancy.md` · `valeQR-docs/docs/08-api.md` (Idempotencia)
 
 **Alcance**
-- Sí: `POST /tickets` (`org_admin`; `client_ids[]` ≤ 100, `ticket_type_id`, `quantity` ≤ 100 por cliente, `expires_at?` o caducidad por defecto del tipo, `note`) con `Idempotency-Key` obligatoria (tabla `idempotency_keys`). Todo en una transacción: `tickets`, `ticket_events` (`granted`), auditoría. Solo a miembros con rol `client` activos.
+- Sí: esquemas de ticket (respuesta para titular y para admin), emisión y respuesta de lote en `src/contract/`; `POST /tickets` (`org_admin`; `client_ids[]` ≤ 100, `ticket_type_id`, `quantity` ≤ 100 por cliente, `expires_at?` o caducidad por defecto del tipo, `note`) con `Idempotency-Key` obligatoria (tabla `idempotency_keys`). Todo en una transacción: `tickets`, `ticket_events` (`granted`), auditoría. Solo a miembros con rol `client` activos.
 - No: notificación al cliente (T78).
 
 **Criterios de aceptación**
@@ -422,7 +403,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-TKT-02, 04, 05 · **Leer**: `docs/tickets.md` (creado en T47)
 
 **Alcance**
-- Sí: `GET /tickets?client_id=&status=&type_id=&cursor=` (`org_admin` todos; cliente y empleado solo los suyos como titular), `GET /tickets/{id}` (titular o admin), `POST /tickets/{id}/void` (`org_admin`, motivo obligatorio, solo `active`; `ticket_events` + auditoría). Estado `expired` calculado si `expires_at` pasó aunque el job no haya corrido.
+- Sí: esquemas de filtros de listado y de anulación en `src/contract/`; `GET /tickets?client_id=&status=&type_id=&cursor=` (`org_admin` todos; cliente y empleado solo los suyos como titular), `GET /tickets/{id}` (titular o admin), `POST /tickets/{id}/void` (`org_admin`, motivo obligatorio, solo `active`; `ticket_events` + auditoría). Estado `expired` calculado si `expires_at` pasó aunque el job no haya corrido.
 **Verificación manual**: anular un ticket con motivo; como cliente, ver solo los propios.
 **Changelog**: `Añadido — Consulta y anulación de tickets (T48, RF-TKT-04, RF-TKT-05).`
 
@@ -445,10 +426,10 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/qr-dinamico`
 - **Depende de**: T48
-- **Requisitos**: RF-TKT-06 · **Leer**: `docs/redemptions.md`, `valeQR-contract/docs/contract.md` (Formato de QR) · `valeQR-docs/docs/06-arquitectura.md` (QR), ADR-007
+- **Requisitos**: RF-TKT-06 · **Leer**: `docs/redemptions.md`, `src/contract/qr.ts` (Formato de QR) · `valeQR-docs/docs/06-arquitectura.md` (QR), ADR-007
 
 **Alcance**
-- Sí: `src/modules/qr/`: firma y verificación HMAC-SHA256 con `kid` (claves en `QR_SIGNING_KEYS` = `kid:base64,...`, la primera firma, todas verifican), comparación en tiempo constante, formato del contrato. `POST /tickets/{id}/qr` (solo titular, ticket activo) → token de 90 s con nonce.
+- Sí: esquema de respuesta de QR dinámico (`token`, `expires_at`) en `src/contract/` (sin cambiar el formato de QR existente; si hace falta, ADR); `src/modules/qr/`: firma y verificación HMAC-SHA256 con `kid` (claves en `QR_SIGNING_KEYS` = `kid:base64,...`, la primera firma, todas verifican), comparación en tiempo constante, formato del contrato. `POST /tickets/{id}/qr` (solo titular, ticket activo) → token de 90 s con nonce.
 - No: estático (T51), canje (T52).
 **Criterios de aceptación**
 - [ ] Tests: firma válida, manipulada, `kid` desconocido, caducado, rotación (token firmado con clave antigua aún válida).
@@ -464,7 +445,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-TKT-11, RF-TKT-12, N5, N6 · **Leer**: `docs/qr.md` (creado en T50)
 
 **Alcance**
-- Sí: `GET /tickets/{id}/static-qr` (titular o admin; respeta `allow_static_qr` de la org) y `POST /tickets/{id}/static-qr/regenerate` (titular o admin; incrementa `static_qr_version`, `ticket_events` `static_qr_regenerated`, auditoría).
+- Sí: esquemas de QR estático en `src/contract/`; `GET /tickets/{id}/static-qr` (titular o admin; respeta `allow_static_qr` de la org) y `POST /tickets/{id}/static-qr/regenerate` (titular o admin; incrementa `static_qr_version`, `ticket_events` `static_qr_regenerated`, auditoría).
 **Verificación manual**: obtener el estático, regenerar y comprobar que la versión del token cambia.
 **Changelog**: `Añadido — QR estático y regeneración (T51, RF-TKT-11, RF-TKT-12).`
 
@@ -477,7 +458,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-RDM-02..05, 09..11 · **Leer**: `docs/redemptions.md`, `docs/qr.md` · `valeQR-docs/docs/14-testing-y-calidad.md` (Canje)
 
 **Alcance**
-- Sí: `POST /redemptions/preview` (`employee`; acepta QR dinámico o estático; verifica firma, caducidad, versión estática → `QR_STATIC_REVOKED`, organización → `TICKET_WRONG_ORG`, estado; devuelve datos del cliente, tipo, saldo restante y sedes elegibles). `POST /redemptions` (`Idempotency-Key`, `qr`, `location_id`; sede por defecto si el empleado solo tiene una y la org una; reutiliza `redeemTicket`; registra `qr_kind` y dispositivo). Rate limit específico.
+- Sí: esquemas de preview de canje (cliente: nombre, email, teléfono; tipo; saldo restante; sedes elegibles) y de canje (respuesta, `replayed`) en `src/contract/`; `POST /redemptions/preview` (`employee`; acepta QR dinámico o estático; verifica firma, caducidad, versión estática → `QR_STATIC_REVOKED`, organización → `TICKET_WRONG_ORG`, estado; devuelve datos del cliente, tipo, saldo restante y sedes elegibles). `POST /redemptions` (`Idempotency-Key`, `qr`, `location_id`; sede por defecto si el empleado solo tiene una y la org una; reutiliza `redeemTicket`; registra `qr_kind` y dispositivo). Rate limit específico.
 - No: notificación al cliente (T77).
 **Criterios de aceptación**
 - [ ] Un mismo ticket con QR dinámico y estático → solo un canje.
@@ -494,7 +475,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-RDM-05, RF-STAT-01, 02 · **Leer**: `docs/redemptions.md`
 
 **Alcance**
-- Sí: `GET /redemptions?employee_id=&client_id=&location_id=&from=&to=&cursor=` (admin todos; empleado los que hizo; cliente los suyos). Incluye reversión si existe.
+- Sí: esquema de listado de canjes en `src/contract/`; `GET /redemptions?employee_id=&client_id=&location_id=&from=&to=&cursor=` (admin todos; empleado los que hizo; cliente los suyos). Incluye reversión si existe.
 **Verificación manual**: listar como cada rol.
 **Changelog**: `Añadido — Listado de canjes por rol (T53).`
 
@@ -507,7 +488,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-PLAT-06, RF-AUD-01, ADR-008 · **Leer**: `docs/redemptions.md`, `docs/data-and-tenancy.md`
 
 **Alcance**
-- Sí: `POST /v1/platform/redemptions/{id}/reverse` (motivo obligatorio, MFA reciente): inserta `redemption_reversals`, ticket a `active` (o `expired` si caducó), `ticket_events` (`redemption_reverted`), auditoría. Un canje solo se revierte una vez. Nada se modifica ni borra en tablas append-only.
+- Sí: esquema de reversión en `src/contract/`; `POST /v1/platform/redemptions/{id}/reverse` (motivo obligatorio, MFA reciente): inserta `redemption_reversals`, ticket a `active` (o `expired` si caducó), `ticket_events` (`redemption_reverted`), auditoría. Un canje solo se revierte una vez. Nada se modifica ni borra en tablas append-only.
 **Criterios de aceptación**
 - [ ] Test de la sección Reversión de [14](../docs/14-testing-y-calidad.md).
 **Verificación manual**: revertir un canje y volver a canjear el ticket.
@@ -548,7 +529,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-TKT-07
 
 **Alcance**
-- Sí: contrato a `v0.6.0`. `/o/:orgId/ticket-types`: lista, crear, editar, metadatos clave/valor, activar/desactivar.
+- Sí: esquemas copiados de `valeQR-api/src/contract/` a `src/contract/` (ficheros idénticos). `/o/:orgId/ticket-types`: lista, crear, editar, metadatos clave/valor, activar/desactivar.
 **Verificación manual**: crear un tipo con dos metadatos.
 **Changelog**: `Añadido — Tipos de ticket (T57).`
 
@@ -636,27 +617,22 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 ## Estadísticas
 
-### T64 — Contrato: estadísticas → `v0.7.0`
+### T64 — Contrato: esquemas de estadísticas (⏸️ absorbida en T65)
 
-- **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/feat/esquemas-estadisticas`
+> **Tarea retirada**: `valeQR-contract` ya no existe ([ADR-017](../docs/16-decisiones-adr.md)). No hay repo, rama, versión ni tag. Su alcance (los esquemas) se reparte entre las tareas de `api` T65–T67, cada una con «Sí: esquemas X en `src/contract/`»; las tareas de `app` que los consumen copian esos ficheros a su `src/contract/`.
+
 - **Depende de**: T45
-- **Requisitos**: RF-STAT-01..06 · **Leer**: `valeQR-docs/docs/08-api.md` (Estadísticas)
-
-**Alcance**
-- Sí: filtros comunes (`from`, `to`, `granularity` día/semana/mes, `location_id`, `employee_id`, `client_id`, `ticket_type_id`) y respuestas de `stats/me`, `stats/employee`, `stats/overview`, `stats/clients`, `stats/employees` (series temporales y rankings). Versión `0.7.0`.
-**Changelog**: `[0.7.0] Añadido — Esquemas de estadísticas (T64).`
-**Pasos manuales después**: tras el merge del agente, **crear y subir el tag `v0.7.0`** sobre `v‹ver›/release`.
 
 ---
 
 ### T65 — API: estadísticas de cliente y empleado
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/stats-cliente-empleado`
-- **Depende de**: T53, T64 (tag `v0.7.0`)
+- **Depende de**: T53
 - **Requisitos**: RF-STAT-01, RF-STAT-02 · **Leer**: `docs/redemptions.md`, `docs/tickets.md` · `valeQR-docs/docs/14-testing-y-calidad.md` (Estadísticas)
 
 **Alcance**
-- Sí: contrato a `v0.7.0`. `GET /stats/me` y `GET /stats/employee` (empleado propias; admin con `?employee_id=`). Agregación en SQL con la **zona horaria de la organización** (`date_trunc` en `timezone`). Excluye canjes revertidos.
+- Sí: filtros comunes (`from`, `to`, `granularity` día/semana/mes, `location_id`, `employee_id`, `client_id`, `ticket_type_id`) y respuestas de `stats/me` y `stats/employee` en `src/contract/`; `GET /stats/me` y `GET /stats/employee` (empleado propias; admin con `?employee_id=`). Agregación en SQL con la **zona horaria de la organización** (`date_trunc` en `timezone`). Excluye canjes revertidos.
 **Criterios de aceptación**
 - [ ] Tests con datos conocidos, rango vacío y cambio de hora (último domingo de marzo/octubre).
 **Verificación manual**: comparar los números con consultas SQL hechas a mano.
@@ -671,7 +647,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-STAT-03, RF-STAT-06
 
 **Alcance**
-- Sí: `GET /stats/overview`: emitidos vs canjeados vs caducados vs anulados por periodo, con todos los filtros. Índices nuevos solo si se justifican con `EXPLAIN`.
+- Sí: esquema de respuesta de `stats/overview` en `src/contract/`; `GET /stats/overview`: emitidos vs canjeados vs caducados vs anulados por periodo, con todos los filtros. Índices nuevos solo si se justifican con `EXPLAIN`.
 **Verificación manual**: semilla con datos de 3 meses y revisión de la serie.
 **Changelog**: `Añadido — Resumen temporal de la organización (T66, RF-STAT-03).`
 
@@ -684,7 +660,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-STAT-04, RF-STAT-05
 
 **Alcance**
-- Sí: `GET /stats/clients` (saldo vivo, último canje, sin saldo, inactivos N días) y `GET /stats/employees` (ranking de canjes por periodo), paginados y ordenables.
+- Sí: esquemas de `stats/clients` y `stats/employees` (rankings) en `src/contract/`; `GET /stats/clients` (saldo vivo, último canje, sin saldo, inactivos N días) y `GET /stats/employees` (ranking de canjes por periodo), paginados y ordenables.
 **Verificación manual**: comprobar que un cliente sin tickets aparece como «sin saldo».
 **Changelog**: `Añadido — Estadísticas por cliente y por empleado (T67, RF-STAT-04, RF-STAT-05).`
 
@@ -697,7 +673,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-STAT-01, 02 · **Leer**: `valeQR-docs/docs/12-diseno-y-marca.md`
 
 **Alcance**
-- Sí: contrato a `v0.7.0`. Tarjetas de resumen y gráfico de serie temporal (librería ligera justificada o SVG propio) en el inicio del cliente y del empleado; selector de periodo.
+- Sí: esquemas copiados de `valeQR-api/src/contract/` a `src/contract/` (ficheros idénticos). Tarjetas de resumen y gráfico de serie temporal (librería ligera justificada o SVG propio) en el inicio del cliente y del empleado; selector de periodo.
 **Verificación manual**: con datos de semilla, ver las gráficas en móvil y escritorio.
 **Changelog**: `Añadido — Estadísticas de cliente y empleado (T68).`
 

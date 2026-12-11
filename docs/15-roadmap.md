@@ -11,7 +11,7 @@ Por fases y con criterios de salida (sin estimaciones temporales). El desglose e
 ## Fase 1 — Cimientos técnicos (en curso; ver [19](19-estado-de-implementacion.md))
 
 - Crear repos con `AGENTS.md`, `docs/index.md`, CI, linting y plantillas de PR (**hecho**: repos `valeQR-*` inicializados).
-- `valeQR-contract`: roles, estados, errores, esquemas base.
+- Esquemas base (roles, estados, errores) en `src/contract/` de `valeQR-api` y `valeQR-app` (el repo `valeQR-contract` se retiró, ADR-017).
 - `valeQR-infra`: Compose local/staging, Caddy, backups con prueba de restauración, monitorización mínima.
 - `valeQR-api`: esqueleto, config, logging, healthchecks, migraciones, RLS base, request-context, auditoría.
 - Auth completa (RF-AUTH-01..06, 08, 10), invitaciones, sesiones, MFA.

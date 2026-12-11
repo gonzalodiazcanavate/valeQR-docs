@@ -16,7 +16,7 @@ Documentación de producto completa: repositorio `valeQR-docs` (ver su `index.md
    - **No** → es una funcionalidad nueva: crea un documento de contexto con [docs/_template.md](docs/_template.md) y añádelo al índice **como parte del cambio**.
 3. Implementa.
 4. Actualiza el documento de contexto afectado (comportamiento, reglas, endpoints, modelo, decisiones) y el índice.
-5. Si el cambio afecta a otro repo (contrato, datos, infra) o a producto, indícalo en el PR y actualiza `valeQR-docs`.
+5. Si el cambio afecta a otro repo (esquemas de API en `src/contract/`, datos, infra) o a producto, indícalo en el PR y actualiza `valeQR-docs`.
 
 ## Prácticas
 

@@ -1,6 +1,14 @@
 # 08 — Diseño de la API
 
-REST sobre HTTPS, JSON, prefijo `/v1`. Contrato definido con Zod en `valeQR-contract` y publicado como OpenAPI (`/v1/openapi.json`, solo en entornos no productivos o protegido).
+REST sobre HTTPS, JSON, prefijo `/v1`. Contrato definido con Zod en `src/contract/` de `valeQR-api` (copia idéntica en `valeQR-app`; ver [Esquemas de la API](#esquemas-de-la-api)) y publicado como OpenAPI (`/v1/openapi.json`, solo en entornos no productivos o protegido).
+
+## Esquemas de la API
+
+Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, formato de QR, auth) viven en `src/contract/` de **`valeQR-api`** y de **`valeQR-app`**; el repo `valeQR-contract` está retirado ([ADR-017](16-decisiones-adr.md)). No hay paquete, tag ni versión: la versión de la API es `/v1`.
+
+- Un cambio de API se implementa en `api` (`src/contract/` + test) y se replica en `app` copiando los mismos ficheros, en la misma tarea o en la tarea de `app` que lo consume.
+- Riesgo de deriva entre ambas copias. Mitigación: ficheros idénticos (se puede comprobar con `diff -r valeQR-api/src/contract valeQR-app/src/contract`), tests de contrato en `api` que validan las respuestas reales contra los esquemas, y la regla de que ninguna tarea define esquemas de la API fuera de `src/contract/`.
+- Los cambios incompatibles requieren campo opcional o `API v2`; los códigos de error se añaden al catálogo `errors.ts` de ambos repos.
 
 ## Convenciones
 
