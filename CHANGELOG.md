@@ -11,6 +11,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Estado de implementación y endpoints de planes y autenticación.
 
 ### Cambiado
+- Plantillas con flujo de ramas por versión y changelog: `AGENTS.md`, plantilla de PR, nueva `templates/repo/CHANGELOG.md` y skill `release` (T05). Propagar a los repos de código al tocarlos.
 - El agente fusiona en local la rama de tarea en `release` y `snapshot` y hace push tras el OK del responsable (guía §2.1, ADR-016).
 - Flujo de ramas en `docs/10-repositorios.md` y loop de trabajo en `docs/13-desarrollo-agentico.md`.
 - Estado de implementación con las ramas `v0.1.0` y el problema de la dependencia del contrato.
