@@ -12,7 +12,16 @@ Foto del avance tras la primera pasada de la Fase 1 ([roadmap](15-roadmap.md)). 
 | `valeQR-app` | Esqueleto | Vite + React 19 + Tailwind 4, marca, cliente de API, navegación por rol, interfaz de escáner | 13 tests, lint, tipos, build |
 | `valeQR-infra` | Base | Compose dev/prod, roles de BD, Caddy, deploy/rollback, web atómica, backup cifrado (age) y prueba de restauración, workflows, runbooks | Compose y Caddy validados, shellcheck, roles de BD y restauración probados en local. **Nada ejecutado en un VPS** |
 
+## Ramas (2026-12-11)
+
+- Creadas `v0.1.0/release` y `v0.1.0/snapshot` en los cinco repos **desde `main`** (ADR-016).
+- El trabajo de `v0.1.0/feat/implementation` (api, app, contract) aún no está en esas ramas: lo fusiona el responsable (tarea T00 de la [guía](../implementacion/README.md)).
+- **Problema detectado**: `api` y `app` importan los planes del contrato pero fijan el tag `v0.1.2`, que no los contiene (el contrato está en `0.2.0` sin tag); una instalación limpia no compila. Lo resuelven T01–T03.
+
 ## Pendiente por área (siguiente trabajo)
+
+El trabajo pendiente está desglosado en tareas en la [guía de implementación](../implementacion/README.md#7-tablero-de-estado).
+
 
 | Área | Pendiente |
 |---|---|

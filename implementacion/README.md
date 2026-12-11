@@ -1,0 +1,307 @@
+# Guía de implementación paso a paso
+
+Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que la haga **un agente con contexto nuevo** en **un solo repositorio**, la pruebes en local y la fusiones tú. Las fichas de cada tarea están en:
+
+| Fase | Fichero | Tareas |
+|---|---|---|
+| 1 — Cierre de cimientos (flujo, contrato, worker, email, auth completa) | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 (incluye T17b) |
+| 2 — Núcleo del producto (organizaciones, tickets, QR, canje, estadísticas, staging) | [fase-2-nucleo.md](fase-2-nucleo.md) | T24–T74 |
+| 3 — Comunicación y móvil (notificaciones, SSE, mensajería, perfil, Capacitor) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95 |
+
+El roadmap de producto está en [docs/15-roadmap.md](../docs/15-roadmap.md) y el flujo de ramas en [docs/10-repositorios.md](../docs/10-repositorios.md#flujo-de-ramas-y-versiones).
+
+---
+
+## 1. Ciclo de una tarea
+
+```mermaid
+flowchart LR
+    A[Elegir la siguiente tarea<br/>con dependencias hechas] --> B[Lanzar agente<br/>con el prompt de §3]
+    B --> C[Agente: rama v‹ver›/‹tipo›/‹titulo›<br/>desde v‹ver›/release]
+    C --> D[Implementa + tests + docs<br/>+ CHANGELOG]
+    D --> E[Comprobaciones automáticas<br/>en verde]
+    E --> F[Tú: verificación manual<br/>de la ficha]
+    F -->|Falla| D
+    F -->|OK| G[Agente: commit y push de la rama]
+    G --> H[Tú: merge a v‹ver›/snapshot<br/>y a v‹ver›/release]
+    H --> I[Pasos manuales de la ficha<br/>p. ej. tag del contrato]
+    I --> J[Marcar ✅ en el tablero §7]
+    J --> A
+```
+
+Reglas del ciclo:
+
+1. **Una tarea = un repo = una rama = una sesión de agente.** Cuando acaba, se cierra la sesión; la siguiente tarea empieza con contexto limpio.
+2. El agente **nunca** fusiona en `snapshot`/`release`/`main`, ni crea tags, ni hace push forzado. Eso lo haces tú.
+3. Las tareas que tocan varios repos se encadenan: **contrato → (tú fusionas y etiquetas) → api → app**.
+4. Si una tarea resulta más grande de lo previsto, el agente se detiene, propone cómo partirla y espera.
+5. Si falta contexto o hay una decisión de producto, el agente la registra en [docs/17](../docs/17-riesgos-y-preguntas-abiertas.md) (en un PR de `valeQR-docs`) o pregunta; no inventa requisitos.
+
+## 2. Ramas y versiones
+
+| Rama | Para qué | Quién escribe |
+|---|---|---|
+| `v‹ver›/release` | Versión estable en curso. **Base de todas las ramas de tarea** | Solo tú (merge) |
+| `v‹ver›/snapshot` | Integración / pruebas (futuro despliegue automático a staging) | Solo tú (merge) |
+| `v‹ver›/feat/‹titulo›` | Funcionalidad nueva | Agente |
+| `v‹ver›/fix/‹titulo›` | Corrección | Agente |
+| `v‹ver›/refactor/‹titulo›` | Cambio sin funcionalidad nueva (también tareas de mantenimiento: changelog, CI, dependencias, tests) | Agente |
+| `main` | Histórico de versiones cerradas | Solo tú |
+
+- `‹ver›` es la **versión en curso**: la de la rama `v*/release` más alta que exista (hoy `v0.1.0`). No se sube por tarea.
+- `‹titulo›` en kebab-case, en español, corto (`recuperar-password`, `sedes-ui`). La ficha propone uno.
+- Para **cerrar una versión** (decisión tuya): fusionar `v‹ver›/release` en `main`, etiquetar `v‹ver›` en los repos de código (salvo el contrato, ver abajo), mover `[Unreleased]` del CHANGELOG a `[‹ver›]` y crear `v‹ver+1›/release` y `v‹ver+1›/snapshot` desde `main`.
+
+### Versiones del contrato
+
+`valeQR-contract` tiene además su propia versión de paquete (`package.json` y tags `vX.Y.Z`: ya existen `v0.1.0`…`v0.1.2`). `api` y `app` la fijan por tag. Cada tarea del contrato sube la versión MINOR del paquete (o PATCH si es una corrección) y regenera `dist/`; **tras fusionar en `release`, tú creas el tag** que indica la ficha:
+
+```bash
+cd valeQR-contract && git checkout v0.1.0/release && git pull
+git tag v0.X.0 && git push origin v0.X.0
+```
+
+La versión del paquete del contrato es independiente del `‹ver›` de las ramas.
+
+## 3. Prompt para lanzar una tarea
+
+Antes de cada sesión, pon la guía al día (el agente la lee del checkout local):
+
+```bash
+git -C valeQR-docs checkout v‹ver›/release && git -C valeQR-docs pull
+```
+
+Abre el agente **en la carpeta raíz `autoQR/`** (para que vea todos los repos) y pega, cambiando el ID:
+
+```text
+Implementa la tarea T07 de valeQR-docs/implementacion/ (búscala en el fichero de su fase).
+
+Procedimiento obligatorio:
+1. Lee valeQR-docs/implementacion/README.md (§2 ramas, §4 definición de hecho, §5 changelog) y la ficha de la tarea.
+2. Comprueba que las tareas de las que depende están hechas (tablero §7 y que el código/tags existen). Si no, detente y avísame.
+3. En el repo de la tarea: git fetch, crea la rama indicada en la ficha desde origin/v‹ver›/release actualizada.
+   Si la tarea necesita un tag del contrato mayor que el que fija el repo (package.json), el primer commit lo sube (instalación limpia + lock). Nunca definas esquemas de la API en local.
+4. Sigue el AGENTS.md del repo (protocolo de contexto: docs/index.md → documento de contexto) y lee los documentos que cita la ficha.
+5. Implementa SOLO el alcance de la ficha. Si es más grande de lo previsto, para y propón cómo dividirla.
+6. Ejecuta las comprobaciones automáticas y deja todo en verde.
+7. Actualiza documento de contexto, docs/index.md y CHANGELOG.md ([Unreleased]).
+8. Dime exactamente cómo hacer la verificación manual de la ficha y espera mi OK.
+9. Con mi OK: commit (commits convencionales) y push de la rama. No fusiones ni crees tags.
+10. Termina con: rama, resumen, entrada de changelog, pasos manuales que me tocan y documentos de valeQR-docs que convendría actualizar.
+```
+
+## 4. Definición de hecho (todas las tareas)
+
+- [ ] Rama con el nombre correcto, creada desde `v‹ver›/release` actualizada.
+- [ ] Solo el alcance de la ficha; sin refactors ajenos ni dependencias sin justificar.
+- [ ] En `api`/`app`: el contrato fijado es al menos el tag que pide la ficha (si no, se sube en el primer commit con instalación limpia); ningún esquema de la API se define en local.
+- [ ] Comprobaciones automáticas en verde:
+
+| Repo | Comandos |
+|---|---|
+| `valeQR-contract` | `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm docs-check` y `git status` sin cambios en `dist/` tras el build |
+| `valeQR-api` | `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm docs-check` (Docker en marcha) |
+| `valeQR-app` | `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm docs-check` |
+| `valeQR-infra` | `docker compose -f … config`, `caddy validate` y `shellcheck` sobre lo tocado; `node scripts/docs-check.mjs` |
+| `valeQR-docs` | Enlaces relativos válidos; `index.md` al día |
+
+- [ ] Tests nuevos para lo nuevo; los de aislamiento, autorización y canje no se debilitan.
+- [ ] Documento de contexto e `docs/index.md` del repo actualizados (o creados desde `_template.md`).
+- [ ] `CHANGELOG.md` con la entrada en `[Unreleased]`.
+- [ ] Verificación manual de la ficha superada **por ti**.
+- [ ] Si cambia comportamiento de producto, API o modelo: aviso de qué documento de `valeQR-docs` actualizar (`08-api`, `05-modelo`, `19-estado`...).
+
+## 5. Formato del CHANGELOG
+
+Cada repo tiene `CHANGELOG.md` en la raíz con formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las tareas solo escriben en `[Unreleased]`, en la subsección que corresponda (`Añadido`, `Cambiado`, `Corregido`, `Eliminado`, `Seguridad`), con una línea por cambio que termina con el ID de la tarea y los requisitos:
+
+```markdown
+# Changelog
+
+Todos los cambios relevantes de este repositorio. Formato: Keep a Changelog; versionado semántico.
+
+## [Unreleased]
+
+### Añadido
+- Recuperación de contraseña: `POST /v1/auth/password/forgot` y `/reset` con token de un solo uso (T15, RF-AUTH-04).
+
+### Corregido
+- Dependencia del contrato fijada a `v0.2.0` (T02).
+
+```
+
+En `api`, `app`, `infra` y `docs` **no** existe todavía ninguna sección de versión: todo, incluido el trabajo previo, va en `[Unreleased]` hasta que cierres `0.1.0` (§2), y entonces se renombra a `## [0.1.0] - ‹fecha›`.
+
+Excepción: en `valeQR-contract` las secciones se titulan con la versión del paquete (`## [0.3.0]`) en la propia tarea, porque cada tarea genera un tag.
+
+## 6. Verificación manual: recetas comunes
+
+**Levantar el entorno local** (una terminal por proceso):
+
+```bash
+docker compose -f valeQR-infra/compose/dev.yml up -d          # PostgreSQL (+ Mailpit desde T12)
+cd valeQR-api && cp -n .env.example .env && pnpm migrate:dev && pnpm dev   # API en :3000
+cd valeQR-app && pnpm dev                                       # Web en :5173 (proxy /v1 → :3000)
+cd valeQR-api && pnpm worker:dev                                 # Worker (desde T11)
+```
+
+En `valeQR-api/.env`, las contraseñas de `DATABASE_URL` y `MIGRATION_DATABASE_URL` deben coincidir con `compose/dev.yml` (`dev-app` y `dev-owner`; `.env.example` aún dice `cambiame`, lo corrige T02).
+
+**Crear el administrador de plataforma**: rellenar `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME` en `.env` antes de `pnpm migrate:dev`, o bien `BOOTSTRAP_EMAIL=… BOOTSTRAP_NAME=… BOOTSTRAP_PASSWORD=… pnpm admin:create`.
+
+**Llamar a la API sin CSRF** (modo móvil, token Bearer):
+
+```bash
+TOKEN=$(curl -s localhost:3000/v1/auth/login -H 'content-type: application/json' -H 'X-Client: mobile' \
+  -d '{"email":"admin@example.test","password":"‹tu-password›"}' | jq -r .token)
+curl -s localhost:3000/v1/me -H "Authorization: Bearer $TOKEN" | jq
+```
+
+**Ver la BD**: `docker compose -f valeQR-infra/compose/dev.yml exec postgres psql -U postgres -d autoqr`.
+
+**Emails** (desde T12): bandeja de Mailpit en `http://localhost:8025`.
+
+## 7. Tablero de estado
+
+Marca la columna **Estado** al fusionar en `release` (⬜ pendiente · 🔄 en curso · ✅ hecha · ⏸️ aplazada). Las dependencias señalan qué tareas (y tags del contrato) deben estar fusionadas antes.
+
+**Excepción al flujo**: actualizar este tablero (solo la columna Estado) lo haces tú con un commit directo en `valeQR-docs` sobre `v‹ver›/release` y `v‹ver›/snapshot`; no necesita rama de tarea.
+
+### Fase 1 — Cierre de cimientos
+
+| ID | Repo | Tarea | Depende de | Estado |
+|---|---|---|---|---|
+| T00 | todos (manual) | Fusionar `v0.1.0/feat/implementation` en snapshot y release | — | ⬜ |
+| T01 | contract | CHANGELOG, flujo de ramas en CI y AGENTS, publicar `v0.2.0` | T00 | ⬜ |
+| T02 | api | Fijar contrato `v0.2.0`, CHANGELOG, CI y AGENTS | T01 (tag `v0.2.0`) | ⬜ |
+| T03 | app | Fijar contrato `v0.2.0`, CHANGELOG, CI y AGENTS | T01 (tag `v0.2.0`) | ⬜ |
+| T04 | infra | CHANGELOG, CI por ramas de versión, AGENTS | T00 | ⬜ |
+| T05 | docs | Plantillas (`AGENTS.md`, PR) con el nuevo flujo | T00 | ⬜ |
+| T06 | api | CORS restringido por configuración | T02 | ⬜ |
+| T07 | app | TanStack Router con rutas protegidas | T03 | ⬜ |
+| T08 | contract | Esquemas de organización (recurso, listados) → `v0.3.0` | T01 | ⬜ |
+| T09 | app | Usar los esquemas de organización del contrato | T07, T08 (tag `v0.3.0`) | ⬜ |
+| T10 | api | Respuestas de plataforma validadas con el contrato + paginación por cursor | T08 (tag `v0.3.0`) | ⬜ |
+| T11 | api | Worker pg-boss (proceso, cola, job de ejemplo) | T02 | ⬜ |
+| T12 | infra | Servicio worker en Compose y Mailpit en dev | T04, T11 | ⬜ |
+| T13 | api | Módulo de email (SMTP, plantillas, job `email.send`) | T11, T12 | ⬜ |
+| T14 | contract | Esquemas de auth II (recuperación, verificación, MFA, sesiones, términos, invitación) → `v0.4.0` | T08 | ⬜ |
+| T15 | api | Recuperación de contraseña | T13, T14 (tag `v0.4.0`) | ⬜ |
+| T16 | api | Verificación de email | T15 | ⬜ |
+| T17 | api | MFA TOTP: algoritmo, cifrado del secreto, alta y confirmación | T14 (tag `v0.4.0`) | ⬜ |
+| T17b | api | MFA: login en dos pasos | T17 | ⬜ |
+| T18 | api | Sesiones (listar, cerrar remota) y bloqueo progresivo | T14 (tag `v0.4.0`) | ⬜ |
+| T19 | api | Términos y privacidad: versión vigente, aceptación, guardia | T14 (tag `v0.4.0`) | ⬜ |
+| T20 | app | Pantallas de recuperación de contraseña y verificación de email | T07, T15, T16 | ⬜ |
+| T21 | app | MFA: segundo paso del login y alta TOTP | T07, T17b | ⬜ |
+| T22 | app | Aceptación de términos y gestión de sesiones | T07, T18, T19 | ⬜ |
+| T23 | api | MFA reciente obligatorio en rutas de plataforma | T17b, T21 | ⬜ |
+
+### Fase 2 — Núcleo del producto
+
+| ID | Repo | Tarea | Depende de | Estado |
+|---|---|---|---|---|
+| T24 | contract | Esquemas de miembros, sedes, invitaciones y ajustes → `v0.5.0` | T14 | ⬜ |
+| T25 | api | Contexto de organización (membership, rol, org suspendida) + `GET /orgs/{orgId}` | T24 (tag `v0.5.0`) | ⬜ |
+| T26 | api | Ajustes de organización y plan con uso | T25 | ⬜ |
+| T27 | api | Aceptar invitación de miembro (cuenta nueva o existente) | T25 | ⬜ |
+| T28 | api | Alta de organización por invitación desde plataforma (primer `org_admin`) | T13, T27 | ⬜ |
+| T29 | api | Sedes | T25 | ⬜ |
+| T30 | api | Miembros: listado y alta manual | T25, T15 | ⬜ |
+| T31 | api | Miembros: cambio de rol y baja (último admin) | T30 | ⬜ |
+| T32 | api | Asignación de empleados a sedes | T29, T30 | ⬜ |
+| T33 | api | Invitaciones de organización (crear, reenviar, revocar) | T13, T27 | ⬜ |
+| T34 | api | Plataforma: usuarios (listar, bloquear, forzar cambio, reset MFA) | T17b, T24 | ⬜ |
+| T35 | api | Plataforma: auditoría global con filtros | T25 | ⬜ |
+| T36 | api | Tests de aislamiento y matriz de autorización automáticos | T31, T33 | ⬜ |
+| T37 | app | Pantalla pública de aceptar invitación | T09, T27 | ⬜ |
+| T38 | app | Selector de organización y layout por rol | T09, T25 | ⬜ |
+| T39 | app | Ajustes de organización y plan | T38, T26 | ⬜ |
+| T40 | app | Sedes | T38, T29 | ⬜ |
+| T41 | app | Miembros (listado, alta, rol, baja, sedes) | T38, T31, T32 | ⬜ |
+| T42 | app | Invitaciones de organización | T41, T33 | ⬜ |
+| T43 | app | Plataforma: invitar organización | T28 | ⬜ |
+| T44 | app | Plataforma: usuarios y auditoría | T34, T35 | ⬜ |
+| T45 | contract | Esquemas de tickets, tipos, QR y canje (respuestas) → `v0.6.0` | T24 | ⬜ |
+| T46 | api | Tipos de ticket | T25, T45 (tag `v0.6.0`) | ⬜ |
+| T47 | api | Emisión de tickets (individual y lote, idempotente) | T46 | ⬜ |
+| T48 | api | Consulta y anulación de tickets | T47 | ⬜ |
+| T49 | api | Job de caducidad de tickets | T11, T47 | ⬜ |
+| T50 | api | Firma de QR y QR dinámico (90 s) | T48 | ⬜ |
+| T51 | api | QR estático y regeneración | T50 | ⬜ |
+| T52 | api | Endpoints de canje: preview y confirmar | T51 | ⬜ |
+| T53 | api | Listado de canjes por rol | T52 | ⬜ |
+| T54 | api | Reversión de canje (plataforma) | T52, T23 | ⬜ |
+| T55 | api | PDF imprimible del ticket | T51 | ⬜ |
+| T56 | infra | Claves de firma de QR: secreto y runbook de rotación | T50 | ⬜ |
+| T57 | app | Tipos de ticket | T38, T46 | ⬜ |
+| T58 | app | Emisión de tickets | T57, T47 | ⬜ |
+| T59 | app | Tickets de la organización (listado, anulación) | T58, T48 | ⬜ |
+| T60 | app | Cliente: mis tickets | T38, T48 | ⬜ |
+| T61 | app | Cliente: QR dinámico, QR estático, PDF | T60, T51, T55 | ⬜ |
+| T62 | app | Empleado: escáner web, preview y confirmación | T38, T52 | ⬜ |
+| T63 | app | Historial de canjes | T62, T53 | ⬜ |
+| T64 | contract | Esquemas de estadísticas → `v0.7.0` | T45 | ⬜ |
+| T65 | api | Estadísticas de cliente y empleado | T53, T64 (tag `v0.7.0`) | ⬜ |
+| T66 | api | Estadísticas de organización: resumen temporal y filtros | T65 | ⬜ |
+| T67 | api | Estadísticas de organización: clientes y empleados | T65 | ⬜ |
+| T68 | app | Estadísticas de cliente y empleado | T65 | ⬜ |
+| T69 | app | Estadísticas de organización | T66, T67 | ⬜ |
+| T70 | infra | Entorno staging (`snapshot` → staging) | T12 | ⬜ |
+| T71 | infra | Despliegue automático de la web | T70 | ⬜ |
+| T72 | app | E2E con Playwright (base + flujo de canje) | T62 | ⬜ |
+| T73 | infra | WAL continuo con pgBackRest (RPO ≤ 15 min) | T70 | ⬜ |
+| T74 | infra | Monitorización (Uptime Kuma) y Sentry | T70 | ⬜ |
+
+### Fase 3 — Comunicación y móvil
+
+| ID | Repo | Tarea | Depende de | Estado |
+|---|---|---|---|---|
+| T75 | contract | Esquemas de notificaciones, mensajería y perfil → `v0.8.0` | T64 | ⬜ |
+| T76 | api | Notificaciones in-app (tabla, listado, marcar leída) | T75 (tag `v0.8.0`) | ⬜ |
+| T77 | api | SSE `/v1/events` y evento de canje | T76 | ⬜ |
+| T78 | api | Emails transaccionales de tickets (recibidos, por caducar) | T13, T76 | ⬜ |
+| T79 | api | Dispositivos push y envío FCM/APNs | T76 | ⬜ |
+| T80 | api | Mensajería: conversaciones | T75 (tag `v0.8.0`) | ⬜ |
+| T81 | api | Mensajería: mensajes, respuestas y anti-spam | T80 | ⬜ |
+| T82 | api | Perfil: edición, cambio de email y contraseña | T16, T75 | ⬜ |
+| T83 | api | Borrado de cuenta (anonimización) | T82 | ⬜ |
+| T84 | app | Centro de notificaciones y SSE | T38, T77 | ⬜ |
+| T85 | app | Mensajería: cliente | T38, T81 | ⬜ |
+| T86 | app | Mensajería: organización | T85 | ⬜ |
+| T87 | app | Perfil y borrado de cuenta | T82, T83 | ⬜ |
+| T88 | app | Capacitor: proyectos Android e iOS | T07 | ⬜ |
+| T89 | app | Almacenamiento seguro del token y modo Bearer en móvil | T88 | ⬜ |
+| T90 | app | Escáner QR nativo | T88, T62 | ⬜ |
+| T91 | app | Forzar actualización (426) | T88 | ⬜ |
+| T92 | infra | Ficheros de app links / universal links en Caddy | T70 | ⬜ |
+| T93 | app | Deep links de invitación | T37, T88, T92 | ⬜ |
+| T94 | app | Registro de push nativo | T79, T89 | ⬜ |
+| T95 | app | PWA (manifest, service worker de solo caché estática) | T07 | ⬜ |
+
+La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, accesibilidad, legal, tiendas) y la **Fase 5** (backlog) se detallarán en tareas cuando termine la Fase 3, con el mismo formato.
+
+## 8. Formato de una ficha
+
+Para añadir tareas nuevas, copia este bloque en el fichero de su fase y añade su fila al tablero:
+
+```markdown
+### T‹NN› — ‹Título›
+
+- **Repo**: `valeQR-‹repo›` · **Rama**: `v‹ver›/‹feat|fix|refactor›/‹titulo›`
+- **Depende de**: T‹..› (y tag del contrato si aplica)
+- **Requisitos**: RF-… · **Leer**: ‹docs del repo› · ‹docs de valeQR-docs›
+
+**Alcance**
+- Sí: …
+- No: … (queda para T‹..›)
+
+**Criterios de aceptación**
+- [ ] …
+
+**Verificación manual**
+1. …
+
+**Changelog**: `Añadido — …`
+**Pasos manuales después**: merge a snapshot y release (+ tag si es el contrato).
+```
