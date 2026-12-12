@@ -4,7 +4,7 @@ Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que 
 
 | Fase | Fichero | Tareas |
 |---|---|---|
-| 1 — Cierre de cimientos (flujo, worker, email, auth completa) | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 (incluye T17b) |
+| 1 — Cierre de cimientos (flujo, worker, email, auth completa) — **✅ completa — 2026-12-12** | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 (incluye T17b) |
 | 2 — Núcleo del producto (organizaciones, tickets, QR, canje, estadísticas, staging) | [fase-2-nucleo.md](fase-2-nucleo.md) | T24–T74 |
 | 3 — Comunicación y móvil (notificaciones, SSE, mensajería, perfil, Capacitor) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95 |
 
@@ -45,7 +45,7 @@ Reglas del ciclo:
 | `v‹ver›/snapshot` | Integración / pruebas (futuro despliegue automático a staging) | Solo merges: el agente al terminar la tarea (§2.1) |
 | `v‹ver›/feat/‹titulo›` | Funcionalidad nueva | Agente |
 | `v‹ver›/fix/‹titulo›` | Corrección | Agente |
-| `v‹ver›/refactor/‹titulo›` | Cambio sin funcionalidad nueva (también tareas de mantenimiento: changelog, CI, dependencias, tests) | Agente |
+| `v‹ver›/refactor/‹titulo›` | Cambio sin funcionalidad nueva (también tareas de mantenimiento: changelog, dependencias, tests) | Agente |
 | `main` | Histórico de versiones cerradas | Solo tú |
 
 - `‹ver›` es la **versión en curso**: la de la rama `v*/release` más alta que exista (hoy `v0.1.0`). No se sube por tarea.
@@ -162,7 +162,7 @@ cd valeQR-app && pnpm dev                                       # Web en :5173 (
 cd valeQR-api && pnpm worker:dev                                 # Worker (desde T11)
 ```
 
-En `valeQR-api/.env`, las contraseñas de `DATABASE_URL` y `MIGRATION_DATABASE_URL` deben coincidir con `compose/dev.yml` (`dev-app` y `dev-owner`; `.env.example` aún dice `cambiame`, lo corrige T02).
+En `valeQR-api/.env`, las contraseñas de `DATABASE_URL` y `MIGRATION_DATABASE_URL` deben coincidir con `compose/dev.yml` (`dev-app` y `dev-owner`; `.env.example` ya está alineado desde T02).
 
 **Crear el administrador de plataforma**: rellenar `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME` en `.env` antes de `pnpm migrate:dev`, o bien `BOOTSTRAP_EMAIL=… BOOTSTRAP_NAME=… BOOTSTRAP_PASSWORD=… pnpm admin:create`.
 
@@ -184,7 +184,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 
 **Excepción al flujo**: actualizar este tablero (solo la columna Estado) se hace con un commit directo en `valeQR-docs` sobre `v‹ver›/release` y `v‹ver›/snapshot`; no necesita rama de tarea.
 
-### Fase 1 — Cierre de cimientos
+### Fase 1 — Cierre de cimientos (✅ completa — 2026-12-12)
 
 | ID | Repo | Tarea | Depende de | Estado |
 |---|---|---|---|---|

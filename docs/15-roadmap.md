@@ -8,14 +8,15 @@ Por fases y con criterios de salida (sin estimaciones temporales). El desglose e
 - Preguntas abiertas de [17](17-riesgos-y-preguntas-abiertas.md) respondidas por el responsable.
 - Salida: documentación aprobada por el responsable.
 
-## Fase 1 — Cimientos técnicos (en curso; ver [19](19-estado-de-implementacion.md))
+## Fase 1 — Cimientos técnicos (✅ completa — 2026-12-12; ver [19](19-estado-de-implementacion.md))
 
-- Crear repos con `AGENTS.md`, `docs/index.md`, CI, linting y plantillas de PR (**hecho**: repos `valeQR-*` inicializados).
-- Esquemas base (roles, estados, errores) en `src/contract/` de `valeQR-api` y `valeQR-app` (el repo `valeQR-contract` se retiró, ADR-017).
-- `valeQR-infra`: Compose local/staging, Caddy, backups con prueba de restauración, monitorización mínima.
-- `valeQR-api`: esqueleto, config, logging, healthchecks, migraciones, RLS base, request-context, auditoría.
-- Auth completa (RF-AUTH-01..06, 08, 10), invitaciones, sesiones, MFA.
-- Salida: despliegue automático a staging; tests de aislamiento funcionando sobre un endpoint de ejemplo.
+Las tareas T00–T23 de la [guía](../implementacion/README.md#7-tablero-de-estado) están fusionadas en `v0.1.0/release` y `v0.1.0/snapshot` de los cuatro repos.
+
+- **Hecho**: repos `valeQR-*` con `AGENTS.md`, `docs/index.md`, changelog y plantillas de PR; flujo de ramas por versión (ADR-016); esquemas de la API en `src/contract/` de `valeQR-api` y `valeQR-app` (el repo `valeQR-contract` se retiró, ADR-017); CORS por configuración; router con rutas protegidas en la app; paginación por cursor en `/v1/platform/orgs`.
+- **Hecho**: worker pg-boss con encolado transaccional, servicio `worker` y Mailpit en Compose, módulo de email por cola (ADR-010).
+- **Hecho**: autenticación sin invitaciones — login/logout, recuperación de contraseña (RF-AUTH-04), verificación de email (RF-AUTH-03), MFA TOTP con login en dos pasos (RF-AUTH-06), sesiones remotas y bloqueo progresivo (RF-AUTH-05), aceptación de términos (RF-AUTH-10) y MFA reciente obligatorio en plataforma (R10), con sus pantallas en la web.
+- **Cambió de fase** respecto al plan inicial: invitaciones y alta por invitación (RF-AUTH-01, 08) → fase 2 (T27, T28, T33, T37); despliegue automático a staging → T70; monitorización → T74; WAL continuo → T73. Los tests de aislamiento RLS existen (`tenancy.test.ts`); la matriz automática rol × endpoint llega con T36.
+- Salida cumplida: tests de aislamiento sobre la base de datos real y flujo de auth completo en local. La CI de GitHub Actions se eliminó hasta que el proyecto esté más avanzado.
 
 ## Fase 2 — Núcleo del producto (web)
 
