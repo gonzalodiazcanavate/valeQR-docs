@@ -1,41 +1,56 @@
 # 19 — Estado de implementación
 
-Foto del avance tras la primera pasada de la Fase 1 ([roadmap](15-roadmap.md)). Actualizar al fusionar cambios relevantes en cualquier repo.
+Foto del avance al **cierre de la Fase 1** ([roadmap](15-roadmap.md)): tareas T00–T23 de la [guía](../implementacion/README.md#7-tablero-de-estado) fusionadas, 2026-12-12. Actualizar al fusionar cambios relevantes en cualquier repo.
 
 ## Repositorios
 
 | Repo | Estado | Qué hay | Verificado |
 |---|---|---|---|
-| `valeQR-docs` | Completo (fase 0) | Documentación, legal (borradores), plantillas, marca | — |
-| `valeQR-contract` | **Retirado** ([ADR-017](16-decisiones-adr.md)) | Último contenido: roles, estados de ticket, formato de QR, errores, esquemas Zod, planes (0.4.0). Ahora viven en `src/contract/` de `api` y `app` | — |
-| `valeQR-api` | Esqueleto | Fastify con problem+json, login/logout/`me` (sesiones opacas, argon2id, CSRF), helmet, rate limit, versión mínima de app, health; migración `0001_init` (15 tablas, RLS forzada, libro append-only); `withTenant`; canje atómico e idempotente (repositorio); Dockerfile | 35 tests con PostgreSQL 17 real (aislamiento RLS, append-only, 10 canjes simultáneos → 1), imagen construida y arrancada |
-| `valeQR-app` | Esqueleto | Vite + React 19 + Tailwind 4, marca, cliente de API, navegación por rol, interfaz de escáner | 13 tests, lint, tipos, build |
-| `valeQR-infra` | Base | Compose dev/prod, roles de BD, Caddy, deploy/rollback, web atómica, backup cifrado (age) y prueba de restauración, workflows, runbooks | Compose y Caddy validados, shellcheck, roles de BD y restauración probados en local. **Nada ejecutado en un VPS** |
+| `valeQR-docs` | Fase 1 completa | Documentación al día con la fase 1, legal (borradores), plantillas, marca, guía de implementación | Enlaces relativos |
+| `valeQR-contract` | **Retirado** ([ADR-017](16-decisiones-adr.md)) | Sus esquemas viven en `src/contract/` de `api` y `app` | — |
+| `valeQR-api` | Fase 1 completa | Fastify con problem+json, helmet, CORS (`CORS_ORIGINS`), rate limit, versión mínima de app, health; migraciones `0001`–`0006` (RLS forzada, libro append-only, planes, `auth_tokens`, MFA, bloqueo); `withTenant`; canje atómico e idempotente (repositorio); worker pg-boss y email por cola; auth completa salvo invitaciones: login con sesiones opacas y MFA en dos pasos, recuperación de contraseña, verificación de email, sesiones remotas, bloqueo progresivo, términos y privacidad; plataforma (`/v1/platform/orgs` paginado por cursor, plan) con MFA reciente; Dockerfile | Tests con PostgreSQL 17 real (Testcontainers): aislamiento RLS, append-only, canje concurrente, auth, MFA, sesiones, términos, cola y email |
+| `valeQR-app` | Fase 1 completa | Vite + React 19 + Tailwind 4, marca, cliente de API, TanStack Router con guardias, login con MFA, recuperación y verificación de email, alta TOTP (`/mfa/alta`), términos (`/terminos`), sesiones (`/account/sessions`), dashboard de plataforma (organizaciones) | Tests de rutas, auth, MFA, términos y sesiones, dashboard; lint, tipos, build |
+| `valeQR-infra` | Base + worker | Compose dev (PostgreSQL + Mailpit) y prod (`postgres`, `migrate`, `api`, `worker`, `caddy`), roles de BD, Caddy, `deploy.sh` (migrar antes del worker), rollback, web atómica, backup cifrado (age) y prueba de restauración, `deploy.yml`, runbooks | Compose y Caddy validados, shellcheck, roles de BD y restauración probados en local. **Nada ejecutado en un VPS** |
 
-## Ramas (2026-12-11)
+## Requisitos cubiertos tras la fase 1
 
-- Creadas `v0.1.0/release` y `v0.1.0/snapshot` en los repos **desde `main`** (ADR-016).
-- El trabajo de `v0.1.0/feat/implementation` (api, app, contract) aún no está en esas ramas: lo fusiona el responsable (tarea T00 de la [guía](../implementacion/README.md)).
-- *Histórico*: `api` y `app` fijaban un tag de contrato desfasado y una instalación limpia no compilaba (T01–T03). Resuelto de raíz al retirar el contrato: esquemas en `src/contract/` de cada repo.
+| Requisito | Qué queda cubierto |
+|---|---|
+| RF-AUTH-02 | Login por email y contraseña (sesión por cookie con CSRF o Bearer móvil) |
+| RF-AUTH-03 | Verificación de email (API y pantalla `/verificar-email`) |
+| RF-AUTH-04 | Recuperación de contraseña (API y pantallas `/recuperar-password`, `/restablecer-password`) |
+| RF-AUTH-05 | Sesiones: listar y cerrar remotamente (`/account/sessions`) y bloqueo progresivo |
+| RF-AUTH-06 | MFA TOTP: alta, login en dos pasos, MFA reciente en plataforma. **Sin** códigos de recuperación ni desactivación |
+| RF-AUTH-10 | Versión vigente de términos y privacidad, aceptación y guardia `requireTermsAccepted` |
+| RF-NTF-03 (base) | Email transaccional por cola con plantillas; sin proveedor definitivo (N3) |
+| RF-PLAT-11, RF-AUD-01 | Planes por organización y auditoría de las acciones de auth y plataforma (base) |
+| RF-PLT-01 | Router con rutas protegidas por sesión y rol |
 
-## Pendiente por área (siguiente trabajo)
+No cubiertos aún: RF-AUTH-01 y 08 (invitaciones, fase 2), RF-AUTH-07 (passkeys, fase S) y RF-AUTH-09 (borrado de cuenta, T83).
+
+## Ramas (2026-12-12)
+
+- `v0.1.0/release` y `v0.1.0/snapshot` de `api`, `app`, `infra` y `docs` contienen todas las ramas de tarea de T00–T23 (se conservan en el remoto). No hay tags ni cambios en `main`: cerrar la versión `0.1.0` (fusionar en `main`, etiquetar y renombrar `[Unreleased]`) sigue siendo decisión del responsable.
+- *Histórico*: `api` y `app` fijaban un tag de contrato desfasado (T01–T03); resuelto de raíz al retirar el contrato (esquemas en `src/contract/` de cada repo).
+- La CI de GitHub Actions se eliminó de `api`, `app` e `infra`; las comprobaciones se ejecutan en local. Solo queda `deploy.yml` en `infra`.
+
+## Pendiente por área (siguiente trabajo: fase 2)
 
 El trabajo pendiente está desglosado en tareas en la [guía de implementación](../implementacion/README.md#7-tablero-de-estado).
 
-
 | Área | Pendiente |
 |---|---|
-| API | Auth (MFA, invitaciones, recuperación, sesiones remotas, términos), módulos orgs/miembros/sedes/tipos de ticket, emisión, firma y verificación de QR, endpoints de canje (preview/confirmar), PDF imprimible, estadísticas, mensajería, notificaciones + SSE, panel de plataforma, reversión, CORS, worker pg-boss, UUID v7 |
-| App | Router, auth (MFA, recuperación, móvil), pantallas por rol, escáner nativo (Capacitor), push, deep links, PWA, i18n completa, Playwright |
-| Infra | Staging, worker, WAL continuo (pgBackRest), monitorización, despliegue automático de la web |
+| API | Invitaciones, contexto de organización y módulos orgs/miembros/sedes/tipos de ticket (T25–T36), emisión, firma y verificación de QR, endpoints de canje (preview/confirmar), PDF imprimible, estadísticas, mensajería, notificaciones + SSE, usuarios y auditoría de plataforma, reversión, UUID v7; auth: códigos de recuperación y desactivación de MFA, desbloqueo manual |
+| App | Selector de organización, pantallas por rol, UI de re-verificación de MFA (T44), escáner nativo (Capacitor), push, deep links, PWA, i18n completa, Playwright; auth en móvil (Bearer) |
+| Infra | Staging (T70), WAL continuo (pgBackRest), monitorización, despliegue automático de la web, claves de firma de QR; reintroducir CI |
 | Legal | Completar marcadores `[TITULAR]`, `[NIF]`... y revisión por asesor |
 
 ## Pasos manuales para el responsable (una sola vez)
 
 1. ~~Deploy key de lectura del contrato~~: **ya no hace falta** (ADR-017). Si se creó, borrar el secreto `CONTRACT_DEPLOY_KEY` en `valeQR-api` y `valeQR-app` y la deploy key en `valeQR-contract`.
-2. En `valeQR-api`: permitir que Actions publique paquetes en GHCR (la imagen se publica en `main`).
+2. En `valeQR-api`: cuando se reintroduzca la CI, permitir que Actions publique paquetes en GHCR (hoy no hay CI; las imágenes `sha-<commit>` hay que construirlas y subirlas a mano).
 3. En `valeQR-infra`: crear el *environment* `production` con reviewers obligatorios y los secretos `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`.
-4. Activar protección de rama `main` (PR obligatorio, CI verde) en los repos de código.
+4. Activar protección de rama `main` (PR obligatorio) en los repos de código; permitir el push directo a `release`/`snapshot` (la guía §2.1 lo requiere).
 5. Decidir proveedor de VPS/email/almacenamiento y registrar `autoqr.com` (preguntas N2 y N3 de [17](17-riesgos-y-preguntas-abiertas.md)).
 6. Completar los datos del titular en [legal/](../legal/) (N1).
 7. Generar el par de claves age de backups y guardar la privada fuera del VPS.
@@ -46,3 +61,4 @@ El trabajo pendiente está desglosado en tareas en la [guía de implementación]
 - El contrato como dependencia git (tags, `dist/` versionado, deploy key) resultó una fricción y se retiró: esquemas en `src/contract/` de `api` y `app` ([ADR-017](16-decisiones-adr.md), [10](10-repositorios.md)).
 - `typescript-eslint` aún no soporta TypeScript 7: se fija TypeScript 5.9 en los repos ([07](07-stack-tecnologico.md)).
 - El RPO de 15 min **no se cumple todavía**: solo hay copia lógica diaria (RPO ≤ 24 h) hasta añadir pgBackRest.
+- **Por corregir en los repos de código** (esta revisión solo toca `valeQR-docs`): `valeQR-api/docs/dev-and-ci.md` y `valeQR-infra/docs/{deploy,stack}.md` aún describen la CI eliminada (`ci.yml`), y `valeQR-infra/docs/stack.md` dice que el CORS está «pendiente de implementar» (ya existe, `CORS_ORIGINS`).

@@ -27,7 +27,7 @@ Criterios: ligero, eficiente, sencillo, escalable, un único lenguaje (TypeScrip
 | Reverse proxy | **Caddy** (TLS automático, HTTP/3) | Nginx+certbot: más configuración |
 | Contenedores | Docker + Docker Compose | Kubernetes: sobredimensionado |
 | Backups | **pgBackRest** (o WAL-G) a Object Storage UE + `pg_dump` lógico cifrado con restic | — |
-| CI/CD | GitHub Actions (+ runners macOS para iOS) | — |
+| CI/CD | GitHub Actions: hoy solo el despliegue manual (`deploy.yml` en infra); la CI de validación se eliminó hasta que el proyecto avance (+ runners macOS para iOS cuando llegue el móvil) | — |
 | Registro de imágenes | GHCR | — |
 | Errores | Sentry SaaS región UE (plan gratuito) | GlitchTip autoalojado: consume recursos que el presupuesto inicial no cubre |
 | Uptime | Uptime Kuma (externo al VPS o VPS mínimo aparte) | — |
@@ -61,4 +61,4 @@ Notas de la primera implementación: Node 22 LTS; pnpm 12 (`allowBuilds` en `pnp
 - Funciones pequeñas, dominio puro separado de IO.
 - Errores de dominio tipados; mapeo único a `problem+json`.
 - Sin lógica de permisos en el cliente más allá de ocultar UI.
-- Cada migración es SQL versionado, reversible cuando sea posible, y se prueba en CI contra una BD real.
+- Cada migración es SQL versionado, reversible cuando sea posible, y se prueba contra una BD real (Testcontainers; en local mientras no haya CI).

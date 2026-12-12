@@ -14,6 +14,8 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Estado de implementación y endpoints de planes y autenticación.
 
 ### Cambiado
+- Documentación al día tras la fase 1 (T00–T23 completas, 2026-12-12): `08-api` (endpoints reales de auth y plataforma, paginación por cursor, nuevos códigos de error, CORS, guardia de MFA reciente), `05-modelo` (`auth_tokens`, columnas de MFA y bloqueo, `sessions`, esquema `pgboss`), `09-seguridad` (AES-256-GCM del secreto TOTP, bloqueo progresivo, política de contraseña, tokens hasheados), `06`/ADR-010 (worker y email por cola), `07`/`10`/`11`/ADR-011/ADR-016 (CI de GitHub Actions eliminada, solo `deploy.yml`; worker, Mailpit y variables SMTP; `deploy.sh` migra antes del worker), `15-roadmap`, `19-estado` y `17` (R10 mitigado, N3 abierta, decisiones de implementación D1–D10 a revisar).
+- Fase 1 marcada como completa en `implementacion/README.md` y notas de las fichas T01, T16, T19–T23; T25 debe llamar a `requireTermsAccepted` y T44 incluir la UI de re-verificación MFA.
 - Plantillas con flujo de ramas por versión y changelog: `AGENTS.md`, plantilla de PR, nueva `templates/repo/CHANGELOG.md` y skill `release` (T05). Propagar a los repos de código al tocarlos.
 - El agente fusiona en local la rama de tarea en `release` y `snapshot` y hace push tras el OK del responsable (guía §2.1, ADR-016).
 - Flujo de ramas en `docs/10-repositorios.md` y loop de trabajo en `docs/13-desarrollo-agentico.md`.

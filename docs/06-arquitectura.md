@@ -33,7 +33,7 @@ flowchart LR
 - **Un único cliente** (React) para web y móvil: Capacitor envuelve la SPA en Android/iOS y aporta plugins nativos (cámara/escáner, push, almacenamiento seguro, deep links).
 - **Contratos compartidos**: los esquemas Zod viven en `src/contract/` de `api` y se replican idénticos en `app` (ADR-017); generan tipos TypeScript y OpenAPI. Los tests de contrato en `api` evitan que servidor y esquemas diverjan; la copia de `app` se mantiene idéntica por procedimiento.
 - **Tenancy en los datos**: `organization_id` + RLS (ver [modelo](05-modelo-de-dominio.md)).
-- **Cola en PostgreSQL** (pg-boss) en lugar de Redis/RabbitMQ: un servicio menos que operar.
+- **Cola en PostgreSQL** (pg-boss) en lugar de Redis/RabbitMQ: un servicio menos que operar. Implementada (ADR-010): la imagen de la API arranca dos procesos (`node dist/main.js` y `node dist/worker.js`); pg-boss guarda sus tablas en el esquema `pgboss`, que instala `pnpm migrate` con el rol propietario; los jobs se **encolan dentro de la transacción** de negocio (con `ROLLBACK` el job no existe) y el worker los ejecuta con reintentos y apagado ordenado. El **email** sale siempre por cola: quien lo necesita encola `email.send` (plantillas `passwordReset`, `emailVerification`, `invitation`) y el worker lo envía por SMTP, de modo que un fallo del proveedor nunca rompe la petición.
 
 ## Módulos del backend
 
