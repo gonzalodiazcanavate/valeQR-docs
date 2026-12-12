@@ -28,7 +28,7 @@
 |---|---|---|---|
 | N1 | Datos del titular para los documentos legales (nombre o razón social, NIF/CIF, domicilio, email de contacto) | Marcadores `[TITULAR]`, `[NIF]`, `[DOMICILIO]` en los borradores | **Sí, antes del piloto** |
 | N2 | Registrar `autoqr.com` y confirmar `soporte@autoqr.com` | Se asumen esos valores | Antes de publicar |
-| N3 | Proveedor concreto de VPS, email transaccional y almacenamiento de backups | Se evaluarán opciones UE de bajo coste al empezar el despliegue | Antes de staging |
+| N3 | Proveedor concreto de VPS, email transaccional y almacenamiento de backups | Se evaluarán opciones UE de bajo coste al empezar el despliegue. **Estado tras la fase 1**: el código envía por SMTP genérico (`SMTP_URL`, `nodemailer`; Mailpit en desarrollo) y cambiar de proveedor solo exige configurar la URL o implementar `EmailSender`; sigue **abierta** (sin proveedor real no se envía ningún email en staging/producción) | Antes de staging |
 | N4 | ¿Cuenta de desarrollador de Apple/Google a nombre de persona física o de empresa? Afecta al nombre que ve el usuario y a la revisión | Se decide al abrir las cuentas | Antes de Fase 3 |
 | N5 | ¿QR estático permitido por defecto en todas las organizaciones? | Sí, con opción de desactivarlo por organización | No |
 | N6 | ¿Los empleados pueden regenerar el QR estático de un cliente? | No: solo el titular y el `org_admin` | No |
@@ -46,10 +46,27 @@
 | R7 | Menores de 14 años con cuenta pese a los términos | Baja | Medio | Términos explícitos, responsabilidad de la organización al dar el alta |
 | R8 | Deriva entre documentación y código | Alta | Medio | Protocolo de contexto, agente Docs Keeper, `docs-check` en CI |
 | R9 | Entregabilidad del email (invitaciones en spam) | Media | Medio | SPF/DKIM/DMARC, proveedor reputado, enlaces compartibles manualmente por el admin |
-| R10 | Cuenta de admin de plataforma comprometida | Baja | Crítico | MFA obligatorio, passkeys (fase S), auditoría y alertas, acceso mínimo |
+| R10 | Cuenta de admin de plataforma comprometida | Baja | Crítico | **Mitigado en la fase 1 (T23)**: MFA TOTP obligatorio y reciente (`PLATFORM_MFA_MAX_AGE_MIN`, 720 min) en todo `/v1/platform/*`, secreto TOTP cifrado, anti-repetición de códigos, bloqueo progresivo y auditoría. Pendiente: códigos de recuperación, passkeys (fase S), alertas, acceso mínimo |
 | R11 | Dependencias de plugins Capacitor sin mantenimiento | Media | Medio | Usar plugins oficiales/activos, aislar tras `platform/`, revisión en Renovate |
 | R12 | Coste de cuentas de tienda y compilación iOS dentro de un presupuesto de ~10 €/mes | Cierta | Bajo | Las cuentas de tienda son costes aparte del VPS; CI con macOS gratuito mientras sea viable |
 | R13 | Sobre-ingeniería por parte de agentes | Media | Medio | Reglas en `AGENTS.md`, revisión humana, alcance por fases |
 | R14 | Cambio de esquemas de la API rompe apps ya publicadas, o deriva entre `src/contract/` de api y app | Media | Alto | Compatibilidad hacia atrás, versión mínima soportada, `/v1` estable |
 | R15 | Documentos legales redactados sin revisión profesional | Media | Alto | Marcados como borrador; revisión por asesor antes de tratar datos reales |
 | R16 | Recursos justos en un VPS de 4 GB (API + worker + PostgreSQL + staging) | Media | Medio | Límites de memoria por contenedor, staging bajo demanda, monitorización de RAM, subir de plan es barato |
+
+## Decisiones de implementación a revisar (fase 1)
+
+Decisiones tomadas por los agentes al implementar T00–T23 que no estaban fijadas en los requisitos. Están en el código y en los CHANGELOG de los repos; el responsable debe confirmarlas o cambiarlas.
+
+| # | Decisión tomada | Dónde | A revisar |
+|---|---|---|---|
+| D1 | **Rutas web de los emails**: `/restablecer-password?token=`, `/verificar-email?token=` y `/invitacion` (el enlace es `APP_PUBLIC_URL` + ruta). Las pantallas de la app usan además `/recuperar-password`, `/mfa/alta`, `/terminos` y `/account/sessions` (las fichas decían `/forgot-password`, `/reset-password`, `/verify-email`) | `api/docs/email.md`, `app/docs/routing.md` | Si se quieren URL en inglés o con otro prefijo; cambiar plantillas y rutas a la vez |
+| D2 | **Nombres de campo de auth** del contrato: `mfa_required`/`mfa_token`, `mfa_enabled`, `mfa_enrollment_required`, `email_verified`, `terms_accepted` (solo en `GET /v1/me`), códigos `AUTH_TOKEN_INVALID` (410) y `AUTH_MFA_INVALID` (401). El `mfa_code` opcional de `loginRequestSchema` se ignora (siempre dos pasos) | `api/src/contract/auth.ts` | Consolidar antes de publicar apps móviles (R14) |
+| D3 | **Bloqueo progresivo por cuenta**: desde el 5.º fallo, 1 min duplicándose hasta 1 h, con el mismo `AUTH_INVALID_CREDENTIALS` y sin `Retry-After`. Un atacante puede bloquear a otro usuario hasta 1 h (el rate limit por IP lo frena); el contador no baja al expirar el bloqueo; no hay desbloqueo manual (previsto en T34) | `api/docs/auth.md` | Si se acepta el riesgo de denegación de servicio o se añade bloqueo por IP+cuenta o CAPTCHA |
+| D4 | **MFA sin códigos de recuperación ni desactivación**: perder el dispositivo TOTP exige intervención del operador (reset en plataforma, T34). `mfa/enroll` con MFA ya activo responde 422 | `api/docs/auth.md`, `app/docs/auth.md` | Antes del piloto: códigos de recuperación (hash) y desactivación con contraseña y código |
+| D5 | **Sesión con duración fija** (`SESSION_TTL_DAYS`, 30 por defecto, renovada solo en `last_used_at`), no la caducidad deslizante de 14 días/12 h de inactividad ni la absoluta de 90 días de [09](09-seguridad-y-privacidad.md); sin rotación del token al elevar privilegios | `api/src/config.ts` | Si se implementa la política de [09](09-seguridad-y-privacidad.md) o se actualiza ese documento |
+| D6 | **MFA reciente**: 720 min por defecto; `0` rechaza siempre; `mfa/confirm` marca la sesión como verificada; la UI de re-verificación no existe (la web debe llevar a iniciar sesión de nuevo hasta T44) | `api/docs/auth.md` | Plazo adecuado y cuándo añadir la UI |
+| D7 | **Términos**: aceptación por documento (dos `POST`), `terms_accepted` exige ambos; la guardia `requireTermsAccepted` solo se aplica hoy a plataforma, el contexto de organización (T25) debe llamarla | `api/docs/auth.md` | Confirmar en T25 |
+| D8 | **Email**: entrega «al menos una vez» (un reintento tras fallo posterior al envío puede duplicar); el payload del job lleva el token en `pgboss.job` hasta su retención; la API encola con un cliente `pg-boss` propio; el tiempo de respuesta de `password/forgot` difiere ligeramente si la cuenta existe | `api/docs/email.md`, `api/docs/auth.md` | Retención de `pgboss.job` y si el hallazgo de temporización importa |
+| D9 | **Contraseña** 12–128 caracteres, sin comprobación de contraseñas filtradas | `api/src/contract/schemas.ts` | HIBP (opcional en [09](09-seguridad-y-privacidad.md)) |
+| D10 | **Sin CI**: la CI de GitHub Actions se eliminó de los repos «hasta que el proyecto esté más avanzado»; no hay publicación automática de imágenes ni comprobación remota (afecta a R8 y a la checklist de [09](09-seguridad-y-privacidad.md)) | CHANGELOG de `api`, `app`, `infra` | Cuándo reintroducirla (al menos `lint`/`test`/`gitleaks`, antes de staging) |

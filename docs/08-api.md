@@ -28,20 +28,24 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/v1/auth/login` | Email + contraseña (+ MFA si aplica) |
+| POST | `/v1/auth/login` | Email + contraseña. Con MFA activo no abre sesión: responde 200 `{ mfa_required: true, mfa_token }` (5 min, un solo uso) |
 | POST | `/v1/auth/logout` | Cierra la sesión actual |
-| POST | `/v1/auth/mfa/verify` | Segundo factor |
-| POST | `/v1/auth/mfa/enroll` / `.../confirm` | Alta TOTP |
-| POST | `/v1/auth/password/forgot` · `/reset` | Recuperación |
-| POST | `/v1/auth/email/verify` | Verificación |
+| POST | `/v1/auth/mfa/verify` | Segundo factor del login: `{ mfa_token, code }` → crea la sesión (`AUTH_TOKEN_INVALID` 410 / `AUTH_MFA_INVALID` 401) |
+| POST | `/v1/auth/mfa/enroll` · `/confirm` | Alta TOTP (requieren sesión): `enroll` devuelve `{ otpauth_url, secret }`; `confirm` `{ code }` la activa |
+| POST | `/v1/auth/mfa/reverify` | Renueva la «MFA reciente» de la sesión actual con un código TOTP (204) |
+| POST | `/v1/auth/password/forgot` · `/reset` | Recuperación. `forgot` siempre 204; `reset` revoca todas las sesiones |
+| POST | `/v1/auth/email/verify` | Verificación con el token del email (un solo uso, 48 h) |
+| POST | `/v1/me/email/verification` | Reenvía el enlace de verificación (requiere sesión; 204) |
 | GET | `/v1/auth/invitations/{token}` | Datos de la invitación (rol, organización) |
 | POST | `/v1/auth/invitations/{token}/accept` | Crea cuenta o añade membership |
-| GET | `/v1/me` · PATCH `/v1/me` | Perfil |
-| GET | `/v1/me/sessions` · DELETE `/v1/me/sessions/{id}` | Dispositivos |
+| GET | `/v1/me` · PATCH `/v1/me` | Perfil. `GET` devuelve usuario (`email_verified`, `mfa_enabled`, `mfa_enrollment_required`), memberships y `terms_accepted`; `PATCH` pendiente (T82) |
+| GET | `/v1/me/sessions` · DELETE `/v1/me/sessions/{id}` | Dispositivos: sesiones activas con la actual marcada; cerrar una propia (404 si no es del usuario) |
 | DELETE | `/v1/me` | Borrado de cuenta (anonimización) |
 | GET | `/v1/me/memberships` | Mis organizaciones y roles |
-| GET | `/v1/legal/terms` | Versión vigente de términos y privacidad |
-| POST | `/v1/me/terms-acceptances` | Registra la aceptación (RF-AUTH-10) |
+| GET | `/v1/legal/terms` | Versión vigente de términos y privacidad (pública) |
+| POST | `/v1/me/terms-acceptances` | Registra la aceptación de un documento y versión (`{ document, version }`, 204; RF-AUTH-10) |
+
+**Estado tras la fase 1**: implementados `login`, `logout`, `mfa/*` (incluido `reverify`), `password/*`, `email/verify`, `me/email/verification`, `GET /v1/me`, `me/sessions`, `legal/terms` y `me/terms-acceptances`. Pendientes: invitaciones (T27, T33), `PATCH`/`DELETE /v1/me` (T82, T83) y `GET /v1/me/memberships` (el listado va dentro de `GET /v1/me`). Con la **cookie de sesión** (`autoqr_session`, `HttpOnly`) la web envía `X-CSRF-Token` igual a la cookie `autoqr_csrf`; con `X-Client: mobile` el login devuelve `token` en el cuerpo (Bearer) y no usa cookies. Rate limit propio por IP (`AUTH_RATE_LIMIT_MAX`/min, 10 por defecto) en `login`, `mfa/*`, `password/*`, `email/verify` y `me/email/verification`.
 
 ### Organización
 
@@ -100,9 +104,11 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 
 ### Plataforma (solo `platform_admin`, MFA reciente)
 
+Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admin` (`FORBIDDEN_ROLE` 403) → términos aceptados (`TERMS_NOT_ACCEPTED` 403) → **MFA reciente** (`AUTH_MFA_REQUIRED` 401 si el usuario no tiene MFA, la sesión no tiene `mfa_verified_at` o ésta supera `PLATFORM_MFA_MAX_AGE_MIN`, 720 min por defecto). El cliente la renueva con `POST /v1/auth/mfa/reverify`. Implementado en la fase 1: `GET/POST /v1/platform/orgs`, `PATCH /v1/platform/orgs/{id}` y `PATCH .../plan`. `GET /v1/platform/orgs` pagina por cursor opaco (`?limit=` 1–100, 50 por defecto; `?cursor=`; `?q=` busca por nombre o slug sin distinguir mayúsculas) y responde `{ items, next_cursor }`; un cursor manipulado da `VALIDATION_ERROR`.
+
 | Método | Ruta |
 |---|---|
-| GET/POST | `/v1/platform/orgs` · `/v1/platform/org-invitations` |
+| GET/POST | `/v1/platform/orgs` · `/v1/platform/org-invitations` (esta última, pendiente T28) |
 | PATCH | `/v1/platform/orgs/{id}` (suspender, reactivar, cerrar) |
 | PATCH | `/v1/platform/orgs/{id}/plan` (cambiar plan; 409 `PLAN_LIMIT_REACHED` si el uso no cabe) |
 | GET/PATCH | `/v1/platform/users` · `/v1/platform/users/{id}` |
@@ -122,7 +128,9 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 | `code` | HTTP | Significado |
 |---|---|---|
 | `AUTH_INVALID_CREDENTIALS` | 401 | Credenciales incorrectas (mensaje genérico) |
-| `AUTH_MFA_REQUIRED` | 401 | Falta segundo factor |
+| `AUTH_MFA_REQUIRED` | 401 | Ruta de plataforma sin MFA activo o sin verificación reciente (el login con MFA ya no lo usa: responde `mfa_required`) |
+| `AUTH_MFA_INVALID` | 401 | Código TOTP incorrecto, ya usado o sin alta previa |
+| `AUTH_TOKEN_INVALID` | 410 | Token de recuperación, verificación o `mfa_token` falso, usado, caducado o agotado |
 | `FORBIDDEN_ROLE` | 403 | Rol insuficiente en la organización |
 | `ORG_SUSPENDED` | 403 | Organización suspendida |
 | `QR_INVALID` / `QR_EXPIRED` | 422 | Firma incorrecta / token dinámico caducado |
@@ -142,7 +150,7 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 ## Seguridad específica de la API
 
 - Respuestas de `login`/`forgot`/`invitation` no revelan si un email existe.
-- CORS restringido a los orígenes propios (web y `capacitor://`/`https://localhost` de la app).
+- CORS restringido a los orígenes de la variable `CORS_ORIGINS` (lista separada por comas; vacía = sin CORS), con `@fastify/cors`: web y `capacitor://`/`https://localhost` de la app.
 - Cabeceras: HSTS, `X-Content-Type-Options`, CSP estricta en la web, `Referrer-Policy`.
 - Tamaño máximo de cuerpo ajustado por ruta; validación Zod en todas las entradas.
 - Todas las consultas parametrizadas (Drizzle); prohibido SQL por concatenación.

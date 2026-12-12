@@ -29,7 +29,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RNF-SEC-02, RF-PLAT-03 · **Leer**: `docs/data-and-tenancy.md`, `docs/auth.md` · `valeQR-docs/docs/02-usuarios-y-roles.md`, `06-arquitectura.md` (multi-tenancy)
 
 **Alcance**
-- Sí: esquemas de la organización vista por miembro y de membership en `src/contract/`; Plugin/guardia `orgContext(minRole)`: valida `orgId`, membership activa del usuario, rol mínimo (`client < employee < org_admin`), organización `suspended` → `ORG_SUSPENDED` (403), `closed` → 404; expone `request.org` y ejecuta el handler con `withTenant({ orgId, userId })`. Aplica también `requireTermsAccepted` (T19). `GET /v1/orgs/{orgId}` (cualquier miembro). `GET /v1/me/memberships`.
+- Sí: esquemas de la organización vista por miembro y de membership en `src/contract/`; Plugin/guardia `orgContext(minRole)`: valida `orgId`, membership activa del usuario, rol mínimo (`client < employee < org_admin`), organización `suspended` → `ORG_SUSPENDED` (403), `closed` → 404; expone `request.org` y ejecuta el handler con `withTenant({ orgId, userId })`. **Debe llamar a la guardia `requireTermsAccepted` (T19)** tras validar la sesión y antes del handler: hoy solo la usa `/v1/platform/*`, así que sin esto las rutas de organización no exigirían aceptar los términos. `GET /v1/orgs/{orgId}` (cualquier miembro). `GET /v1/me/memberships`.
 - No: ajustes (T26).
 
 **Criterios de aceptación**
@@ -348,7 +348,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-PLAT-04, 05, 07
 
 **Alcance**
-- Sí: secciones «Usuarios» (búsqueda, detalle con memberships, bloquear, forzar cambio, reset MFA) y «Auditoría» (filtros, tabla paginada). Manejo de `AUTH_MFA_REQUIRED` por MFA no reciente (re-verificación, T23).
+- Sí: secciones «Usuarios» (búsqueda, detalle con memberships, bloquear, forzar cambio, reset MFA) y «Auditoría» (filtros, tabla paginada). Manejo de `AUTH_MFA_REQUIRED` por MFA no reciente: **incluye la UI de re-verificación MFA** (pedir un código TOTP y llamar a `POST /v1/auth/mfa/reverify`, que la API ya ofrece desde T23, sin cerrar la sesión); hasta entonces la web lleva a iniciar sesión de nuevo.
 **Verificación manual**: bloquear y desbloquear un usuario; filtrar la auditoría por esa acción.
 **Changelog**: `Añadido — Usuarios y auditoría en el dashboard de plataforma (T44).`
 

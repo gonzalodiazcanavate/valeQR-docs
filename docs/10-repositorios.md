@@ -86,9 +86,11 @@ Detalle operativo y ciclo por tarea en la [guía de implementación](../implemen
 - Cada repo tiene `CHANGELOG.md` (Keep a Changelog); cada tarea añade su entrada en `[Unreleased]`.
 - Commits convencionales (`feat:`, `fix:`, `docs:`, `refactor:`), versionado semántico por repo.
 - Los esquemas de la API no se versionan aparte: los cambios incompatibles requieren campo opcional o `API v2`.
-- Entornos: PR y ramas de versión → CI; `v‹ver›/snapshot` → `staging` automático (cuando exista, T70); tag `vX.Y.Z` creado en `v‹ver›/release` → `prod` con aprobación manual.
+- Entornos: `v‹ver›/snapshot` → `staging` automático (cuando exista, T70); producción se despliega a mano desde el workflow `deploy.yml` de `valeQR-infra` con aprobación (imagen `sha-<commit>` o `vX.Y.Z` que decida el responsable al cerrar versión). La CI de validación de GitHub Actions está eliminada de los repos de código.
 - Apps móviles: versión de store independiente (`versionName`/`CFBundleShortVersionString`), con versión mínima soportada controlada desde `/v1/app-config`.
 
-## Plantilla mínima de CI (por repo)
+## Plantilla mínima de CI (por repo; hoy sin CI activa)
+
+La CI de GitHub Actions se eliminó de `api`, `app` e `infra` hasta que el proyecto esté más avanzado; estas comprobaciones se ejecutan en local (definición de hecho de la [guía](../implementacion/README.md#4-definición-de-hecho-todas-las-tareas)) y son la plantilla cuando se restablezca:
 
 `lint` → `typecheck` → `test` (con PostgreSQL vía Testcontainers) → `build` → `audit` (deps + gitleaks + Trivy) → publicar imagen (API) / artefactos (app).

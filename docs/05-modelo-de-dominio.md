@@ -23,6 +23,7 @@ erDiagram
     conversations ||--o{ messages : contiene
     users ||--o{ notifications : recibe
     users ||--o{ sessions : abre
+    users ||--o{ auth_tokens : "tokens de un solo uso"
     users ||--o{ push_devices : registra
     users ||--o{ audit_log : actor
 ```
@@ -33,15 +34,15 @@ erDiagram
 
 | Tabla | Campos principales | Notas |
 |---|---|---|
-| `users` | `id`, `email` (citext, único), `password_hash` (argon2id), `name`, `phone`, `locale`, `avatar_key`, `is_platform_admin`, `email_verified_at`, `mfa_secret_enc`, `status` (`active`/`blocked`/`deleted`), `created_at`, `deleted_at` | Un único usuario global por email |
+| `users` | `id`, `email` (citext, único), `password_hash` (argon2id), `name`, `phone`, `locale`, `avatar_key`, `is_platform_admin`, `email_verified_at`, `mfa_secret_enc`, `mfa_enabled_at`, `mfa_last_step`, `failed_login_count`, `locked_until`, `status` (`active`/`blocked`/`deleted`), `created_at`, `deleted_at` | Un único usuario global por email. `mfa_secret_enc` guarda el secreto TOTP cifrado (AES-256-GCM, `v1.<iv>.<tag>.<cifrado>`); con `mfa_enabled_at` nulo es un alta pendiente. `mfa_last_step` es el último paso TOTP aceptado (anti-repetición). `failed_login_count` y `locked_until` implementan el bloqueo progresivo |
 | `organizations` | `id`, `name`, `slug` (único), `legal_name`, `tax_id`, `vertical`, `timezone`, `status` (`active`/`suspended`/`closed`), `plan`, `settings` (jsonb), `created_at` | `vertical` = `driving_school` inicialmente. `plan` (`basic`/`advanced`/`professional`, por defecto `basic`) fija los límites de sedes, empleados y clientes (ver RF-PLAT-11); solo lo modifica la plataforma. La facturación queda fuera de la aplicación |
 | `locations` | `id`, `organization_id`, `name`, `address`, `active`, `created_at` | Sedes. Toda organización tiene al menos una (se crea una por defecto). Atributo, no límite de permisos |
 | `membership_locations` | `membership_id`, `location_id` | Sedes asignadas a un empleado/`org_admin` |
-| `terms_acceptances` | `id`, `user_id`, `document` (`terms`/`privacy`), `version`, `accepted_at`, `ip` | Se vuelve a pedir si cambia la versión (RF-AUTH-10) |
+| `terms_acceptances` | `id`, `user_id`, `document` (`terms`/`privacy`), `version`, `accepted_at`, `ip` | Se vuelve a pedir si cambia la versión (RF-AUTH-10); `terms_accepted` = hay aceptación de la versión vigente de ambos documentos. RLS por usuario |
 | `memberships` | `id`, `organization_id`, `user_id`, `role` (`client`/`employee`/`org_admin`), `status` (`active`/`suspended`/`removed`), `created_at`, `removed_at` | Único `(organization_id, user_id)`. Borrado lógico |
 | `invitations` | `id`, `kind` (`org_onboarding`/`member`), `organization_id` (nullable en onboarding), `email`, `role`, `token_hash`, `expires_at`, `used_at`, `used_by`, `revoked_at`, `invited_by` | Token aleatorio 256 bit; solo se guarda su hash. Un solo uso |
-| `sessions` | `id`, `user_id`, `token_hash`, `device_label`, `ip`, `user_agent`, `mfa_verified_at`, `created_at`, `last_used_at`, `expires_at`, `revoked_at` | Sesiones opacas en servidor |
-| `password_resets` / `email_verifications` | `id`, `user_id`, `token_hash`, `expires_at`, `used_at` | Un solo uso |
+| `sessions` | `id`, `user_id`, `token_hash`, `device_label`, `ip`, `user_agent`, `mfa_verified_at`, `created_at`, `last_used_at`, `expires_at`, `revoked_at` | Sesiones opacas en servidor. `mfa_verified_at` (nulo si se abrió sin MFA) alimenta la guardia de «MFA reciente»; `device_label` se deduce de `User-Agent`/`X-Client` |
+| `auth_tokens` | `id`, `user_id`, `purpose` (`password_reset`/`email_verification`/`password_set`/`mfa_login`), `token_hash` (único), `expires_at`, `used_at`, `attempts`, `created_at` | Sustituye a las tablas previstas `password_resets`/`email_verifications`. Tabla de plataforma (sin `organization_id`; RLS por usuario o contexto de plataforma). Solo se guarda el SHA-256 del token; un solo uso. Caducidad: 1 h (`password_reset`), 48 h (`email_verification`), 5 min (`mfa_login`, máx. 5 intentos). `password_set` reservado (T30) |
 
 ### Tickets (núcleo del negocio)
 
@@ -69,7 +70,7 @@ erDiagram
 |---|---|---|
 | `audit_log` | `id`, `at`, `actor_id`, `impersonator_id`, `organization_id`, `action`, `entity`, `entity_id`, `metadata`, `ip` | Append-only. Sin datos sensibles en `metadata` |
 | `idempotency_keys` | `key`, `user_id`, `route`, `request_hash`, `response`, `created_at` | TTL 24 h |
-| `jobs` (pg-boss) | gestionada por la librería | Cola de trabajos (emails, push, caducidades) |
+| esquema `pgboss` (pg-boss) | gestionado por la librería | Cola de trabajos (emails, push, caducidades). Lo instala `pnpm migrate` con el rol propietario y concede permisos a `autoqr_app`; sin RLS, así que el payload lleva ids y no datos dependientes de la organización |
 
 ## Estados del ticket
 

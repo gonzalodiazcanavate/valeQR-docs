@@ -74,9 +74,10 @@ Añade nuevas decisiones al final con ID incremental.
 ## ADR-010 — Cola en PostgreSQL (pg-boss)
 **Decisión**: jobs de email/push/caducidad en la misma BD.
 **Consecuencias**: un servicio menos; si el volumen crece mucho, migrar a Redis/BullMQ sin cambiar la interfaz de jobs.
+**Implementación (T11, T13, T12)**: mismo build y dos procesos (`dist/main.js`, `dist/worker.js`); tablas en el esquema `pgboss` (instalado al migrar con el rol propietario, con permisos para `autoqr_app`; sin RLS, el payload lleva ids); `enqueue(boss, client, …)` transaccional; jobs definidos con `defineJob` (Zod) y registrados en `src/jobs/registry.ts`; apagado ordenado de 25 s (`stop_grace_period` 40 s en Compose). Email por cola (`email.send`, 5 reintentos con backoff exponencial, entrega «al menos una vez»), con interfaz `EmailSender` (SMTP con `nodemailer`, sin proveedor concreto: pregunta N3).
 
 ## ADR-011 — VPS + Docker Compose + Caddy
-**Decisión**: sin orquestadores. Despliegue por SSH desde CI.
+**Decisión**: sin orquestadores. Despliegue por SSH desde el workflow `deploy.yml` de `valeQR-infra` (manual, con aprobación). La CI de validación (`ci.yml`) de los repos se eliminó hasta que el proyecto esté más avanzado.
 **Consecuencias**: simple y barato; disponibilidad limitada a un host (RNF-DISP-01 de 99,5 %). Ruta de escalado en [arquitectura](06-arquitectura.md).
 
 ## ADR-012 — SSE
@@ -97,7 +98,7 @@ Añade nuevas decisiones al final con ID incremental.
 
 ## ADR-016 — Ramas por versión (release/snapshot) y changelog
 **Decisión**: sustituye al flujo trunk-based. Cada repo tiene `v‹ver›/release` (base de las tareas) y `v‹ver›/snapshot` (integración/staging); cada tarea va en `v‹ver›/{feat|fix|refactor}/‹titulo›` creada desde `release`, la verifica el responsable en local y, con su OK, el agente la fusiona en ambas en local y hace `git push` (cambio del 2026-12-11; antes fusionaba el responsable). Cada repo mantiene `CHANGELOG.md` (Keep a Changelog). Las ramas `v0.1.0/*` se crearon desde `main` el 2026-12-11.
-**Consecuencias**: el responsable controla todo lo que entra en cada versión; los agentes trabajan en tareas pequeñas con contexto nuevo ([guía](../implementacion/README.md)). La CI y el despliegue deben dispararse en ramas de versión (tareas T01–T04, T70). `main` solo guarda versiones cerradas.
+**Consecuencias**: el responsable controla todo lo que entra en cada versión; los agentes trabajan en tareas pequeñas con contexto nuevo ([guía](../implementacion/README.md)). La CI y el despliegue debían dispararse en ramas de versión (tareas T01–T04, T70); la CI de GitHub Actions se eliminó después de los cuatro repos (solo queda `deploy.yml` en `valeQR-infra`) y las comprobaciones se ejecutan en local (ver la definición de hecho de la [guía](../implementacion/README.md#4-definición-de-hecho-todas-las-tareas)). `main` solo guarda versiones cerradas.
 
 ## ADR-017 — Retirada del repo `valeQR-contract`: esquemas en cada repo
 **Contexto**: el contrato (esquemas Zod, errores, roles, planes) vivía en `valeQR-contract` y se consumía desde `api` y `app` como dependencia git fijada por tag (ADR-009). En la práctica añadió fricción: `dist/` versionado, `zod` como peerDependency, deploy key `CONTRACT_DEPLOY_KEY` en la CI, tags manuales, instalaciones limpias rotas por tags desfasados y tareas de repo propias que encadenaban `contrato → tag → api → app`.

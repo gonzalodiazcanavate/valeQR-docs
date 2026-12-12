@@ -1,6 +1,15 @@
 # Fase 1 — Cierre de cimientos (T00–T23)
 
-Objetivo: dejar el flujo de ramas y changelog funcionando en los repos, tener worker y email, y completar la autenticación (RF-AUTH-01..06, 08, 10). Proceso general en [README.md](README.md).
+**✅ Fase completa — 2026-12-12** (T00–T23 fusionadas en `release` y `snapshot`).
+
+Objetivo: dejar el flujo de ramas y changelog funcionando en los repos, tener worker y email, y completar la autenticación (RF-AUTH-02..06, 10; las invitaciones, RF-AUTH-01 y 08, pasaron a la fase 2: T27, T33). Proceso general en [README.md](README.md).
+
+> **Nota sobre las fichas tras la implementación** (las fichas conservan el texto original; esto es lo que difiere de lo real):
+> - Rutas reales de la web: `/recuperar-password`, `/restablecer-password?token=`, `/verificar-email?token=`, `/mfa/alta`, `/terminos` y `/account/sessions` (T20–T22 decían `/forgot-password`, `/reset-password`, `/verify-email`).
+> - `auth_tokens.purpose` real: `password_reset`, `email_verification` (T16 decía `email_verify`), `password_set` (reservado) y `mfa_login`.
+> - La guardia `requireTermsAccepted` (T19) solo se aplica hoy a `/v1/platform/*`; el contexto de organización (T25) debe llamarla.
+> - La CI de GitHub Actions que crearon T01–T04 se eliminó después de los repos de código; la tarea de la guía no la menciona porque se retiró fuera de tarea.
+> - Decisiones de implementación sin requisito explícito: ver [17](../docs/17-riesgos-y-preguntas-abiertas.md#decisiones-de-implementación-a-revisar-fase-1).
 
 ---
 
@@ -25,6 +34,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 - **Repo**: `valeQR-contract` · **Rama**: `v‹ver›/refactor/changelog-y-ramas`
 - **Depende de**: T00
+- **Nota**: la ficha decía que `0.2.0` incluía los «esquemas de auth»; **no era cierto** (`0.2.0` solo añadió planes y el formato de QR). Los esquemas de auth llegaron con T14 (`0.4.0`) y hoy están en `src/contract/auth.ts` de `api` y `app`.
 - **Leer**: `AGENTS.md`, `docs/contract.md` · `valeQR-docs/docs/10-repositorios.md` (flujo de ramas), [README §2 y §5](README.md)
 
 **Alcance**
@@ -360,7 +370,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 - **Requisitos**: RF-AUTH-03 · **Leer**: `docs/auth.md`, `docs/email.md`
 
 **Alcance**
-- Sí: reutilizar `auth_tokens` (`purpose = email_verify`, 48 h). `POST /v1/auth/email/verify` (rellena la columna existente `users.email_verified_at`). `POST /v1/me/email/verification` para reenviar (rate limit). `GET /v1/me` expone `email_verified`. Función de servicio `sendVerification(userId)` que usarán las invitaciones.
+- Sí: reutilizar `auth_tokens` (`purpose = email_verification`, 48 h; la ficha decía `email_verify`). `POST /v1/auth/email/verify` (rellena la columna existente `users.email_verified_at`). `POST /v1/me/email/verification` para reenviar (rate limit). `GET /v1/me` expone `email_verified`. Función de servicio `sendVerification(userId)` que usarán las invitaciones.
 - No: cambio de email (T82).
 
 **Criterios de aceptación**
@@ -439,7 +449,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 **Alcance**
 - Aviso: fusiona T22 justo después; hasta entonces la web no tiene pantalla para aceptar términos.
-- Sí: `GET /v1/legal/terms` (versión vigente y URLs, desde configuración `TERMS_VERSION`, `TERMS_URL`, `PRIVACY_URL`). `POST /v1/me/terms-acceptances` (inserta en `terms_acceptances`). `GET /v1/me` expone `terms_accepted: boolean`. Guardia reutilizable `requireTermsAccepted` → `TERMS_NOT_ACCEPTED` (403), aplicada a rutas de organización y plataforma (excepto `me`, `auth/*`, `legal/*`).
+- Sí: `GET /v1/legal/terms` (versión vigente y URLs, desde configuración `TERMS_VERSION`, `TERMS_URL`, `PRIVACY_URL`). `POST /v1/me/terms-acceptances` (inserta en `terms_acceptances`). `GET /v1/me` expone `terms_accepted: boolean`. Guardia reutilizable `requireTermsAccepted` → `TERMS_NOT_ACCEPTED` (403), aplicada a plataforma (excepto `me`, `auth/*`, `legal/*`); **hecho solo en plataforma**: las rutas de organización la llamarán desde T25.
 - No: textos legales.
 
 **Criterios de aceptación**
@@ -459,7 +469,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 - **Requisitos**: RF-AUTH-03, RF-AUTH-04 · **Leer**: `docs/auth.md`, `docs/routing.md` · `valeQR-docs/docs/12-diseno-y-marca.md`
 
 **Alcance**
-- Sí: los esquemas de auth II ya están en `src/contract/` de la app (copiados de `api`). Enlace «¿Has olvidado tu contraseña?» en login; rutas públicas `/forgot-password`, `/reset-password?token=`, `/verify-email?token=`. Aviso no bloqueante en el layout si `email_verified` es falso, con botón de reenviar. Estados de carga, error y éxito; textos en `i18n`.
+- Sí: los esquemas de auth II ya están en `src/contract/` de la app (copiados de `api`). Enlace «¿Has olvidado tu contraseña?» en login; rutas públicas `/recuperar-password`, `/restablecer-password?token=`, `/verificar-email?token=` (rutas reales; la ficha decía `/forgot-password`, `/reset-password`, `/verify-email`). Aviso no bloqueante en el layout si `email_verified` es falso, con botón de reenviar. Estados de carga, error y éxito; textos en `i18n`.
 - No: perfil.
 
 **Criterios de aceptación**
@@ -479,7 +489,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 - **Requisitos**: RF-AUTH-06 · **Leer**: `docs/auth.md`
 
 **Alcance**
-- Sí: segundo paso del login (campo de 6 dígitos, `autocomplete="one-time-code"`). Pantalla de alta TOTP (QR generado en cliente a partir de `otpauth_url` con librería pequeña justificada, secreto copiable, confirmación). Si `mfa_enrollment_required`, redirigir obligatoriamente a la pantalla de alta.
+- Sí: segundo paso del login (campo de 6 dígitos, `autocomplete="one-time-code"`). Pantalla de alta TOTP en `/mfa/alta` (QR generado en cliente a partir de `otpauth_url` con librería pequeña justificada, secreto copiable, confirmación). Si `mfa_enrollment_required`, redirigir obligatoriamente a la pantalla de alta.
 - No: desactivar MFA.
 
 **Criterios de aceptación**
@@ -498,7 +508,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 - **Requisitos**: RF-AUTH-05, RF-AUTH-10 · **Leer**: `docs/auth.md`, `docs/dashboard.md`
 
 **Alcance**
-- Sí: si `terms_accepted` es falso tras el login → pantalla bloqueante con enlaces a términos y privacidad y casilla obligatoria. Ruta `/account/sessions` (desde el menú de perfil): lista de dispositivos, la actual marcada, botón cerrar con confirmación. Manejo global de `TERMS_NOT_ACCEPTED` en el cliente de API.
+- Sí: si `terms_accepted` es falso tras el login → pantalla bloqueante `/terminos` con enlaces a términos y privacidad y casilla obligatoria. Ruta `/account/sessions` (desde el menú de perfil): lista de dispositivos, la actual marcada, botón cerrar con confirmación. Manejo global de `TERMS_NOT_ACCEPTED` en el cliente de API.
 - No: resto del perfil (T87).
 
 **Criterios de aceptación**
@@ -518,7 +528,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 **Alcance**
 - Sí: guardia `requireRecentMfa(minutes)` (por defecto `PLATFORM_MFA_MAX_AGE_MIN=720`) en `/v1/platform/*` → `AUTH_MFA_REQUIRED` si no hay MFA o es antiguo. Endpoint para re-verificar con código sin cerrar sesión (actualiza `sessions.mfa_verified_at`, que rellena T17b). Actualizar `create-admin-cli` y documentación para el primer acceso (alta de MFA obligatoria antes de usar plataforma).
-- No: UI de re-verificación (añadir a T44 si hace falta).
+- No: UI de re-verificación (hecha en la API como `POST /v1/auth/mfa/reverify`; la UI queda en T44, que ya la incluye).
 
 **Criterios de aceptación**
 - [ ] Tests: admin sin MFA → 401 `AUTH_MFA_REQUIRED` en plataforma; con MFA reciente → 200; caducado → 401.

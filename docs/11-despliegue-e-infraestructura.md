@@ -18,6 +18,8 @@ Dominios (previstos; `autoqr.com` pendiente de registrar):
 | `autoqr.com` | Landing mínima y enlaces legales |
 | `status.autoqr.com` | Página de estado (opcional) |
 
+Variables de correo (en `compose/.env`, plantillas `*.env.example`): `SMTP_URL` (vacío = no se envía), `EMAIL_FROM` y `APP_PUBLIC_URL` (base de los enlaces de los emails). **Desarrollo**: `compose/dev.yml` incluye **Mailpit** (SMTP `smtp://127.0.0.1:1025`, bandeja web en `http://localhost:8025`), que no entrega nada fuera de la máquina. El proveedor real de email sigue sin decidir (N3).
+
 DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esencial para la entregabilidad de invitaciones). Buzón de soporte: `soporte@autoqr.com` (puede cambiar).
 
 ## VPS recomendado
@@ -34,7 +36,8 @@ DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esenc
 |---|---|---|
 | `caddy` | `caddy:2` | TLS automático, HTTP/3, sirve el estático de la SPA, proxy a `api`, cabeceras de seguridad, rate limiting, `.well-known` para app links |
 | `api` | `ghcr.io/gonzalodiazcanavate/valeqr-api:<tag>` | Usuario no root, healthcheck `/readyz`, límite de memoria |
-| `worker` | misma imagen, comando `worker` | Jobs: emails, push, caducidad, limpieza |
+| `worker` | misma imagen que `api`, comando `node dist/worker.js` | Jobs (pg-boss): emails ya implementados; push, caducidad y limpieza, pendientes. Sin puertos ni healthcheck HTTP (`deploy.sh` comprueba que siga `running`); `stop_grace_period: 40s`; mismo endurecimiento que la API, 384 MB |
+| `migrate` (perfil `tools`) | misma imagen, `node dist/db/migrate-cli.js` | Migraciones SQL y esquema `pgboss`; se ejecuta antes de levantar `api` y `worker` |
 | `postgres` | `postgres:<LTS>` | Volumen dedicado, no expuesto, `archive_mode` hacia pgBackRest |
 | `pgbackrest` | sidecar o cron en el host | Backups y archivado WAL |
 
@@ -43,6 +46,8 @@ Errores: Sentry SaaS (región UE, plan gratuito); GlitchTip autoalojado necesita
 Red interna `backend` (sin salida a internet salvo `api`/`worker`); solo `caddy` publica puertos.
 
 ## CI/CD
+
+**Estado real (fin de la fase 1)**: la CI de GitHub Actions (`ci.yml`) se eliminó de `api`, `app` e `infra`; las comprobaciones (lint, tipos, tests, build, `docs-check`) se ejecutan en local antes de fusionar. Solo queda `valeQR-infra/.github/workflows/deploy.yml` (`workflow_dispatch` con el tag como entrada, *environment* `production` con reviewers; ejecuta por SSH `git pull` + `scripts/deploy.sh <tag>`). El secreto `CONTRACT_DEPLOY_KEY` ya no hace falta (ADR-017). El flujo objetivo, cuando se restablezca la CI y exista staging (T70), es:
 
 ```mermaid
 flowchart LR
@@ -56,7 +61,7 @@ flowchart LR
     PRD --> SMK[Smoke test /readyz]
 ```
 
-- **API**: imagen a GHCR con tag inmutable (SHA y semver). El despliegue ejecuta migraciones **antes** de levantar la nueva versión (job `migrate` una sola vez); las migraciones deben ser compatibles hacia atrás (patrón expand/contract) para permitir rollback.
+- **API**: imagen a GHCR con tag inmutable (SHA y semver). `deploy.sh` descarga `api`, `worker`, `migrate` y `caddy`, ejecuta las migraciones **antes** de levantar la nueva versión (job `migrate` una sola vez), arranca después `api` y `worker` (nunca antes de migrar) y comprueba que la API esté `healthy` y el worker `running`; las migraciones deben ser compatibles hacia atrás (patrón expand/contract) para permitir rollback.
 - **Web**: build estático servido por Caddy desde un volumen; despliegue atómico (carpeta versionada + symlink).
 - **Rollback**: re-desplegar el tag anterior; si hubo migración, solo con migraciones expand/contract. Procedimiento en runbook.
 - **Móvil**: GitHub Actions (runner macOS para iOS) → Fastlane → TestFlight / Google Play pruebas internas → producción por revisión manual.

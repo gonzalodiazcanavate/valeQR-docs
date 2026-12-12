@@ -33,11 +33,13 @@
 ## 3. Controles técnicos
 
 ### Autenticación y sesiones
-- Contraseñas con **argon2id**; longitud mínima 10; comprobación contra contraseñas filtradas (k-anonymity HIBP) opcional.
+- Contraseñas con **argon2id**; longitud **12–128** (`passwordSchema`); comprobación contra contraseñas filtradas (k-anonymity HIBP) opcional, aún no implementada.
 - Sesión opaca de 256 bit; en BD solo su hash. Caducidad deslizante (14 días móvil, 12 h inactividad web) y absoluta (90 días).
 - Rotación del token al elevar privilegios (MFA, cambio de contraseña); cierre de todas las sesiones al cambiar contraseña.
-- TOTP con códigos de recuperación de un solo uso (hash). Passkeys en fase S.
-- Bloqueo progresivo por cuenta e IP; respuestas indistinguibles.
+- **TOTP** (RFC 6238, SHA-1, 6 dígitos, ±1 paso) con anti-repetición del código (`users.mfa_last_step`). Login en dos pasos con `mfa_token` de 5 min, un solo uso y máx. 5 intentos. **Pendiente**: códigos de recuperación de un solo uso (hash) y desactivación de MFA. Passkeys en fase S.
+- **MFA reciente en plataforma** (R10): todo `/v1/platform/*` exige MFA activo y una verificación de la sesión de menos de `PLATFORM_MFA_MAX_AGE_MIN` minutos (720 por defecto; `0` = siempre rechaza); se renueva con `POST /v1/auth/mfa/reverify`. El primer `platform_admin` debe dar de alta MFA antes de usar la plataforma.
+- **Bloqueo progresivo por cuenta** (desde el 5.º fallo consecutivo: 1 min, duplicándose, tope 1 h) más rate limit por IP; todo rechazo, también durante el bloqueo, responde el mismo `AUTH_INVALID_CREDENTIALS`. Límite conocido: el bloqueo por cuenta permite a un atacante bloquear a otro usuario hasta 1 h (acotado por el rate limit de IP); no hay desbloqueo manual aún (T34).
+- **Tokens de un solo uso** (recuperación, verificación de email, `mfa_token`): 32 bytes aleatorios, solo se guarda el SHA-256 en `auth_tokens`, caducan y se consumen al usarse. La recuperación de contraseña revoca todas las sesiones.
 
 ### Autorización
 - Una única capa de `policies` por acción, probada de forma exhaustiva (tabla rol × endpoint).
@@ -47,7 +49,7 @@
 ### Datos
 - TLS en todo el tránsito; HSTS. Cifrado de disco del VPS y de los backups.
 - Secretos fuera del repo (variables de entorno en el servidor, `sops`/`age` para ficheros cifrados en el repo de infra).
-- `mfa_secret` cifrado a nivel de columna (AES-GCM con clave de aplicación).
+- `users.mfa_secret_enc` cifrado a nivel de columna con **AES-256-GCM** (IV aleatorio de 12 bytes, formato versionado `v1.…`, id de usuario como dato autenticado) y la clave `MFA_ENCRYPTION_KEY` (32 bytes en base64 o 64 hex), obligatoria en producción y guardada como secreto de despliegue. Rotarla invalida los secretos existentes (los usuarios repiten el alta); el formato `v1` permite introducir rotación con varias claves.
 - Logs sin contraseñas, tokens ni cuerpos de mensajes; email enmascarado.
 
 ### Aplicación web
