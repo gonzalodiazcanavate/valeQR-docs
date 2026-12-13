@@ -43,6 +43,7 @@
 - **Bloqueo progresivo por cuenta** (desde el 5.º fallo consecutivo: 1 min, duplicándose, tope 1 h) más rate limit por IP; todo rechazo, también durante el bloqueo, responde el mismo `AUTH_INVALID_CREDENTIALS`. Límite conocido: el bloqueo por cuenta permite a un atacante bloquear a otro usuario hasta 1 h (acotado por el rate limit de IP); no hay desbloqueo manual aún (T34).
 - **Tokens de un solo uso** (recuperación, verificación de email, `mfa_token`): 32 bytes aleatorios, solo se guarda el SHA-256 en `auth_tokens`, caducan y se consumen al usarse. La recuperación de contraseña revoca todas las sesiones.
 - **Invitaciones** (T27): token de 256 bit, solo su SHA-256 en `invitations.token_hash`, 7 días por defecto, un solo uso (bloqueo de fila, sin carreras) y límite por IP. La consulta enmascara el email y no indica si hay cuenta. El token va en la ruta y la API lo sustituye por `[redacted]` en sus logs; **pendiente** hacer lo mismo en los logs de acceso de Caddy u otro proxy (también `/invitacion?token=` de la web).
+- **Invitaciones de plataforma** (T28): solo `platform_admin` con MFA reciente. El enlace se devuelve únicamente al crear la invitación (`cache-control: no-store`), no se registra en logs ni en auditoría y no se puede reconstruir desde la BD. Se puede revocar. El email en cola (`pgboss.job`) sí contiene el token hasta su retención ([17](17-riesgos-y-preguntas-abiertas.md), D8).
 
 ### Autorización
 - Una única capa de `policies` por acción, probada de forma exhaustiva (tabla rol × endpoint).

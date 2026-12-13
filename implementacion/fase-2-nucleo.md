@@ -99,6 +99,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: crear invitación con curl, abrir el email en Mailpit, aceptar con curl y entrar con el nuevo admin.
 **Changelog**: `Añadido — Alta de organizaciones por invitación (T28, RF-PLAT-01, RF-PLAT-02).`
 
+> **Hecha** (2026-12-13). El enlace solo se devuelve al crear la invitación, no en el listado (D19). Para T33: no devolver el enlace (D16, pendiente de confirmación) y filtrar las de `payload.source = platform` según se decida. Para T37: copiar `src/contract/` de `api` (incluido `invitations.ts`); la pantalla debe tratar `kind: org_onboarding` pidiendo `organization` (nombre, slug, razón social, NIF) y los emails enlazan a `/invitacion?token=` (D1), no a `/invite/:token`. Para T43: mostrar el enlace al crear (D19).
+
 ---
 
 ### T29 — API: sedes

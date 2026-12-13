@@ -1,6 +1,6 @@
 # 19 — Estado de implementación
 
-**Fase 2 en curso**: T27 hecha (2026-12-13): aceptar invitaciones de miembro en `api` (`GET /v1/auth/invitations/{token}` y `POST .../accept`, servicio `createInvitation`, `pnpm dev:invite`); aún no se crean por HTTP (T28, T33) y `app` debe copiar los esquemas cambiados (T37). T26 hecha (2026-12-13): ajustes de organización (`PATCH /v1/orgs/{orgId}`), plan con uso (`GET .../plan`) y migración `0007` en `api`; `require_mfa`, `allow_static_qr` y la caducidad por defecto se guardan pero aún no se aplican; `app` en T39. T25 hecha (2026-12-13): contexto de organización en `api` (guardia `orgContext`, `GET /v1/orgs/{orgId}`, `GET /v1/me/memberships`, esquemas en `src/contract/orgs.ts`, aún sin copiar a `app`: lo hace T38).
+**Fase 2 en curso**: T28 hecha (2026-12-13): alta de organizaciones por invitación en `api` (`/v1/platform/org-invitations`, `admin_email` en `POST /v1/platform/orgs`, aceptación `org_onboarding`, migración `0008`); la pantalla es T37/T43 y `app` debe copiar los esquemas. T27 hecha (2026-12-13): aceptar invitaciones de miembro en `api` (`GET /v1/auth/invitations/{token}` y `POST .../accept`, servicio `createInvitation`, `pnpm dev:invite`); las de organización aún no se crean por HTTP (T33) y `app` debe copiar los esquemas cambiados (T37). T26 hecha (2026-12-13): ajustes de organización (`PATCH /v1/orgs/{orgId}`), plan con uso (`GET .../plan`) y migración `0007` en `api`; `require_mfa`, `allow_static_qr` y la caducidad por defecto se guardan pero aún no se aplican; `app` en T39. T25 hecha (2026-12-13): contexto de organización en `api` (guardia `orgContext`, `GET /v1/orgs/{orgId}`, `GET /v1/me/memberships`, esquemas en `src/contract/orgs.ts`, aún sin copiar a `app`: lo hace T38).
 
 Foto del avance al **cierre de la Fase 1** ([roadmap](15-roadmap.md)): tareas T00–T23 de la [guía](../implementacion/README.md#7-tablero-de-estado) fusionadas, 2026-12-12. Actualizar al fusionar cambios relevantes en cualquier repo.
 
@@ -10,7 +10,7 @@ Foto del avance al **cierre de la Fase 1** ([roadmap](15-roadmap.md)): tareas T0
 |---|---|---|---|
 | `valeQR-docs` | Fase 1 completa | Documentación al día con la fase 1, legal (borradores), plantillas, marca, guía de implementación | Enlaces relativos |
 | `valeQR-contract` | **Retirado** ([ADR-017](16-decisiones-adr.md)) | Sus esquemas viven en `src/contract/` de `api` y `app` | — |
-| `valeQR-api` | Fase 1 completa; fase 2 iniciada (T25: contexto de organización; T26: ajustes y plan; T27: aceptar invitaciones) | Fastify con problem+json, helmet, CORS (`CORS_ORIGINS`), rate limit, versión mínima de app, health; migraciones `0001`–`0007` (RLS forzada, libro append-only, planes, `auth_tokens`, MFA, bloqueo); `withTenant`; canje atómico e idempotente (repositorio); worker pg-boss y email por cola; aceptación de invitaciones de miembro; auth: login con sesiones opacas y MFA en dos pasos, recuperación de contraseña, verificación de email, sesiones remotas, bloqueo progresivo, términos y privacidad; plataforma (`/v1/platform/orgs` paginado por cursor, plan) con MFA reciente; Dockerfile | Tests con PostgreSQL 17 real (Testcontainers): aislamiento RLS, append-only, canje concurrente, auth, MFA, sesiones, términos, cola y email |
+| `valeQR-api` | Fase 1 completa; fase 2 iniciada (T25: contexto de organización; T26: ajustes y plan; T27: aceptar invitaciones; T28: alta de organizaciones por invitación) | Fastify con problem+json, helmet, CORS (`CORS_ORIGINS`), rate limit, versión mínima de app, health; migraciones `0001`–`0008` (RLS forzada, libro append-only, planes, `auth_tokens`, MFA, bloqueo); `withTenant`; canje atómico e idempotente (repositorio); worker pg-boss y email por cola; aceptación de invitaciones de miembro; auth: login con sesiones opacas y MFA en dos pasos, recuperación de contraseña, verificación de email, sesiones remotas, bloqueo progresivo, términos y privacidad; plataforma (`/v1/platform/orgs` paginado por cursor, plan) con MFA reciente; Dockerfile | Tests con PostgreSQL 17 real (Testcontainers): aislamiento RLS, append-only, canje concurrente, auth, MFA, sesiones, términos, cola y email |
 | `valeQR-app` | Fase 1 completa | Vite + React 19 + Tailwind 4, marca, cliente de API, TanStack Router con guardias, login con MFA, recuperación y verificación de email, alta TOTP (`/mfa/alta`), términos (`/terminos`), sesiones (`/account/sessions`), dashboard de plataforma (organizaciones) | Tests de rutas, auth, MFA, términos y sesiones, dashboard; lint, tipos, build |
 | `valeQR-infra` | Base + worker | Compose dev (PostgreSQL + Mailpit) y prod (`postgres`, `migrate`, `api`, `worker`, `caddy`), roles de BD, Caddy, `deploy.sh` (migrar antes del worker), rollback, web atómica, backup cifrado (age) y prueba de restauración, `deploy.yml`, runbooks | Compose y Caddy validados, shellcheck, roles de BD y restauración probados en local. **Nada ejecutado en un VPS** |
 
@@ -18,8 +18,9 @@ Foto del avance al **cierre de la Fase 1** ([roadmap](15-roadmap.md)): tareas T0
 
 | Requisito | Qué queda cubierto |
 |---|---|
-| RF-AUTH-01 (parcial, T27) | Alta solo con invitación de un solo uso (API). Falta crear invitaciones (T28, T33), el alta manual (T30) y la pantalla (T37) |
+| RF-AUTH-01 (parcial, T27) | Alta solo con invitación de un solo uso (API). Falta crear invitaciones de organización (T33), el alta manual de miembros (T30) y la pantalla (T37) |
 | RF-AUTH-08 (T27) | Aceptar una invitación con una cuenta existente (API; pantalla en T37) |
+| RF-PLAT-01, RF-PLAT-02 (T28) | Alta manual con invitación del primer `org_admin` y alta por invitación, con listado y revocación (API). Falta la pantalla (T43) |
 | RF-AUTH-02 | Login por email y contraseña (sesión por cookie con CSRF o Bearer móvil) |
 | RF-AUTH-03 | Verificación de email (API y pantalla `/verificar-email`) |
 | RF-AUTH-04 | Recuperación de contraseña (API y pantallas `/recuperar-password`, `/restablecer-password`) |
@@ -48,7 +49,7 @@ El trabajo pendiente está desglosado en tareas en la [guía de implementación]
 
 | Área | Pendiente |
 |---|---|
-| API | Crear invitaciones y módulos miembros/sedes/tipos de ticket (T28–T36, T46), exigir `require_mfa` (D13), emisión, firma y verificación de QR, endpoints de canje (preview/confirmar), PDF imprimible, estadísticas, mensajería, notificaciones + SSE, usuarios y auditoría de plataforma, reversión, UUID v7; auth: códigos de recuperación y desactivación de MFA, desbloqueo manual |
+| API | Invitaciones de organización y módulos miembros/sedes/tipos de ticket (T29–T36, T46), reinvitar al primer admin (D20), exigir `require_mfa` (D13), emisión, firma y verificación de QR, endpoints de canje (preview/confirmar), PDF imprimible, estadísticas, mensajería, notificaciones + SSE, usuarios y auditoría de plataforma, reversión, UUID v7; auth: códigos de recuperación y desactivación de MFA, desbloqueo manual |
 | App | Selector de organización, pantallas por rol, UI de re-verificación de MFA (T44), escáner nativo (Capacitor), push, deep links, PWA, i18n completa, Playwright; auth en móvil (Bearer) |
 | Infra | Staging (T70), WAL continuo (pgBackRest), monitorización, despliegue automático de la web, claves de firma de QR; reintroducir CI |
 | Legal | Completar marcadores `[TITULAR]`, `[NIF]`... y revisión por asesor |
