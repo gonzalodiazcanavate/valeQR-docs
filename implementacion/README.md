@@ -222,7 +222,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T25 | api | Contexto de organización (membership, rol, org suspendida) + `GET /orgs/{orgId}` | T14 | ✅ |
 | T26 | api | Ajustes de organización y plan con uso | T25 | ✅ |
 | T27 | api | Aceptar invitación de miembro (cuenta nueva o existente) | T25 | ✅ |
-| T28 | api | Alta de organización por invitación desde plataforma (primer `org_admin`) | T13, T27 | ⬜ |
+| T28 | api | Alta de organización por invitación desde plataforma (primer `org_admin`) | T13, T27 | ✅ |
 | T29 | api | Sedes | T25 | ⬜ |
 | T30 | api | Miembros: listado y alta manual | T25, T15 | ⬜ |
 | T31 | api | Miembros: cambio de rol y baja (último admin) | T30 | ⬜ |
