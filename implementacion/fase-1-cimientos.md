@@ -9,7 +9,7 @@ Objetivo: dejar el flujo de ramas y changelog funcionando en los repos, tener wo
 > - `auth_tokens.purpose` real: `password_reset`, `email_verification` (T16 decía `email_verify`), `password_set` (reservado) y `mfa_login`.
 > - La guardia `requireTermsAccepted` (T19) solo se aplica hoy a `/v1/platform/*`; el contexto de organización (T25) debe llamarla.
 > - La CI de GitHub Actions que crearon T01–T04 se eliminó después de los repos de código; la tarea de la guía no la menciona porque se retiró fuera de tarea.
-> - Decisiones de implementación sin requisito explícito: ver [17](../docs/17-riesgos-y-preguntas-abiertas.md#decisiones-de-implementación-a-revisar-fase-1).
+> - Decisiones de implementación sin requisito explícito: ver [17](../docs/17-riesgos-y-preguntas-abiertas.md#decisiones-de-implementación-a-revisar-fases-1-y-2).
 
 ---
 
