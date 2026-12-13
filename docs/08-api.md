@@ -51,8 +51,11 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 
 Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesión (401; CSRF si es cookie) → términos aceptados (`TERMS_NOT_ACCEPTED` 403) → membership (`NOT_FOUND` 404 si no existe, está `removed`, la organización está `closed`, no existe o el `orgId` no es un UUID; mismo cuerpo en todos los casos) → membership `suspended` (`FORBIDDEN_ROLE` 403) → organización `suspended` (`ORG_SUSPENDED` 403) → rol mínimo (`FORBIDDEN_ROLE` 403). `platform_admin` sin membership recibe 404.
 
-`GET /v1/orgs/{orgId}` (implementado, T25; cualquier miembro) responde `{ organization: { id, name, slug, legal_name, vertical, timezone, status }, membership: { id, organization_id, role, status } }`: sin plan, NIF ni ajustes. El `PATCH` llega en T26.
+`GET /v1/orgs/{orgId}` (implementado, T25; cualquier miembro) responde `{ organization: { id, name, slug, legal_name, vertical, timezone, status }, membership: { id, organization_id, role, status }, settings? }`: sin plan ni NIF. `settings` (`{ require_mfa, allow_static_qr, default_expiry_days }`) solo se incluye para `org_admin`.
 
+`PATCH /v1/orgs/{orgId}` (implementado, T26; `org_admin`) es parcial: `name` (1–120), `timezone` (nombre IANA, no desplazamientos), `require_mfa` (se guarda, aún no se exige), `allow_static_qr`, `default_expiry_days` (1–3650 o `null`). Campo desconocido o cuerpo vacío → `VALIDATION_ERROR`. Responde como el `GET` y audita `organization.settings_changed`. El logo está aplazado.
+
+`GET /v1/orgs/{orgId}/plan` (implementado, T26; `org_admin`) responde `{ plan, limits: { locations, employees, clients }, usage: { locations, employees, clients } }`.
 
 | Método | Ruta | Rol mín. |
 |---|---|---|

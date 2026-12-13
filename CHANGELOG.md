@@ -14,6 +14,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Estado de implementación y endpoints de planes y autenticación.
 
 ### Cambiado
+- Documentación al día con los ajustes de organización y el plan con uso: API, modelo, seguridad, estado de implementación y decisiones D13–D15; notas en las fichas T39 y T47 (T26).
 - Documentación al día con el contexto de organización: API (guardias y endpoints), seguridad, roles, estado de implementación y decisiones D11–D13 (T25).
 - Documentación al día tras la fase 1 (T00–T23 completas, 2026-12-12): `08-api` (endpoints reales de auth y plataforma, paginación por cursor, nuevos códigos de error, CORS, guardia de MFA reciente), `05-modelo` (`auth_tokens`, columnas de MFA y bloqueo, `sessions`, esquema `pgboss`), `09-seguridad` (AES-256-GCM del secreto TOTP, bloqueo progresivo, política de contraseña, tokens hasheados), `06`/ADR-010 (worker y email por cola), `07`/`10`/`11`/ADR-011/ADR-016 (CI de GitHub Actions eliminada, solo `deploy.yml`; worker, Mailpit y variables SMTP; `deploy.sh` migra antes del worker), `15-roadmap`, `19-estado` y `17` (R10 mitigado, N3 abierta, decisiones de implementación D1–D10 a revisar).
 - Fase 1 marcada como completa en `implementacion/README.md` y notas de las fichas T01, T16, T19–T23; T25 debe llamar a `requireTermsAccepted` y T44 incluir la UI de re-verificación MFA.
