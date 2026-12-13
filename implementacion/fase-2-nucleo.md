@@ -76,6 +76,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: generar una invitación con un script de desarrollo documentado (`pnpm dev:invite <orgId> <email> <rol>`), `GET` y `POST accept` con curl, y login con la cuenta creada.
 **Changelog**: `Añadido — Aceptación de invitaciones (T27, RF-AUTH-01, RF-AUTH-08).`
 
+> **Hecha** (2026-12-13). Para T28: reutilizar `createInvitation` y resolver antes D16 de [17](../docs/17-riesgos-y-preguntas-abiertas.md). Para T37: copiar `src/contract/auth.ts` y `schemas.ts` de `api` (`email_masked`, sin `account_exists`, `accept_privacy_version`); la pantalla ofrece «ya tengo cuenta» (login y aceptar) y «crear cuenta» (ver D17 y D18).
+
 ---
 
 ### T28 — API: invitación de organización desde plataforma
