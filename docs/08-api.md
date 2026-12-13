@@ -41,13 +41,18 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 | GET | `/v1/me` · PATCH `/v1/me` | Perfil. `GET` devuelve usuario (`email_verified`, `mfa_enabled`, `mfa_enrollment_required`), memberships y `terms_accepted`; `PATCH` pendiente (T82) |
 | GET | `/v1/me/sessions` · DELETE `/v1/me/sessions/{id}` | Dispositivos: sesiones activas con la actual marcada; cerrar una propia (404 si no es del usuario) |
 | DELETE | `/v1/me` | Borrado de cuenta (anonimización) |
-| GET | `/v1/me/memberships` | Mis organizaciones y roles |
+| GET | `/v1/me/memberships` | Mis organizaciones y roles: `{ items: [{ organization_id, organization_name, role }] }`, membership activas en organizaciones activas (igual que `GET /v1/me`); sin guardia de términos |
 | GET | `/v1/legal/terms` | Versión vigente de términos y privacidad (pública) |
 | POST | `/v1/me/terms-acceptances` | Registra la aceptación de un documento y versión (`{ document, version }`, 204; RF-AUTH-10) |
 
-**Estado tras la fase 1**: implementados `login`, `logout`, `mfa/*` (incluido `reverify`), `password/*`, `email/verify`, `me/email/verification`, `GET /v1/me`, `me/sessions`, `legal/terms` y `me/terms-acceptances`. Pendientes: invitaciones (T27, T33), `PATCH`/`DELETE /v1/me` (T82, T83) y `GET /v1/me/memberships` (el listado va dentro de `GET /v1/me`). Con la **cookie de sesión** (`autoqr_session`, `HttpOnly`) la web envía `X-CSRF-Token` igual a la cookie `autoqr_csrf`; con `X-Client: mobile` el login devuelve `token` en el cuerpo (Bearer) y no usa cookies. Rate limit propio por IP (`AUTH_RATE_LIMIT_MAX`/min, 10 por defecto) en `login`, `mfa/*`, `password/*`, `email/verify` y `me/email/verification`.
+**Estado tras la fase 1**: implementados `login`, `logout`, `mfa/*` (incluido `reverify`), `password/*`, `email/verify`, `me/email/verification`, `GET /v1/me`, `me/sessions`, `legal/terms` y `me/terms-acceptances`. Pendientes: invitaciones (T27, T33), `PATCH`/`DELETE /v1/me` (T82, T83). Con la **cookie de sesión** (`autoqr_session`, `HttpOnly`) la web envía `X-CSRF-Token` igual a la cookie `autoqr_csrf`; con `X-Client: mobile` el login devuelve `token` en el cuerpo (Bearer) y no usa cookies. Rate limit propio por IP (`AUTH_RATE_LIMIT_MAX`/min, 10 por defecto) en `login`, `mfa/*`, `password/*`, `email/verify` y `me/email/verification`.
 
 ### Organización
+
+Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesión (401; CSRF si es cookie) → términos aceptados (`TERMS_NOT_ACCEPTED` 403) → membership (`NOT_FOUND` 404 si no existe, está `removed`, la organización está `closed`, no existe o el `orgId` no es un UUID; mismo cuerpo en todos los casos) → membership `suspended` (`FORBIDDEN_ROLE` 403) → organización `suspended` (`ORG_SUSPENDED` 403) → rol mínimo (`FORBIDDEN_ROLE` 403). `platform_admin` sin membership recibe 404.
+
+`GET /v1/orgs/{orgId}` (implementado, T25; cualquier miembro) responde `{ organization: { id, name, slug, legal_name, vertical, timezone, status }, membership: { id, organization_id, role, status } }`: sin plan, NIF ni ajustes. El `PATCH` llega en T26.
+
 
 | Método | Ruta | Rol mín. |
 |---|---|---|

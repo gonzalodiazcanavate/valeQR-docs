@@ -43,6 +43,8 @@
 | Gestionar cualquier usuario de cualquier organización | — | — | — | ✔ |
 | Ver auditoría global | — | — | — | ✔ |
 
+La columna `platform_admin` describe lo que puede hacer la plataforma sobre cualquier organización mediante sus rutas (`/v1/platform/*`) o la suplantación (regla 6). Las rutas `/v1/orgs/{orgId}/...` exigen hoy membership también a `platform_admin` ([17](17-riesgos-y-preguntas-abiertas.md), D11).
+
 ## Reglas especiales
 
 1. **Canjes inmutables**: ni siquiera `org_admin` puede editar o borrar un canje. Solo `platform_admin`, mediante una *reversión* registrada (no se borra el canje original). Ver [modelo](05-modelo-de-dominio.md).
