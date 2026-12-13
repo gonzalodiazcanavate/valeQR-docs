@@ -7,7 +7,7 @@ Objetivo: dejar el flujo de ramas y changelog funcionando en los repos, tener wo
 > **Nota sobre las fichas tras la implementación** (las fichas conservan el texto original; esto es lo que difiere de lo real):
 > - Rutas reales de la web: `/recuperar-password`, `/restablecer-password?token=`, `/verificar-email?token=`, `/mfa/alta`, `/terminos` y `/account/sessions` (T20–T22 decían `/forgot-password`, `/reset-password`, `/verify-email`).
 > - `auth_tokens.purpose` real: `password_reset`, `email_verification` (T16 decía `email_verify`), `password_set` (reservado) y `mfa_login`.
-> - La guardia `requireTermsAccepted` (T19) solo se aplica hoy a `/v1/platform/*`; el contexto de organización (T25) debe llamarla.
+> - La guardia `requireTermsAccepted` (T19) se aplica a `/v1/platform/*` y, desde T25, a las rutas de organización (contexto de organización).
 > - La CI de GitHub Actions que crearon T01–T04 se eliminó después de los repos de código; la tarea de la guía no la menciona porque se retiró fuera de tarea.
 > - Decisiones de implementación sin requisito explícito: ver [17](../docs/17-riesgos-y-preguntas-abiertas.md#decisiones-de-implementación-a-revisar-fases-1-y-2).
 
@@ -449,7 +449,7 @@ Las ramas `v0.1.0/release` y `v0.1.0/snapshot` se crearon desde `main`. El traba
 
 **Alcance**
 - Aviso: fusiona T22 justo después; hasta entonces la web no tiene pantalla para aceptar términos.
-- Sí: `GET /v1/legal/terms` (versión vigente y URLs, desde configuración `TERMS_VERSION`, `TERMS_URL`, `PRIVACY_URL`). `POST /v1/me/terms-acceptances` (inserta en `terms_acceptances`). `GET /v1/me` expone `terms_accepted: boolean`. Guardia reutilizable `requireTermsAccepted` → `TERMS_NOT_ACCEPTED` (403), aplicada a plataforma (excepto `me`, `auth/*`, `legal/*`); **hecho solo en plataforma**: las rutas de organización la llamarán desde T25.
+- Sí: `GET /v1/legal/terms` (versión vigente y URLs, desde configuración `TERMS_VERSION`, `TERMS_URL`, `PRIVACY_URL`). `POST /v1/me/terms-acceptances` (inserta en `terms_acceptances`). `GET /v1/me` expone `terms_accepted: boolean`. Guardia reutilizable `requireTermsAccepted` → `TERMS_NOT_ACCEPTED` (403), aplicada a plataforma (excepto `me`, `auth/*`, `legal/*`); en plataforma desde T19 y en las rutas de organización desde T25.
 - No: textos legales.
 
 **Criterios de aceptación**
