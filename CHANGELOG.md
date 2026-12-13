@@ -14,6 +14,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Estado de implementación y endpoints de planes y autenticación.
 
 ### Cambiado
+- Documentación al día con el alta de organizaciones por invitación: API, modelo, seguridad, estado de implementación, decisiones D16 (actualizada) y D19–D21, y notas para T33, T37 y T43 (T28).
 - Documentación al día con la aceptación de invitaciones: API, seguridad, estado de implementación, decisiones D16–D18 y nota para T28 y T37 (T27).
 - Documentación al día con los ajustes de organización y el plan con uso: API, modelo, seguridad, estado de implementación y decisiones D13–D15; notas en las fichas T39 y T47 (T26).
 - Documentación al día con el contexto de organización: API (guardias y endpoints), seguridad, roles, estado de implementación y decisiones D11–D13 (T25).

@@ -37,7 +37,7 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 | POST | `/v1/auth/email/verify` | Verificación con el token del email (un solo uso, 48 h) |
 | POST | `/v1/me/email/verification` | Reenvía el enlace de verificación (requiere sesión; 204) |
 | GET | `/v1/auth/invitations/{token}` | Pública. `{ kind, organization_name, role, email_masked, expires_at }` |
-| POST | `/v1/auth/invitations/{token}/accept` | `{ name?, password?, accept_terms_version, accept_privacy_version }`: crea la cuenta o, con sesión del email invitado, añade la membership. Responde `{ organization_id, organization_name, role }`; no abre sesión |
+| POST | `/v1/auth/invitations/{token}/accept` | `{ name?, password?, accept_terms_version, accept_privacy_version, organization? }`: crea la cuenta o, con sesión del email invitado, añade la membership (en `org_onboarding` crea además la organización). Responde `{ organization_id, organization_name, role }`; no abre sesión |
 | GET | `/v1/me` · PATCH `/v1/me` | Perfil. `GET` devuelve usuario (`email_verified`, `mfa_enabled`, `mfa_enrollment_required`), memberships y `terms_accepted`; `PATCH` pendiente (T82) |
 | GET | `/v1/me/sessions` · DELETE `/v1/me/sessions/{id}` | Dispositivos: sesiones activas con la actual marcada; cerrar una propia (404 si no es del usuario) |
 | DELETE | `/v1/me` | Borrado de cuenta (anonimización) |
@@ -45,9 +45,11 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 | GET | `/v1/legal/terms` | Versión vigente de términos y privacidad (pública) |
 | POST | `/v1/me/terms-acceptances` | Registra la aceptación de un documento y versión (`{ document, version }`, 204; RF-AUTH-10) |
 
-**Estado tras la fase 1**: implementados `login`, `logout`, `mfa/*` (incluido `reverify`), `password/*`, `email/verify`, `me/email/verification`, `GET /v1/me`, `me/sessions`, `legal/terms` y `me/terms-acceptances`. Pendientes: crear invitaciones (T28, T33), `PATCH`/`DELETE /v1/me` (T82, T83). Con la **cookie de sesión** (`autoqr_session`, `HttpOnly`) la web envía `X-CSRF-Token` igual a la cookie `autoqr_csrf`; con `X-Client: mobile` el login devuelve `token` en el cuerpo (Bearer) y no usa cookies. Rate limit propio por IP (`AUTH_RATE_LIMIT_MAX`/min, 10 por defecto) en `login`, `mfa/*`, `password/*`, `email/verify`, `me/email/verification` y las dos rutas de invitaciones.
+**Estado tras la fase 1**: implementados `login`, `logout`, `mfa/*` (incluido `reverify`), `password/*`, `email/verify`, `me/email/verification`, `GET /v1/me`, `me/sessions`, `legal/terms` y `me/terms-acceptances`. Pendientes: crear invitaciones de organización (T33), `PATCH`/`DELETE /v1/me` (T82, T83). Con la **cookie de sesión** (`autoqr_session`, `HttpOnly`) la web envía `X-CSRF-Token` igual a la cookie `autoqr_csrf`; con `X-Client: mobile` el login devuelve `token` en el cuerpo (Bearer) y no usa cookies. Rate limit propio por IP (`AUTH_RATE_LIMIT_MAX`/min, 10 por defecto) en `login`, `mfa/*`, `password/*`, `email/verify`, `me/email/verification` y las dos rutas de invitaciones.
 
-**Invitaciones** (implementado, T27; solo invitaciones de miembro). Token inexistente, usado, revocado, caducado, de alta de organización (hasta T28) o de organización cerrada → `INVITATION_INVALID` (410); organización suspendida → `ORG_SUSPENDED` (403). `accept`: sin sesión y sin `name`/`password`, o con un email que ya tiene cuenta → `AUTH_INVALID_CREDENTIALS` (401, mismo cuerpo); sesión de otro email, membership `suspended` o cookie sin CSRF → `FORBIDDEN_ROLE` (403); membership ya activa, versiones no vigentes o `name`/`password` con sesión → `VALIDATION_ERROR` (422); plan sin plaza → `PLAN_LIMIT_REACHED` (409). Ningún rechazo consume la invitación. Una sesión caducada o revocada cuenta como «sin sesión».
+**Invitaciones** (implementado, T27 y T28). Token inexistente, usado, revocado, caducado o de organización cerrada → `INVITATION_INVALID` (410); organización suspendida → `ORG_SUSPENDED` (403). `accept`: sin sesión y sin `name`/`password`, o con un email que ya tiene cuenta → `AUTH_INVALID_CREDENTIALS` (401, mismo cuerpo); sesión de otro email, membership `suspended` o cookie sin CSRF → `FORBIDDEN_ROLE` (403); membership ya activa, versiones no vigentes o `name`/`password` con sesión → `VALIDATION_ERROR` (422); plan sin plaza → `PLAN_LIMIT_REACHED` (409). Ningún rechazo consume la invitación. Una sesión caducada o revocada cuenta como «sin sesión».
+
+**Alta de organización** (`kind: org_onboarding`, T28): el `GET` devuelve `role: null` y `organization_name` con el nombre sugerido o `null`. `accept` exige `organization: { name, slug, legal_name, tax_id }` (en las de miembro no se admite); crea en una transacción la organización con el plan de la invitación, la cuenta si no existe y la membership `org_admin`. Sin esos datos o con un slug ocupado → `VALIDATION_ERROR` (422) sin consumir la invitación.
 
 ### Organización
 
@@ -118,13 +120,17 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 
 | Método | Ruta |
 |---|---|
-| GET/POST | `/v1/platform/orgs` · `/v1/platform/org-invitations` (esta última, pendiente T28) |
+| GET/POST | `/v1/platform/orgs` (`POST` admite `admin_email`: invita al primer `org_admin`) |
+| GET/POST | `/v1/platform/org-invitations` |
+| DELETE | `/v1/platform/org-invitations/{id}` (revocar; 204, o 404) |
 | PATCH | `/v1/platform/orgs/{id}` (suspender, reactivar, cerrar) |
 | PATCH | `/v1/platform/orgs/{id}/plan` (cambiar plan; 409 `PLAN_LIMIT_REACHED` si el uso no cabe) |
 | GET/PATCH | `/v1/platform/users` · `/v1/platform/users/{id}` |
 | POST | `/v1/platform/redemptions/{id}/reverse` (motivo) |
 | GET | `/v1/platform/audit` |
 | POST | `/v1/platform/impersonate` (fase S) |
+
+**Invitaciones de plataforma** (implementado, T28). `POST /v1/platform/org-invitations` `{ email, plan, organization_name? }` responde 201 `{ id, kind, email, plan, organization_id, organization_name, expires_at, created_at, link }`. `POST /v1/platform/orgs` con `admin_email` añade a la organización `admin_invitation: { id, email, expires_at, link }`. El enlace **solo** aparece en esas dos respuestas. `GET` pagina por cursor las pendientes emitidas por la plataforma (`org_onboarding` y primer `org_admin`), sin enlace. El email se encola en la misma transacción.
 
 ### Sistema
 
