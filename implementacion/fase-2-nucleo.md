@@ -282,7 +282,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-ORG-06, RF-ORG-11 · **Leer**: `docs/dashboard.md`
 
 **Alcance**
-- Sí: `/o/:orgId/settings` (formulario de ajustes) y tarjeta de plan con barras de uso (sedes, empleados, clientes).
+- Sí: `/o/:orgId/settings` (formulario de ajustes) y tarjeta de plan con barras de uso (sedes, empleados, clientes). Los valores actuales vienen en `settings` de `GET /v1/orgs/{orgId}`; copiar de `api` `orgs.ts` y `plans.ts`.
 **Verificación manual**: cambiar la zona horaria y ver el uso del plan.
 **Changelog**: `Añadido — Ajustes de organización y uso del plan (T39).`
 
@@ -385,7 +385,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Requisitos**: RF-TKT-01, 03, 08, 13, RF-AUD-01 · **Leer**: `docs/redemptions.md` (patrón de idempotencia), `docs/data-and-tenancy.md` · `valeQR-docs/docs/08-api.md` (Idempotencia)
 
 **Alcance**
-- Sí: esquemas de ticket (respuesta para titular y para admin), emisión y respuesta de lote en `src/contract/`; `POST /tickets` (`org_admin`; `client_ids[]` ≤ 100, `ticket_type_id`, `quantity` ≤ 100 por cliente, `expires_at?` o caducidad por defecto del tipo, `note`) con `Idempotency-Key` obligatoria (tabla `idempotency_keys`). Todo en una transacción: `tickets`, `ticket_events` (`granted`), auditoría. Solo a miembros con rol `client` activos.
+- Sí: esquemas de ticket (respuesta para titular y para admin), emisión y respuesta de lote en `src/contract/`; `POST /tickets` (`org_admin`; `client_ids[]` ≤ 100, `ticket_type_id`, `quantity` ≤ 100 por cliente, `expires_at?` o caducidad por defecto del tipo, `note`; resolver antes la precedencia con `default_expiry_days` de la organización, [D15](../docs/17-riesgos-y-preguntas-abiertas.md)) con `Idempotency-Key` obligatoria (tabla `idempotency_keys`). Todo en una transacción: `tickets`, `ticket_events` (`granted`), auditoría. Solo a miembros con rol `client` activos.
 - No: notificación al cliente (T78).
 
 **Criterios de aceptación**
