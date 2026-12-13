@@ -43,7 +43,7 @@
 
 ### Autorización
 - Una única capa de `policies` por acción, probada de forma exhaustiva (tabla rol × endpoint).
-- Denegado por defecto. Verificación de membership y estado de la organización por petición.
+- Denegado por defecto. Verificación de membership y estado de la organización por petición: en `/v1/orgs/{orgId}/...` la hace la guardia `orgContext` (T25), que exige además los términos aceptados y ejecuta el handler con el contexto RLS de la organización. Una organización ajena, cerrada o inexistente responde el mismo 404.
 - RLS como segunda barrera.
 
 ### Datos
