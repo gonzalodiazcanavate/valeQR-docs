@@ -1,4 +1,4 @@
-# Fase 2 — Núcleo del producto (T24–T74)
+# Fase 2 — Núcleo del producto (T24–T74 y T96–T122)
 
 Objetivo: organizaciones, miembros y sedes; tickets, QR y canje; estadísticas; staging. Salida: criterios 1–5 del [BRD](../docs/01-brd.md) en staging. Proceso general en [README.md](README.md).
 
@@ -760,7 +760,12 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: `docker compose config` y lectura del runbook; si ya hay VPS, despliegue guiado por ti.
 **Changelog**: `Añadido — Entorno de staging desplegado desde snapshot (T70).`
 
-> **Preparada, sin desplegar** (2026-12-14): falta el VPS, el dominio, las claves y la imagen publicada; pasos en `infra/docs/staging.md`. Para T71: `scripts/web-deploy.sh <tar> staging`; build sin `VITE_API_URL`. Para T73 y T74: Compose de producción ya no incluye Caddy (está en `compose/edge/`). Para T92: el Caddyfile sirve la SPA desde el fragmento `(web)`, común a ambos entornos.
+> **En curso (🔄): preparada, sin desplegar** (2026-12-14).
+>
+> - **Hecho**: `compose/staging/` y Caddy común (`compose/edge/`), workflow `deploy-staging.yml`, runbook `infra/docs/staging.md`, ensayo en local junto a producción.
+> - **Falta**: VPS y dominios `staging.*` (N2, N3), secretos del *environment* `staging`, claves y `.env` propios, publicar la imagen de la API (a mano o T120), que el workflow llegue a `main`, primer despliegue, web y primer administrador. Conviene tener antes T108 y T109.
+>
+> Para T71: `scripts/web-deploy.sh <tar> staging`; build sin `VITE_API_URL`. Para T73 y T74: Compose de producción ya no incluye Caddy (está en `compose/edge/`). Para T92: el Caddyfile sirve la SPA desde el fragmento `(web)`, común a ambos entornos.
 
 ---
 
@@ -774,7 +779,10 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - Sí: workflow que recibe el artefacto `dist.tar.gz` de la CI de la app (snapshot → staging, tag → producción con aprobación) y ejecuta `web-deploy.sh`. Ajuste correspondiente documentado para la CI de la app (tarea aparte en app si hace falta).
 **Changelog**: `Añadido — Despliegue automático de la web (T71).`
 
-> **Preparada, sin desplegar ni automatizar** (2026-12-14): `infra/scripts/web-release.sh` y el workflow manual `deploy-web.yml` (ver `infra/docs/deploy.md`), ensayado el script en local y validado el workflow con `actionlint`, sin ejecutarlo. Faltan: VPS y secretos (`DEPLOY_*`, `APP_DEPLOY_KEY`); que `deploy-web.yml` llegue a `main`; y, para el «automático», reintroducir la CI de `app` (hoy no hay artefacto ni disparo, D10), que lance el workflow al fusionar en `snapshot` o etiquetar.
+> **En curso (🔄): preparada, sin desplegar ni automatizar** (2026-12-14).
+>
+> - **Hecho**: `infra/scripts/web-release.sh` y workflow manual `deploy-web.yml` (ver `infra/docs/deploy.md`); script ensayado en local y workflow validado con `actionlint`, sin ejecutarlo.
+> - **Falta**: VPS (T70) y secretos (`DEPLOY_*`, `APP_DEPLOY_KEY`), que `deploy-web.yml` llegue a `main`, primer despliegue y la parte **automática**: la CI de `app` que lance el workflow (**T121**; hoy no hay artefacto ni disparo, D10).
 
 ---
 
@@ -804,7 +812,12 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: PITR en local a un instante anterior a un borrado de prueba.
 **Changelog**: `Añadido — Archivado WAL y PITR (T73).`
 
-> **Preparada, sin activar** (2026-12-14): configuración, `scripts/pgbackrest.sh`, `restore-test.sh --pitr` y runbook en `infra/docs/backups.md`; PITR ensayado en local contra un S3 simulado. Faltan el VPS, el bucket (N3), las claves y el primer `init` + copia completa. Para T74: vigilar `pgbackrest.sh check` con `PGBACKREST_PING_URL` y el espacio en disco.
+> **En curso (🔄): preparada, sin activar** (2026-12-14).
+>
+> - **Hecho**: configuración de pgBackRest, `scripts/pgbackrest.sh`, `restore-test.sh --pitr` y runbook en `infra/docs/backups.md`; PITR ensayado en local contra un S3 simulado.
+> - **Falta**: VPS, bucket (N3) y claves, activar el archivado, primer `init` y copia completa, y un PITR de prueba en el VPS. El RPO de 15 min no se cumple hasta entonces.
+>
+> Para T74: vigilar `pgbackrest.sh check` con `PGBACKREST_PING_URL` y el espacio en disco.
 
 ---
 
@@ -817,3 +830,626 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Alcance**
 - Sí: Uptime Kuma (o comprobación externa equivalente) para `/healthz`, `/readyz` y la web; variables `SENTRY_DSN` para API, worker y app (la integración en código va en tareas aparte de api/app si hace falta); alertas por email. Runbook.
 **Changelog**: `Añadido — Monitorización y gestión de errores (T74).`
+
+> **En curso (🔄): preparada, sin activar** (2026-12-14).
+>
+> - **Hecho**: `compose/monitoring/` (Uptime Kuma para una máquina aparte), `scripts/host-check.sh`, latidos de las copias, variables `SENTRY_DSN` / `VITE_SENTRY_DSN` y runbook `infra/docs/monitoring.md`, ensayado en local.
+> - **Falta**: máquina de monitorización y dominio `push.`, configurar monitores y correo de alertas (N3), cron en el VPS, probar una alerta real, y cuenta de Sentry (UE, DPA). La integración en código es **T118** (`api`) y **T119** (`app`); las variables no tienen efecto hasta entonces.
+
+---
+
+## Pendientes tras la fase 2 (T96–T122)
+
+Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos de [03](../docs/03-requisitos-funcionales.md) y las decisiones de [17](../docs/17-riesgos-y-preguntas-abiertas.md). Las que empiezan con «Necesita decisión del usuario» no se implementan hasta tenerla. Orden recomendado: en el orden de los grupos, adelantando T108 y T109 antes del primer despliegue.
+
+### Grupo: Huecos de requisitos ya empezados (sin decisiones pendientes)
+
+#### T96 — App: PDF y QR impreso de tickets de clientes (`org_admin`)
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/qr-tickets-organizacion`
+- **Depende de**: T59, T61
+- **Requisitos**: RF-TKT-10, RF-TKT-12 · **Leer**: `docs/org-tickets.md`, `docs/client-qr.md`
+
+**Alcance**
+- Sí: en el detalle de un ticket activo de `/o/:orgId/tickets`: descargar el PDF (A4) y regenerar el QR impreso con confirmación (invalida los impresos). La API ya lo permite al `org_admin` (D52); reutilizar `qrApi.ts`. Mensaje para `QR_STATIC_REVOKED` (la organización no permite el impreso).
+- No: QR dinámico de un cliente (la API solo lo da al titular, D49); impresión en lote (D64).
+
+**Criterios de aceptación**
+- [ ] Solo aparece en tickets activos no vencidos y solo al `org_admin`.
+- [ ] Con `allow_static_qr` desactivado se explica en vez de fallar sin mensaje.
+- [ ] Tests de descarga, regeneración y error.
+
+**Verificación manual**
+1. Como `org_admin`, abrir el ticket de un cliente, descargar el PDF y regenerar.
+2. Comprobar con `…/redemptions/preview` que el impreso anterior da `QR_STATIC_REVOKED`.
+
+**Changelog**: `Añadido — PDF y regeneración del QR impreso desde los tickets de la organización (T96, RF-TKT-10, RF-TKT-12).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T97 — API: plataforma — reinvitar al primer `org_admin`
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/reinvitar-admin`
+- **Depende de**: T28
+- **Requisitos**: RF-PLAT-01, RF-PLAT-05 · **Leer**: `docs/platform-orgs.md`, `docs/invitations.md` · `valeQR-docs/docs/17` (D20)
+
+**Alcance**
+- Sí: `POST /v1/platform/orgs/{id}/admin-invitations` `{ email }` (MFA reciente), reutilizando `inviteFirstAdmin`: revoca las invitaciones de plataforma sin usar de ese email en la organización, crea otra, encola el email y devuelve el enlace solo en esa respuesta. Auditoría y límite de las rutas que envían correo. Esquemas en `src/contract/invitations.ts`; matriz de `test/isolation`.
+- No: pantalla (T98).
+
+**Criterios de aceptación**
+- [ ] Funciona en una organización sin ningún `org_admin` activo; organización cerrada → rechazo.
+- [ ] Un email que ya es miembro activo → `VALIDATION_ERROR`.
+- [ ] Tests de rol (no `platform_admin` → 403) y del flujo completo hasta `GET /v1/orgs/{orgId}`.
+
+**Verificación manual**
+1. Crear una organización sin `admin_email`, invitar con curl, aceptar desde Mailpit y entrar.
+
+**Changelog**: `Añadido — Invitación del primer administrador a una organización existente (T97, RF-PLAT-01).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T98 — App: plataforma — reinvitar al administrador
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/reinvitar-admin-ui`
+- **Depende de**: T97, T43
+- **Requisitos**: RF-PLAT-01 · **Leer**: `docs/dashboard.md`
+
+**Alcance**
+- Sí: esquemas copiados de `api`; en Organizaciones, acción «Invitar administrador» (no en las cerradas), con el enlace copiable solo al crear (como D36).
+
+**Criterios de aceptación**
+- [ ] El enlace no se conserva al cerrar el panel; la lista de invitaciones se relee.
+- [ ] Tests de éxito y error.
+
+**Verificación manual**
+1. Revocar la invitación del primer admin e invitarlo de nuevo desde la web.
+
+**Changelog**: `Añadido — Invitar al administrador de una organización desde plataforma (T98, RF-PLAT-01).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T99 — App: plataforma — buscar y paginar organizaciones
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/plataforma-organizaciones-busqueda`
+- **Depende de**: T43
+- **Requisitos**: RF-PLAT-04 · **Leer**: `docs/dashboard.md`
+
+**Alcance**
+- Sí: la pantalla de Organizaciones pide hoy solo la primera página (50) y no busca; añadir búsqueda (`?q=`) y «Cargar más» (`next_cursor`), como en Usuarios. La API ya lo ofrece (T10).
+- No: cambios en la API; detalle en ruta propia.
+
+**Criterios de aceptación**
+- [ ] Buscar, limpiar y cargar más; estado vacío de la búsqueda.
+- [ ] Las acciones (estado, plan) siguen releyendo la lista.
+
+**Verificación manual**
+1. Con más de 50 organizaciones de prueba, cargar la segunda página y buscar por slug.
+
+**Changelog**: `Añadido — Búsqueda y paginación de organizaciones en plataforma (T99, RF-PLAT-04).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T100 — API: plataforma — localizar canjes
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/plataforma-buscar-canjes`
+- **Depende de**: T54, T35
+- **Requisitos**: RF-PLAT-06 · **Leer**: `docs/redemptions.md`, `docs/platform-audit.md` · `valeQR-docs/docs/17` (D11, D63)
+
+**Alcance**
+- Sí: `GET /v1/platform/redemptions?org_id=&code=&from=&to=&limit=&cursor=` (MFA reciente; `org_id` obligatorio; `code` = código corto del ticket): canje con fecha, ticket, tipo, cliente, empleado, sede y reversión. Hoy no hay forma de buscarlo: la plataforma no accede a `/v1/orgs/...` (D11) y la auditoría solo da UUID (`ticket.redeemed`, `metadata.redemption_id`) sin filtrar por ticket, así que no sirve para atender una reclamación. Contrato en `src/contract/`; matriz de `test/isolation`.
+- No: cambiar la reversión; pantalla (T101).
+
+**Criterios de aceptación**
+- [ ] Filtra siempre por la organización pedida (test de aislamiento).
+- [ ] Sin IP ni dispositivo en la respuesta.
+- [ ] No `platform_admin` → 403.
+
+**Verificación manual**
+1. Canjear un ticket, localizarlo por su código y revertirlo con el `id` devuelto.
+
+**Changelog**: `Añadido — Búsqueda de canjes para la plataforma (T100, RF-PLAT-06).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T101 — App: plataforma — reversión de canjes
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/plataforma-reversion-ui`
+- **Depende de**: T100, T44
+- **Requisitos**: RF-PLAT-06 · **Leer**: `docs/dashboard.md`, `docs/auth.md` · `valeQR-docs/docs/17` (D59–D63)
+
+**Alcance**
+- Sí: esquemas copiados de `api`; sección «Canjes» de plataforma: elegir organización, buscar por código o fechas y revertir con motivo (10–500) y confirmación que avisa de que el ticket vuelve a valer, también el impreso (D61).
+- No: mostrar motivos al `org_admin` (D59, D60).
+
+**Criterios de aceptación**
+- [ ] Canje ya revertido marcado y sin botón; `REDEMPTION_ALREADY_REVERTED` explicado.
+- [ ] La re-verificación MFA funciona sin código propio (`setMfaHandler`, `retry: false`).
+
+**Verificación manual**
+1. Revertir un canje desde la web y comprobarlo en el historial de la organización.
+
+**Changelog**: `Añadido — Reversión de canjes desde el dashboard de plataforma (T101, RF-PLAT-06).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T102 — API: límite de canje por usuario
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/limite-canje-usuario`
+- **Depende de**: T52
+- **Requisitos**: RNF-SEC-01 · **Leer**: `docs/redemptions.md`, `docs/foundation.md` · `valeQR-docs/docs/08-api.md` (Rate limiting), `valeQR-docs/docs/17` (D56)
+
+**Alcance**
+- Sí: además del límite por IP, límite por usuario autenticado en `preview` y `redemptions` (mismo valor `REDEMPTION_RATE_LIMIT_MAX` por defecto, variable propia si hace falta), aplicado después de autenticar.
+- No: límite por usuario en el resto de rutas; almacén compartido entre instancias (hay una sola).
+
+**Criterios de aceptación**
+- [ ] Dos empleados tras la misma IP cuentan por separado en el límite de usuario; uno que cambia de IP sigue limitado.
+- [ ] Superarlo → `RATE_LIMITED` (429).
+
+**Verificación manual**
+1. Con el límite bajado a 3, repetir el preview con un mismo empleado hasta el 429.
+
+**Changelog**: `Seguridad — Límite de canje por usuario además de por IP (T102, D56).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+### Grupo: Con decisión del usuario pendiente
+
+#### T103 — API: añadir cuentas existentes solo con consentimiento
+
+> **Necesita decisión del usuario antes de implementar**: D23 (hallazgo de severidad media de la revisión de la fase 2). Recomendación: si el email ya tiene cuenta, el alta manual **crea una invitación** en vez de la membership y no devuelve nombre ni teléfono. Alternativa: membership «pendiente de aceptar» (cambia el modelo). En ambas sigue sabiéndose que la cuenta existe: confirmar que se acepta.
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/fix/alta-con-consentimiento`
+- **Depende de**: T30, T33
+- **Requisitos**: RF-ORG-01, RF-AUTH-08 · **Leer**: `docs/members.md`, `docs/invitations.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md` §7, `valeQR-docs/docs/17` (D23, D24)
+
+**Alcance**
+- Sí: el cambio decidido en `POST …/members`, con su respuesta en `src/contract/members.ts`; incluye el caso de reactivar a un miembro dado de baja.
+- No: pantalla (T104).
+
+**Criterios de aceptación**
+- [ ] Ninguna respuesta del alta expone nombre o teléfono de una cuenta que no ha aceptado.
+- [ ] Límite de plan y plazas reservadas coherentes con T33.
+- [ ] Test que reproduce el hallazgo y falla sin el arreglo.
+
+**Verificación manual**
+1. Dar de alta con curl un email que ya tiene cuenta en otra organización: no hay membership hasta aceptar el enlace.
+
+**Changelog**: `Seguridad — Las cuentas existentes solo entran en una organización si aceptan (T103, D23).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T104 — App: alta de miembros con consentimiento
+
+> **Necesita decisión del usuario antes de implementar**: la de T103 (D23).
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/fix/alta-con-consentimiento-ui`
+- **Depende de**: T103, T41, T42
+- **Requisitos**: RF-ORG-01 · **Leer**: `docs/members.md`
+
+**Alcance**
+- Sí: esquemas copiados de `api`; el alta informa de si queda como miembro o como invitación pendiente; textos de ayuda y confirmación.
+
+**Criterios de aceptación**
+- [ ] Los dos resultados tienen mensaje propio y releen miembros, invitaciones y plan.
+
+**Verificación manual**
+1. Dar de alta un email nuevo y otro existente desde la web.
+
+**Changelog**: `Cambiado — El alta de miembros informa cuando queda pendiente de aceptar (T104, D23).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T105 — API: sede por defecto al crear la organización
+
+> **Necesita decisión del usuario antes de implementar**: D22. Opción A (recomendada, es lo que dice `05`): crear una sede «Principal» en el alta manual y en la de invitación, y con una migración en las organizaciones sin ninguna. Opción B: dejarlo como está y cambiar `05`. Decidir en la misma respuesta D40 (tipo de ticket por defecto, que `05` también prevé; recomendación: no crearlo y corregir `05`, porque nombre y utilidad dependen de cada negocio).
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sede-por-defecto`
+- **Depende de**: T28, T29, T46
+- **Requisitos**: RF-ORG-09 · **Leer**: `docs/locations.md`, `docs/platform-orgs.md` · `valeQR-docs/docs/05-modelo-de-dominio.md`, `valeQR-docs/docs/17` (D22, D40, D53)
+
+**Alcance**
+- Sí: opción decidida, en la misma transacción del alta, sin superar el límite de plan; actualizar `05`.
+- No: asignar empleados automáticamente (revisar D53 con esta decisión).
+
+**Criterios de aceptación**
+- [ ] Toda organización nueva y existente queda con una sede activa (test de la migración).
+
+**Verificación manual**
+1. Crear una organización desde plataforma y ver su sede.
+
+**Changelog**: `Añadido — Sede por defecto al crear una organización (T105, D22).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T106 — API: exigir el ajuste `require_mfa`
+
+> **Necesita decisión del usuario antes de implementar**: D13: a qué roles se exige (recomendación: `org_admin` y `employee`), si basta MFA activo o verificación reciente (recomendación: activo, verificado en el login), código de error (recomendación: nuevo `ORG_MFA_REQUIRED`, 403) y qué pasa con quien no lo tiene, incluido el admin que lo activa (recomendación: no poder activarlo sin tener MFA; el resto solo accede al alta TOTP).
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/exigir-mfa-organizacion`
+- **Depende de**: T17b, T26
+- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/org-context.md`, `docs/auth.md` · `valeQR-docs/docs/02-usuarios-y-roles.md`, `valeQR-docs/docs/17` (D13)
+
+**Alcance**
+- Sí: la guardia `orgContext` exige lo decidido; `me/memberships` indica que la organización lo requiere; código en `errors.ts`.
+- No: pantalla (T107); desactivar MFA (T110).
+
+**Criterios de aceptación**
+- [ ] Tests por rol con el ajuste activado y desactivado; `GET /v1/me` y el alta TOTP siguen accesibles.
+
+**Verificación manual**
+1. Activar el ajuste y entrar con un empleado sin MFA → rechazo; tras el alta TOTP → acceso.
+
+**Changelog**: `Añadido — La organización puede exigir MFA a su personal (T106, D13).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T107 — App: MFA obligatorio por organización
+
+> **Necesita decisión del usuario antes de implementar**: la de T106 (D13).
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/exigir-mfa-organizacion-ui`
+- **Depende de**: T106, T21, T39
+- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/auth.md`, `docs/org-settings.md` · `valeQR-docs/docs/17` (D13, D30)
+
+**Alcance**
+- Sí: esquemas copiados de `api`; ante el requisito, llevar a `/mfa/alta` explicando por qué y volver después; quitar de Ajustes la ayuda que dice que aún no se aplica.
+
+**Criterios de aceptación**
+- [ ] No hay bucles de redirección; se puede cambiar a otra organización que no lo exija.
+
+**Verificación manual**
+1. Entrar como empleado sin MFA en una organización que lo exige y completar el alta.
+
+**Changelog**: `Añadido — Alta de MFA obligatoria cuando la organización la exige (T107).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T114 — API: logo de organización
+
+> **Necesita decisión del usuario antes de implementar**: dónde se guarda (recomendación: en PostgreSQL, así entra en las copias; la alternativa de almacenamiento de objetos depende de N3), formatos y tamaño (recomendación: PNG o JPEG, ≤ 200 KB; sin SVG) y si sale en el PDF del ticket (recomendación: sí).
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/logo-organizacion`
+- **Depende de**: T26, T55
+- **Requisitos**: RF-ORG-06 · **Leer**: `docs/org-context.md`, `docs/qr.md` · `valeQR-docs/docs/17` (D14, D65)
+
+**Alcance**
+- Sí: subir, quitar y servir el logo (`org_admin` escribe; los miembros leen), validando el contenido real del fichero y con límite de tamaño de cuerpo; logo en el PDF si se decide.
+- No: pantalla (T115); recorte o redimensionado en servidor.
+
+**Criterios de aceptación**
+- [ ] Fichero que no es la imagen que dice ser → `VALIDATION_ERROR`; aislamiento entre organizaciones.
+
+**Verificación manual**
+1. Subir un logo, pedirlo como cliente y generar un PDF.
+
+**Changelog**: `Añadido — Logo de la organización (T114, RF-ORG-06).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T115 — App: logo de organización
+
+> **Necesita decisión del usuario antes de implementar**: la de T114.
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/logo-organizacion-ui`
+- **Depende de**: T114, T39
+- **Requisitos**: RF-ORG-06 · **Leer**: `docs/org-settings.md`, `docs/shell-and-platform.md`
+
+**Alcance**
+- Sí: esquemas copiados de `api`; subir y quitar en Ajustes con vista previa; mostrarlo en la cabecera y el selector de organización.
+
+**Criterios de aceptación**
+- [ ] Errores de tipo y tamaño explicados; la CSP actual no cambia.
+
+**Verificación manual**
+1. Cambiar el logo y verlo en la cabecera.
+
+**Changelog**: `Añadido — Logo de la organización en la web (T115).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+### Grupo: Antes de tratar datos reales
+
+#### T108 — App: páginas de términos y privacidad
+
+> **Necesita decisión del usuario antes de implementar**: qué texto se publica y dónde (N1: datos del titular; los documentos de `legal/` son borradores sin revisar). Recomendación: páginas en la web con los borradores marcados como tales en staging, y no operar con datos reales hasta la revisión.
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/paginas-legales`
+- **Depende de**: T22
+- **Requisitos**: RF-AUTH-10 · **Leer**: `docs/auth.md`, `docs/routing.md` · `valeQR-docs/legal/`
+
+**Alcance**
+- Sí: rutas públicas `/legal/terms` y `/legal/privacy` (y aviso legal/cookies) con el contenido de `valeQR-docs/legal`. **Hoy no existen**: la API enlaza por defecto a `APP_PUBLIC_URL/legal/...` y la web muestra «no encontrado», así que se acepta algo que no se puede leer. Sin sesión ni guardia de términos.
+- No: redactar o revisar los textos.
+
+**Criterios de aceptación**
+- [ ] Los enlaces de la aceptación de términos y de la invitación abren el documento, sin sesión.
+- [ ] La versión mostrada coincide con `TERMS_VERSION` / `PRIVACY_VERSION`.
+
+**Verificación manual**
+1. Abrir los dos enlaces desde `/terminos` y desde una invitación.
+
+**Changelog**: `Añadido — Páginas de términos y privacidad (T108, RF-AUTH-10).`
+**Pasos manuales después**: completar marcadores de `legal/` y revisión por asesor antes de datos reales (el merge lo hace el agente, §2.1).
+
+---
+
+#### T109 — Infra: variables de la API que Compose no pasa
+
+- **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/fix/variables-api-compose`
+- **Depende de**: T19, T70
+- **Requisitos**: RF-AUTH-10 · **Leer**: `docs/stack.md`, `docs/deploy.md` · `valeQR-api/src/config.ts`
+
+**Alcance**
+- Sí: pasar a `api` (y donde toque a `worker`) `TERMS_VERSION`, `PRIVACY_VERSION`, `TERMS_URL`, `PRIVACY_URL`, `SESSION_TTL_DAYS`, `PLATFORM_MFA_MAX_AGE_MIN` y `REDEMPTION_RATE_LIMIT_MAX`, con los valores por defecto de la API, y añadirlas a los `*.env.example` de producción y staging. Hoy no se puede publicar una versión nueva de los términos sin editar el Compose.
+- No: cambiar valores por defecto.
+
+**Criterios de aceptación**
+- [ ] `docker compose config` válido con y sin las variables; ninguna llega vacía a la API si no se define.
+
+**Verificación manual**
+1. Ensayo local con `TERMS_VERSION=2`: `GET /v1/legal/terms` la devuelve.
+
+**Changelog**: `Corregido — Compose pasa a la API la versión de términos y el resto de ajustes (T109).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T110 — API: códigos de recuperación y desactivación de MFA
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/mfa-recuperacion`
+- **Depende de**: T17b
+- **Requisitos**: RF-AUTH-06, R10 · **Leer**: `docs/auth.md`, skill `new-migration` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, `valeQR-docs/docs/17` (D4)
+
+**Alcance**
+- Sí: códigos de un solo uso (solo hash) al confirmar MFA y para regenerarlos; `mfa/verify` los admite; desactivar MFA con contraseña y código (no para `platform_admin`; tampoco si la organización lo exige, T106). Auditoría; los fallos cuentan para el bloqueo por cuenta (D99). Contrato en `src/contract/auth.ts`.
+- No: pantalla (T111); passkeys (RF-AUTH-07).
+
+**Criterios de aceptación**
+- [ ] Un código de recuperación vale una sola vez, también con dos peticiones simultáneas.
+- [ ] Reset de plataforma (T34) borra los códigos.
+
+**Verificación manual**
+1. Entrar con un código de recuperación y comprobar que no sirve una segunda vez.
+
+**Changelog**: `Añadido — Códigos de recuperación y desactivación de MFA (T110, RF-AUTH-06).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T111 — App: códigos de recuperación y desactivación de MFA
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/mfa-recuperacion-ui`
+- **Depende de**: T110, T21
+- **Requisitos**: RF-AUTH-06 · **Leer**: `docs/auth.md`
+
+**Alcance**
+- Sí: esquemas copiados de `api`; mostrar los códigos una sola vez (copiar y descargar), entrada alternativa en el segundo paso del login, regenerar y desactivar.
+
+**Criterios de aceptación**
+- [ ] Los códigos no quedan en caché ni en almacenamiento del navegador.
+
+**Verificación manual**
+1. Alta de MFA, guardar códigos, entrar con uno y desactivar.
+
+**Changelog**: `Añadido — Códigos de recuperación y desactivación de MFA en la web (T111).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T112 — API: purga por retención
+
+> **Necesita decisión del usuario antes de implementar**: solo para `audit_log`: `05` prevé 24 meses, pero el protocolo del repo prohíbe borrar sus filas. Recomendación: implementar ya el resto y dejar `audit_log` sin purgar hasta fijar el plazo con el asesor (`[24 meses]` sigue como marcador en la política).
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/purga-retencion`
+- **Depende de**: T49
+- **Requisitos**: retención (RGPD) · **Leer**: `docs/worker.md`, `docs/data-and-tenancy.md` · `valeQR-docs/docs/05-modelo-de-dominio.md` (Borrado y retención), `legal/02-politica-de-privacidad.md`
+
+**Alcance**
+- Sí: job diario en el worker: sesiones caducadas o revocadas de más de 30 días, `idempotency_keys` de emisión de más de 24 h (hoy solo se borran si el mismo usuario vuelve a usarlas, D43), y `auth_tokens` e invitaciones caducados con el plazo que se documente.
+- No: tocar `redemptions`, `redemption_reversals`, `ticket_events`; borrado de cuenta (T83).
+
+**Criterios de aceptación**
+- [ ] Test por tabla: borra lo vencido y conserva lo vigente; las claves de canje no se tocan.
+
+**Verificación manual**
+1. Envejecer filas en BD, lanzar `pnpm job:enqueue` y comprobar.
+
+**Changelog**: `Añadido — Purga diaria de sesiones, claves y tokens caducados (T112).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T113 — API: baja de organización con exportación y purga
+
+> **Necesita decisión del usuario antes de implementar**: plazo entre la baja y la purga física, formato de la exportación (recomendación: ZIP de CSV/JSON descargable por la plataforma) y qué se conserva tras la purga (el libro y la auditoría son append-only).
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/baja-organizacion`
+- **Depende de**: T26, T35
+- **Requisitos**: RF-PLAT-03 · **Leer**: `docs/platform-orgs.md`, `docs/data-and-tenancy.md`, `docs/worker.md` · `valeQR-docs/docs/05-modelo-de-dominio.md`, `09-seguridad-y-privacidad.md`, `legal/03-contrato-encargo-tratamiento.md`
+
+**Alcance**
+- Sí: hoy `closed` solo corta el acceso. Añadir la exportación de los datos de una organización por la plataforma (MFA reciente, auditada) y la purga programada de las cerradas pasado el plazo.
+- No: pantalla (se usa por API); exportación por el propio `org_admin` (RF-ORG-08, fase S).
+
+**Criterios de aceptación**
+- [ ] La exportación solo contiene datos de esa organización.
+- [ ] La purga no afecta a cuentas con otras membership ni a otras organizaciones; no se ejecuta antes del plazo.
+
+**Verificación manual**
+1. Cerrar una organización de prueba, exportarla y ejecutar la purga con el plazo a 0 en local.
+
+**Changelog**: `Añadido — Exportación y purga de organizaciones dadas de baja (T113, RF-PLAT-03).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+### Grupo: Calidad, entorno y prioridad S
+
+#### T116 — API: exportar estadísticas a CSV
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/stats-csv`
+- **Depende de**: T66, T67
+- **Requisitos**: RF-STAT-07 (prioridad S) · **Leer**: `docs/stats.md` · `valeQR-docs/docs/17` (D84–D86)
+
+**Alcance**
+- Sí: descarga CSV del resumen y de los rankings de clientes y empleados con los mismos filtros (`org_admin`), completa y en una sola consulta (no con el cursor por desplazamiento de D86), auditada y con escape de fórmulas de hoja de cálculo (`=`, `+`, `-`, `@`).
+- No: informes por email (RF-STAT-08); exportación de datos de la organización (RF-ORG-08).
+
+**Criterios de aceptación**
+- [ ] UTF-8 legible en Excel; un nombre que empieza por `=` no se ejecuta.
+- [ ] Las cifras coinciden con las rutas JSON.
+
+**Verificación manual**
+1. Descargar los tres CSV con curl y abrirlos.
+
+**Changelog**: `Añadido — Exportación CSV de estadísticas (T116, RF-STAT-07).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T117 — App: exportar estadísticas a CSV
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/stats-csv-ui`
+- **Depende de**: T116, T69
+- **Requisitos**: RF-STAT-07 (prioridad S) · **Leer**: `docs/org-stats.md`
+
+**Alcance**
+- Sí: botones «Exportar CSV» en `/o/:orgId/stats` que respetan los filtros activos.
+
+**Criterios de aceptación**
+- [ ] Estados de descarga y error.
+
+**Verificación manual**
+1. Exportar con un filtro de fechas y comparar con la pantalla.
+
+**Changelog**: `Añadido — Botones de exportación CSV en las estadísticas (T117, RF-STAT-07).`
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
+
+---
+
+#### T118 — API: integrar Sentry
+
+> **Necesita decisión del usuario antes de implementar**: D96: cuenta de Sentry en la región UE y DPA firmado (subencargado). El código puede escribirse sin DSN (queda inactivo).
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sentry`
+- **Depende de**: T74
+- **Requisitos**: RNF-OBS-01 · **Leer**: `docs/foundation.md`, `docs/worker.md` · `valeQR-infra/docs/monitoring.md`, `valeQR-docs/docs/17` (D96)
+
+**Alcance**
+- Sí: SDK justificado, activo solo con `SENTRY_DSN`; errores 500 de la API y fallos de jobs, con `SENTRY_ENVIRONMENT` y versión; sin cuerpos, cabeceras, cookies, tokens, email ni IP.
+- No: trazas de rendimiento.
+
+**Criterios de aceptación**
+- [ ] Sin DSN no hay red; test de que el evento sale saneado (incluidos los tokens en la ruta).
+
+**Verificación manual**
+1. Con un DSN de prueba, provocar un 500 y revisar el evento.
+
+**Changelog**: `Añadido — Errores de API y worker a Sentry (T118).`
+**Pasos manuales después**: crear el proyecto y poner el DSN en el `.env` (el merge lo hace el agente, §2.1).
+
+---
+
+#### T119 — App: integrar Sentry
+
+> **Necesita decisión del usuario antes de implementar**: además de la de T118 (D96), cómo llegan los eventos con la CSP actual (`connect-src 'self'`): abrirla a Sentry (tarea de `infra` aparte, a crear entonces) o un túnel por `/v1` (tarea de `api` aparte). Recomendación: abrir la CSP solo al host de ingestión UE.
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/sentry`
+- **Depende de**: T74
+- **Requisitos**: RNF-OBS-01 · **Leer**: `docs/foundation.md` · `valeQR-infra/docs/monitoring.md`
+
+**Alcance**
+- Sí: SDK justificado, activo solo con `VITE_SENTRY_DSN`; errores de React y no capturados, sin datos personales ni URL con tokens.
+- No: replay de sesión ni analítica.
+
+**Criterios de aceptación**
+- [ ] Sin DSN no hay red ni se infla el arranque de forma apreciable; URL saneadas.
+
+**Verificación manual**
+1. Con un DSN de prueba, provocar un error en la web de staging o local.
+
+**Changelog**: `Añadido — Errores de la web a Sentry (T119).`
+**Pasos manuales después**: DSN en el build; crear antes la tarea de CSP o túnel según la decisión (el merge lo hace el agente, §2.1).
+
+---
+
+#### T120 — API: CI y publicación de la imagen
+
+> **Necesita decisión del usuario antes de implementar**: D10: si es el momento de reintroducir GitHub Actions (se eliminó a propósito).
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/ci`
+- **Depende de**: —
+- **Requisitos**: RNF-MNT-01 · **Leer**: `docs/dev-and-ci.md` · `valeQR-docs/docs/17` (D10, D91)
+
+**Alcance**
+- Sí: workflow con lint, tipos, tests, build, docs-check, `gitleaks` y `pnpm audit`; publicar la imagen `sha-<commit>` en GHCR desde `v*/snapshot` y `v*/release`.
+- No: desplegar.
+
+**Criterios de aceptación**
+- [ ] Una rama con un test roto falla; no se publica imagen si fallan las comprobaciones.
+
+**Verificación manual**
+1. Push de prueba y revisar la ejecución y la imagen.
+
+**Changelog**: `Añadido — CI y publicación de la imagen (T120).`
+**Pasos manuales después**: permitir a Actions publicar en GHCR (el merge lo hace el agente, §2.1).
+
+---
+
+#### T121 — App: CI de la web y disparo del despliegue
+
+> **Necesita decisión del usuario antes de implementar**: la de T120 (D10). Sin esta tarea T71 no puede completarse (su parte «automática»).
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/ci-despliegue`
+- **Depende de**: T70
+- **Requisitos**: RNF-MNT-01 · **Leer**: `docs/e2e.md` · `valeQR-infra/docs/deploy.md`, `valeQR-docs/docs/17` (D10, D92, D93)
+
+**Alcance**
+- Sí: workflow con las comprobaciones de la app y, al fusionar en `snapshot` o etiquetar `v‹ver›`, lanzar `deploy-web.yml` de `infra` (staging o producción con aprobación).
+- No: E2E en CI (D93).
+
+**Criterios de aceptación**
+- [ ] El disparo usa una credencial mínima; producción exige aprobación.
+
+**Verificación manual**
+1. Fusionar un cambio trivial en `snapshot` y verlo en staging.
+
+**Changelog**: `Añadido — CI de la web con despliegue a staging (T121).`
+**Pasos manuales después**: secretos y environments de GitHub; que `deploy-web.yml` esté en `main` (el merge lo hace el agente, §2.1).
+
+---
+
+#### T122 — Verificación en dispositivos reales (manual)
+
+- **Repo**: todos · **lo haces tú** (no es tarea de agente)
+- **Depende de**: T61, T62, T70
+- **Requisitos**: RF-RDM-01, RF-RDM-10, RF-TKT-10 · **Leer**: `app/docs/scanner.md` · `valeQR-docs/docs/17` (D80)
+
+**Alcance**
+- Sí: con un móvil, en staging (o local con `adb reverse` o un túnel HTTPS): escanear con la cámara el QR de pantalla y una hoja PDF impresa, y el alta de MFA con una app TOTP real. Los agentes solo han probado con cámara simulada.
+- No: escáner nativo (T90).
+
+**Criterios de aceptación**
+- [ ] Canje correcto con los dos QR en Android y en iOS; fallos anotados como tareas `fix`.
+
+**Verificación manual**
+1. La del alcance.
+
+**Changelog**: ninguno (sin código).
+**Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).

@@ -5,7 +5,7 @@ Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que 
 | Fase | Fichero | Tareas |
 |---|---|---|
 | 1 — Cierre de cimientos (flujo, worker, email, auth completa) — **✅ completa — 2026-12-12** | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 (incluye T17b) |
-| 2 — Núcleo del producto (organizaciones, tickets, QR, canje, estadísticas, staging) | [fase-2-nucleo.md](fase-2-nucleo.md) | T24–T74 |
+| 2 — Núcleo del producto (organizaciones, tickets, QR, canje, estadísticas, staging) | [fase-2-nucleo.md](fase-2-nucleo.md) | T24–T74 y T96–T122 |
 | 3 — Comunicación y móvil (notificaciones, SSE, mensajería, perfil, Capacitor) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95 |
 
 El roadmap de producto está en [docs/15-roadmap.md](../docs/15-roadmap.md) y el flujo de ramas en [docs/10-repositorios.md](../docs/10-repositorios.md#flujo-de-ramas-y-versiones).
@@ -269,6 +269,33 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T72 | app | E2E con Playwright (base + flujo de canje) | T62 | ✅ |
 | T73 | infra | WAL continuo con pgBackRest (RPO ≤ 15 min) | T70 | 🔄 |
 | T74 | infra | Monitorización (Uptime Kuma) y Sentry | T70 | 🔄 |
+| T96 | app | PDF y QR impreso de tickets de clientes (`org_admin`) | T59, T61 | ⬜ |
+| T97 | api | Plataforma: reinvitar al primer `org_admin` | T28 | ⬜ |
+| T98 | app | Plataforma: reinvitar al administrador | T97, T43 | ⬜ |
+| T99 | app | Plataforma: buscar y paginar organizaciones | T43 | ⬜ |
+| T100 | api | Plataforma: localizar canjes | T54, T35 | ⬜ |
+| T101 | app | Plataforma: pantalla de reversión de canjes | T100, T44 | ⬜ |
+| T102 | api | Límite de canje por usuario | T52 | ⬜ |
+| T103 | api | Alta de cuentas existentes solo con consentimiento | T30, T33 | ⬜ |
+| T104 | app | Alta de miembros con consentimiento | T103, T41, T42 | ⬜ |
+| T105 | api | Sede por defecto al crear organización | T28, T29, T46 | ⬜ |
+| T106 | api | Exigir `require_mfa` de la organización | T17b, T26 | ⬜ |
+| T107 | app | Pantalla de MFA obligatorio por organización | T106, T21, T39 | ⬜ |
+| T108 | app | Páginas de términos y privacidad | T22 | ⬜ |
+| T109 | infra | Variables de la API que faltan en Compose | T19, T70 | ⬜ |
+| T110 | api | MFA: códigos de recuperación y desactivación | T17b | ⬜ |
+| T111 | app | MFA: recuperación y desactivación | T110, T21 | ⬜ |
+| T112 | api | Purga por retención de datos | T49 | ⬜ |
+| T113 | api | Baja de organización: exportación y purga | T26, T35 | ⬜ |
+| T114 | api | Logo de organización | T26, T55 | ⬜ |
+| T115 | app | Logo de organización | T114, T39 | ⬜ |
+| T116 | api | Exportar estadísticas a CSV (S) | T66, T67 | ⬜ |
+| T117 | app | Exportar estadísticas a CSV (S) | T116, T69 | ⬜ |
+| T118 | api | Sentry en api y worker | T74 | ⬜ |
+| T119 | app | Sentry en la web | T74 | ⬜ |
+| T120 | api | CI: comprobaciones y publicación de la imagen | — | ⬜ |
+| T121 | app | CI de la web y disparo del despliegue | T70 | ⬜ |
+| T122 | manual | Verificación en dispositivos reales | T61, T62, T70 | ⬜ |
 
 ### Fase 3 — Comunicación y móvil
 
