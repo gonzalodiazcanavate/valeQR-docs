@@ -244,7 +244,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T47 | api | Emisión de tickets (individual y lote, idempotente) | T46 | ✅ |
 | T48 | api | Consulta y anulación de tickets | T47 | ✅ |
 | T49 | api | Job de caducidad de tickets | T11, T47 | ✅ |
-| T50 | api | Firma de QR y QR dinámico (90 s) | T48 | ⬜ |
+| T50 | api | Firma de QR y QR dinámico (90 s) | T48 | ✅ |
 | T51 | api | QR estático y regeneración | T50 | ⬜ |
 | T52 | api | Endpoints de canje: preview y confirmar | T51 | ⬜ |
 | T53 | api | Listado de canjes por rol | T52 | ⬜ |
