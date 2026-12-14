@@ -548,6 +548,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: revisar el runbook.
 **Changelog**: `Añadido — Gestión y rotación de claves de firma de QR (T56).`
 
+> **Hecha** (2026-12-14). Ver `infra/docs/secrets.md`. La «plantilla de secretos cifrados» es `compose/prod.env.example`. Para T70: staging usa `MFA_ENCRYPTION_KEY` y `QR_SIGNING_KEYS` propias, y su Compose debe pasarlas a `api` y `worker`. Antes del primer despliegue real hay que resolver que la web (`APP_DOMAIN`) y la API (`API_DOMAIN`) son orígenes distintos (D de [17](../docs/17-riesgos-y-preguntas-abiertas.md)).
+
 ---
 
 ### T57 — App: tipos de ticket
