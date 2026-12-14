@@ -65,6 +65,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 `GET /v1/orgs/{orgId}/members?role=&q=&cursor=` (implementado, T30) responde `{ items, next_cursor }` con `{ user_id, name, email, phone, role }`; para `org_admin` además `status`, `locations` y `created_at`. El empleado solo ve clientes activos. `POST` (`org_admin`, `{ email, role, name, phone? }`, 201) crea la cuenta si no existe y envía un enlace de 7 días para fijar la contraseña (se consume en `/v1/auth/password/reset`). `PATCH …/members/{userId}` (`{ role?, status?: active|suspended }`) y `DELETE` (baja lógica, 204) son de `org_admin`; dejar la organización sin admin activo → `LAST_ADMIN`. `PUT …/members/{userId}/locations` (`org_admin`, `{ location_ids }`) sustituye las sedes de un empleado o admin; las memberships de `GET /v1/me` incluyen `locations`.
 
+`/v1/orgs/{orgId}/invitations` (implementado, T33; `org_admin`): `GET` paginado, `POST` (`{ email, role, expires_in_days? }`, 201), `POST …/{id}/resend` y `DELETE …/{id}` (204). El enlace solo viaja por email.
+
 | Método | Ruta | Rol mín. |
 |---|---|---|
 | GET/PATCH | `/v1/orgs/{orgId}` | C lectura / A edición |
