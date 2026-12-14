@@ -84,6 +84,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 ### Tickets y canje
 
+`POST …/tickets/{id}/qr` (implementado, T50; sin cuerpo) responde `{ token, expires_at }`: solo al titular (cualquier otro, también el `org_admin`, 404) y solo con el ticket activo y no vencido (`TICKET_ALREADY_REDEEMED` o `TICKET_NOT_ACTIVE`). El token dura 90 s, o menos si el ticket caduca antes.
+
 | Método | Ruta | Rol mín. |
 |---|---|---|
 | POST | `/v1/orgs/{orgId}/tickets` | A (emitir; `client_ids[]`, `ticket_type_id`, `quantity`, `expires_at?`, `note?`; `Idempotency-Key`) |
