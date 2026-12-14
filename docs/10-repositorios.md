@@ -64,7 +64,7 @@ e2e/                  # Playwright
 ```
 AGENTS.md
 docs/index.md, docs/runbooks/
-compose/{prod,staging}/
+compose/             # docker-compose.yml (prod), staging/, edge/ (Caddy), dev.yml
 caddy/
 scripts/{deploy,backup,restore-test}
 secrets/              # cifrados con sops

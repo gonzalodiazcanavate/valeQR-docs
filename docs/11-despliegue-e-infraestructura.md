@@ -5,16 +5,16 @@
 | Entorno | Dónde | Uso |
 |---|---|---|
 | `local` | Docker Compose del desarrollador | Desarrollo y agentes |
-| `staging` | Mismo VPS (stack Compose separado, BD separada) o VPS mínimo | Validación de PRs fusionados, pruebas de apps (TestFlight / pruebas internas) |
+| `staging` | Mismo VPS: proyecto Compose separado, BD y claves propias (preparado en T70, sin desplegar) | Validación de lo fusionado en `snapshot`, pruebas de apps (TestFlight / pruebas internas) |
 | `prod` | VPS principal | Producción |
 
 Dominios (previstos; `autoqr.com` pendiente de registrar):
 
 | Host | Uso |
 |---|---|
-| `app.autoqr.com` | Web SPA |
-| `api.autoqr.com` | API |
-| `staging.autoqr.com` / `api.staging.autoqr.com` | Staging |
+| `app.autoqr.com` | Web SPA, y la API bajo `/v1` (mismo origen) |
+| `api.autoqr.com` | API para la app móvil y la monitorización |
+| `staging.autoqr.com` / `api.staging.autoqr.com` | Staging: web (con `/v1`) y API |
 | `autoqr.com` | Landing mínima y enlaces legales |
 | `status.autoqr.com` | Página de estado (opcional) |
 
@@ -34,7 +34,7 @@ DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esenc
 
 | Servicio | Imagen | Notas |
 |---|---|---|
-| `caddy` | `caddy:2` | TLS automático, HTTP/3, sirve el estático de la SPA, proxy a `api`, cabeceras de seguridad, rate limiting, `.well-known` para app links |
+| `caddy` | `caddy:2` | Proyecto Compose propio (`compose/edge/`), común a producción y staging y único con puertos: TLS automático, HTTP/3, sirve las SPA, proxy de `/v1` y de los dominios de la API, cabeceras de seguridad, `.well-known` para app links. El límite de peticiones lo aplica la API |
 | `api` | `ghcr.io/gonzalodiazcanavate/valeqr-api:<tag>` | Usuario no root, healthcheck `/readyz`, límite de memoria |
 | `worker` | misma imagen que `api`, comando `node dist/worker.js` | Jobs (pg-boss): emails ya implementados; push, caducidad y limpieza, pendientes. Sin puertos ni healthcheck HTTP (`deploy.sh` comprueba que siga `running`); `stop_grace_period: 40s`; mismo endurecimiento que la API, 384 MB |
 | `migrate` (perfil `tools`) | misma imagen, `node dist/db/migrate-cli.js` | Migraciones SQL y esquema `pgboss`; se ejecuta antes de levantar `api` y `worker` |
@@ -43,11 +43,11 @@ DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esenc
 
 Errores: Sentry SaaS (región UE, plan gratuito); GlitchTip autoalojado necesita BD y recursos propios y no cabe en el presupuesto inicial.
 
-Red interna `backend` (sin salida a internet salvo `api`/`worker`); solo `caddy` publica puertos.
+Redes por entorno: `db` (interna, sin salida), `edge` (salida de `api` y `worker`) y `autoqr-proxy-prod` / `autoqr-proxy-staging` (Caddy con la API de cada entorno). Solo `caddy` publica puertos. Detalle en `valeQR-infra/docs/stack.md` y `staging.md`.
 
 ## CI/CD
 
-**Estado real (fin de la fase 1)**: la CI de GitHub Actions (`ci.yml`) se eliminó de `api`, `app` e `infra`; las comprobaciones (lint, tipos, tests, build, `docs-check`) se ejecutan en local antes de fusionar. Solo queda `valeQR-infra/.github/workflows/deploy.yml` (`workflow_dispatch` con el tag como entrada, *environment* `production` con reviewers; ejecuta por SSH `git pull` + `scripts/deploy.sh <tag>`). El secreto `CONTRACT_DEPLOY_KEY` ya no hace falta (ADR-017). El flujo objetivo, cuando se restablezca la CI y exista staging (T70), es:
+**Estado real (fin de la fase 1)**: la CI de GitHub Actions (`ci.yml`) se eliminó de `api`, `app` e `infra`; las comprobaciones (lint, tipos, tests, build, `docs-check`) se ejecutan en local antes de fusionar. Solo quedan en `valeQR-infra` los despliegues manuales `deploy.yml` (*environment* `production` con reviewers) y `deploy-staging.yml` (*environment* `staging`, imagen `sha-<commit>` construida a mano desde `snapshot`): `workflow_dispatch` con el tag; ejecutan por SSH `git pull` + `scripts/deploy.sh <tag> [staging]`. El secreto `CONTRACT_DEPLOY_KEY` ya no hace falta (ADR-017). El flujo objetivo, cuando se restablezca la CI, es:
 
 ```mermaid
 flowchart LR

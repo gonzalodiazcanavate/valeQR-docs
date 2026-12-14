@@ -206,7 +206,8 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 ## Seguridad específica de la API
 
 - Respuestas de `login`/`forgot`/`invitation` no revelan si un email existe.
-- CORS restringido a los orígenes de la variable `CORS_ORIGINS` (lista separada por comas; vacía = sin CORS), con `@fastify/cors`: web y `capacitor://`/`https://localhost` de la app.
+- La web llama a `/v1` en su propio dominio (proxy de Caddy; en desarrollo, de Vite): no usa CORS y las cookies de sesión y CSRF son de ese dominio. El dominio propio de la API queda para la app móvil (Bearer) y la monitorización.
+- CORS restringido a los orígenes de la variable `CORS_ORIGINS` (lista separada por comas; vacía = sin CORS), con `@fastify/cors`: pensado para `capacitor://`/`https://localhost` de la app móvil.
 - Cabeceras: HSTS, `X-Content-Type-Options`, CSP estricta en la web, `Referrer-Policy`.
 - Tamaño máximo de cuerpo ajustado por ruta; validación Zod en todas las entradas.
 - Todas las consultas parametrizadas (Drizzle); prohibido SQL por concatenación.
