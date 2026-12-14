@@ -362,6 +362,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: bloquear y desbloquear un usuario; filtrar la auditoría por esa acción.
 **Changelog**: `Añadido — Usuarios y auditoría en el dashboard de plataforma (T44).`
 
+> **Hecha** (2026-12-14). La re-verificación es global: el cliente de API de `app` (`setMfaHandler`) pide el código y repite la petición en cualquier ruta `/v1/platform/*`; las pantallas de plataforma nuevas no tienen que hacer nada (salvo `retry: false` en sus consultas). Las acciones de auditoría nuevas se añaden a las sugerencias de `AuditScreen.tsx`.
+
 ---
 
 ## Tickets, QR y canje
