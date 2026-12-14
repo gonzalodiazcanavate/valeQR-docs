@@ -58,7 +58,7 @@
 
 ### Aplicación web
 - CSP estricta, sin `eval`; `HttpOnly`/`Secure`/`SameSite` en cookie; protección CSRF; sanitización y escape de mensajes (texto plano, sin HTML).
-- Dependencias fijadas y vigiladas (Renovate, `pnpm audit`, Trivy sobre imágenes); `gitleaks` en CI.
+- Dependencias fijadas y vigiladas (Renovate, `pnpm audit`, Trivy sobre imágenes) y `gitleaks`. Sin CI (D10 en [17](17-riesgos-y-preguntas-abiertas.md)) no hay escaneo automático: se ejecutan a mano antes de cada release.
 
 ### Móvil
 - Token en Keychain/Keystore; sin datos sensibles en logs ni en caché del WebView.
@@ -100,3 +100,28 @@
 - [ ] `gitleaks` limpio.
 - [ ] Migraciones revisadas (RLS en tablas nuevas, permisos del rol de aplicación).
 - [ ] Revisión del agente de seguridad (ver [desarrollo agéntico](13-desarrollo-agentico.md)).
+
+## 7. Revisión de seguridad de la fase 2 (2026-12-14)
+
+Alcance: cambios de `valeQR-api` entre `24e82e6` y `v0.1.0/release` (`0b51f35`, tareas T25–T70), según la plantilla del [agente de seguridad](../templates/agents/security-reviewer.agent.md). **Veredicto: aprobado con cambios menores.** Sin hallazgos críticos ni altos; no se ha cambiado código.
+
+| Gravedad | Hallazgo | Ubicación (`api/src/`) | Recomendación | Seguimiento |
+|---|---|---|---|---|
+| Media | El alta manual de un email con cuenta la añade sin consentimiento y devuelve al `org_admin` su nombre y teléfono reales (también confirma que la cuenta existe). Comprobado | `modules/members/service.ts:111-160` | Antes de una segunda organización: añadir cuentas existentes solo por invitación, o no devolver sus datos hasta que acepten | D23 |
+| Media | Quien tiene una invitación pendiente y además se da de alta a mano conserva el enlace: tras darle de baja, lo acepta y vuelve con el rol invitado (también `org_admin`). Comprobado | `modules/members/service.ts:111` y `:235`; `modules/invitations/service.ts:249` | Revocar las invitaciones pendientes del email al dar de alta y al dar de baja | D97 |
+| Media | `POST /v1/orgs/{orgId}/members` solo tiene el límite global: alta y baja en bucle reenvían el correo `passwordSet` a cualquier dirección, con nombre y organización elegidos por el atacante. Comprobado | `modules/members/routes.ts:26` | El límite estricto de las rutas que envían correo y un tope de reenvíos por destinatario | D98 |
+| Media (anterior a la fase 2) | Con la contraseña correcta, los códigos TOTP fallidos no cuentan para el bloqueo por cuenta y cada login da un `mfa_token` nuevo: la fuerza bruta solo la frena el límite por IP. Por lectura del código | `modules/auth/service.ts:127` y `:190` | Contar los fallos de TOTP por cuenta y bloquear | D99 |
+| Baja | Un `org_admin` degradado mientras su alta está en curso puede terminarla, incluso creando otro `org_admin` (el rol no se revisa tras el bloqueo). Comprobado | `modules/members/service.ts:113` | Revisar el rol del actor tras `lockPlan`, como `lockMember` | D100 |
+| Baja | Un cliente puede filtrar `GET …/redemptions` por `employee_id` y deducir quién canjeó sus tickets, aunque la respuesta lo oculta (D58). Necesita conocer el id del empleado. Comprobado | `modules/redemptions/queries.ts:76` | Rechazar `employee_id` para `client`, como en `/stats/me` | D101 |
+
+Informativas:
+
+- `asPlatform` (`db/tenant.ts:48`) no restaura el contexto si su función lanza. Hoy ningún llamador captura el error dentro de la transacción, así que todo termina en `ROLLBACK`; usar `try/finally` evitaría un fallo futuro.
+- Las políticas de `0009` dejan leer las sedes propias de otras organizaciones a una consulta sin filtro de organización; hoy todas filtran.
+- El PDF del ticket usa CPU y solo tiene el límite global.
+- Repetir un canje ya revertido con la misma `Idempotency-Key` devuelve el canje original como correcto (`replayed: true`).
+- Un login en vuelo en el instante de forzar el cambio de contraseña podría dejar una sesión viva (no reproducido).
+
+Comprobado sin hallazgos: los cuatro usos de `asPlatform` filtran por organización y toman los ids de filas propias; el enlace `password_set` solo viaja por correo; sesiones filtradas por usuario y reset de MFA solo para `platform_admin` con MFA reciente, cerrando sesiones; las invitaciones de organización no devuelven el token; el canje comprueba estado, caducidad, versión del QR, ajuste de QR impreso, auto-canje y cliente activo en el mismo `UPDATE`; la reversión no revive versiones regeneradas (que vuelva a valer el impreso vigente es D61); firma de QR comparada en tiempo constante; lista blanca de auditoría sin email ni tokens; el historial de eventos no expone `data`; las estadísticas respetan el rol.
+
+Verificado con: 687 tests en verde y `pnpm audit --prod` sin vulnerabilidades (pruebas temporales aparte para los hallazgos, no incluidas). No ejecutados: `gitleaks` ni Trivy.
