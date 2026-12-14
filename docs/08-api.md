@@ -61,6 +61,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 `GET /v1/orgs/{orgId}/plan` (implementado, T26; `org_admin`) responde `{ plan, limits: { locations, employees, clients }, usage: { locations, employees, clients } }`.
 
+`GET /v1/orgs/{orgId}/locations` (implementado, T29; cualquier miembro) responde `{ items: [{ id, name, address, active, created_at }] }`, sin paginar y solo con las activas; `?include_inactive=true` añade las inactivas solo para `org_admin`. `POST` (`{ name, address? }`, 201) y `PATCH …/{locationId}` (`{ name?, address?, active? }`) son de `org_admin`. Crear o reactivar sin plaza → `PLAN_LIMIT_REACHED`; desactivar la última sede activa → `VALIDATION_ERROR`.
+
 | Método | Ruta | Rol mín. |
 |---|---|---|
 | GET/PATCH | `/v1/orgs/{orgId}` | C lectura / A edición |
