@@ -421,6 +421,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: anular un ticket con motivo; como cliente, ver solo los propios.
 **Changelog**: `Añadido — Consulta y anulación de tickets (T48, RF-TKT-04, RF-TKT-05).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/tickets.md` (consultas y anulación en `src/modules/tickets/queries.ts`). Para T49: vencido es `expires_at <= now()`, igual que en la consulta y el canje; el job debe tocar solo `status = 'active'`. Para T50: emitir QR solo de tickets efectivamente activos (no basta la columna `status`); en la matriz de autorización, las rutas «del titular» usan `holderOnly`. Para T59/T60: copiar `src/contract/` (`tickets.ts` y `schemas.ts`); el `org_admin` recibe `adminTicketPageSchema` y el resto `ticketPageSchema`, así que «mis tickets» de un `org_admin` pide `?client_id=‹propio›`. El motivo de anulación no se devuelve.
+
 ---
 
 ### T49 — API: job de caducidad
