@@ -347,6 +347,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: invitar una autoescuela y completar el alta con el enlace.
 **Changelog**: `Añadido — Invitación de organizaciones desde el dashboard de plataforma (T43).`
 
+> **Hecha** (2026-12-14). La lista de pendientes **no** lleva enlace copiable (D19: la API solo lo devuelve al crear); se copia al crear la invitación o el alta manual con `admin_email`, y en la lista solo se revoca. Para T44: `PlatformDashboard` tiene `active="organizations"` fijo; habrá que derivarlo de la ruta al añadir secciones.
+
 ---
 
 ### T44 — App: plataforma — usuarios y auditoría
