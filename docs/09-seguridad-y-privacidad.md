@@ -25,7 +25,7 @@
 | Manipulación | Alterar un canje | Tablas append-only, permisos mínimos de BD, auditoría |
 | Repudio | "Yo no canjé eso" | Registro con actor, dispositivo, IP y hora; auditoría |
 | Revelación de información | Un cliente ve datos de otra org | RLS + policies + tests de aislamiento; IDs UUID v7 no enumerables (no es control de acceso, solo reduce ruido) |
-| Denegación de servicio | Floods al canje o login | Rate limiting por IP/usuario en Caddy y API, límites de cuerpo, timeouts |
+| Denegación de servicio | Floods al canje o login | Rate limiting por IP en la API (Caddy le pasa la IP real), límites de cuerpo, timeouts |
 | Elevación de privilegios | Cliente que se cambia de rol | El rol solo se modifica en endpoints de `org_admin`; nunca se acepta del cliente; tests de autorización por rol/endpoint |
 | Fraude de canje | QR compartido, fotocopia del impreso, doble canje | QR dinámico corto, un solo uso, `UPDATE ... WHERE status='active'`, regeneración del QR estático, `qr_kind` auditado, opción por organización de desactivar el QR estático |
 | Fraude interno | Empleado canjea sin clase | Registro por empleado, estadísticas y detección de anomalías (picos), reversión posible por admin |
