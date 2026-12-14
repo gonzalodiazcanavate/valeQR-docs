@@ -238,7 +238,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T41 | app | Miembros (listado, alta, rol, baja, sedes) | T38, T31, T32 | ✅ |
 | T42 | app | Invitaciones de organización | T41, T33 | ✅ |
 | T43 | app | Plataforma: invitar organización | T28 | ✅ |
-| T44 | app | Plataforma: usuarios y auditoría | T34, T35 | ⬜ |
+| T44 | app | Plataforma: usuarios y auditoría | T34, T35 | ✅ |
 | T45 | contract | Esquemas de tickets, tipos, QR y canje (respuestas) | T24 | ⏸️ absorbida en T46 |
 | T46 | api | Tipos de ticket | T25 | ⬜ |
 | T47 | api | Emisión de tickets (individual y lote, idempotente) | T46 | ⬜ |
