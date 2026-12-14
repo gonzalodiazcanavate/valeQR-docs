@@ -267,7 +267,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T70 | infra | Entorno staging (`snapshot` → staging) | T12 | 🔄 |
 | T71 | infra | Despliegue automático de la web | T70 | 🔄 |
 | T72 | app | E2E con Playwright (base + flujo de canje) | T62 | ✅ |
-| T73 | infra | WAL continuo con pgBackRest (RPO ≤ 15 min) | T70 | ⬜ |
+| T73 | infra | WAL continuo con pgBackRest (RPO ≤ 15 min) | T70 | 🔄 |
 | T74 | infra | Monitorización (Uptime Kuma) y Sentry | T70 | ⬜ |
 
 ### Fase 3 — Comunicación y móvil
