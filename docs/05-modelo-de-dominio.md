@@ -50,7 +50,7 @@ erDiagram
 |---|---|---|
 | `ticket_types` | `id`, `organization_id`, `name`, `description`, `utility`, `metadata` (jsonb, clave/valor libres), `default_validity_days` (nullable: hereda el de la organización, D15), `active`, `created_at` | Definidos por la organización (RF-TKT-07). Se crea un tipo por defecto con la organización |
 | `tickets` | `id`, `organization_id`, `client_id` (→ users), `ticket_type_id`, `metadata` (jsonb, copia del tipo al emitir), `status`, `granted_by`, `granted_at`, `expires_at` (nullable), `note`, `batch_id`, `short_code`, `static_qr_version` (int) | `status` es una **proyección** del libro de eventos. `short_code` único por organización (RF-RDM-07). `static_qr_version` se incrementa al regenerar el QR impreso (RF-TKT-12) |
-| `redemptions` | `id`, `ticket_id` (FK), `organization_id`, `location_id`, `client_id`, `employee_id`, `redeemed_at`, `qr_kind` (`dynamic`/`static`), `device_id`, `idempotency_key`, `ip` | **Append-only**. Sin `UPDATE`/`DELETE` (permisos de BD + trigger) |
+| `redemptions` | `id`, `ticket_id` (FK), `organization_id`, `location_id`, `client_id`, `employee_id`, `redeemed_at`, `qr_kind` (`dynamic`/`static`), `device_id`, `idempotency_key`, `ip` | **Append-only**. Sin `UPDATE`/`DELETE` (permisos de BD + trigger). `location_id` es nulo si el canje se hizo sin sede (organización sin sedes activas, o con una sola no asignada a quien canjea; migración `0013`). `idempotency_key` es única por organización y empleado. `device_id` es una etiqueta del cliente HTTP, no un identificador de aparato |
 | `redemption_reversals` | `id`, `redemption_id` (único), `reverted_by` (platform admin), `reason`, `reverted_at` | **Append-only**. Una reversión devuelve el ticket a `active` (si no ha caducado) |
 | `ticket_events` | `id`, `ticket_id`, `type` (`granted`/`redeemed`/`redemption_reverted`/`voided`/`expired`/`static_qr_regenerated`), `actor_id`, `data`, `at` | Libro de eventos append-only; base de estadísticas y reconstrucción |
 
@@ -69,7 +69,7 @@ erDiagram
 | Tabla | Campos principales | Notas |
 |---|---|---|
 | `audit_log` | `id`, `at`, `actor_id`, `impersonator_id`, `organization_id`, `action`, `entity`, `entity_id`, `metadata`, `ip` | Append-only. Sin datos sensibles en `metadata` |
-| `idempotency_keys` | `key`, `user_id`, `route`, `request_hash`, `response`, `created_at` | TTL 24 h. PK `(user_id, key, route)`; `route` incluye la organización. La usa la emisión de tickets (T47) |
+| `idempotency_keys` | `key`, `user_id`, `route`, `request_hash`, `response`, `created_at` | TTL 24 h. PK `(user_id, key, route)`; `route` incluye la organización. La usa la emisión de tickets (T47). El canje no: su clave vive en `redemptions` |
 | esquema `pgboss` (pg-boss) | gestionado por la librería | Cola de trabajos (emails, push, caducidades). Lo instala `pnpm migrate` con el rol propietario y concede permisos a `autoqr_app`; sin RLS, así que el payload lleva ids y no datos dependientes de la organización |
 
 ## Estados del ticket
@@ -94,7 +94,7 @@ stateDiagram-v2
 4. `redemptions` y `redemption_reversals`, `ticket_events` y `audit_log` no admiten `UPDATE`/`DELETE` por parte del rol de la aplicación.
 5. Una organización nunca se queda sin `org_admin` activo.
 6. El cliente titular debe tener membership activa en la organización del ticket al emitirlo.
-7. `redemptions.location_id` pertenece a la misma organización y el empleado está asignado a esa sede (obligatoria si la organización tiene más de una).
+7. `redemptions.location_id`, si no es nulo, pertenece a la misma organización y el empleado está asignado a esa sede. Es obligatorio si la organización tiene más de una sede activa.
 8. Un QR estático solo es válido si su `static_qr_version` coincide con la del ticket y la organización permite el QR impreso (`allow_static_qr`).
 
 ## Multi-tenancy
@@ -108,7 +108,7 @@ stateDiagram-v2
 - Borrado de cuenta: `users` se **anonimiza** (`name='Usuario eliminado'`, email sustituido por hash, sin teléfono ni avatar). Los registros del libro (canjes, eventos, auditoría) se conservan referenciando al usuario anonimizado, por interés legítimo contable/de auditoría de la organización.
 - Mensajes de un usuario anonimizado: el cuerpo se elimina o se conserva según política de la organización (ver [privacidad](09-seguridad-y-privacidad.md)).
 - Baja de organización: exportación entregada, `status='closed'`, purga física tras el periodo de retención acordado.
-- Retención: sesiones caducadas 30 días; idempotency keys 24 h; audit_log 24 meses (revisable).
+- Retención: sesiones caducadas 30 días; idempotency keys 24 h (las del canje se conservan con el canje); audit_log 24 meses (revisable).
 
 ## Índices relevantes
 
