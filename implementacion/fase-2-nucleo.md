@@ -640,6 +640,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: móvil en la misma red abriendo la web (`pnpm dev --host`) como empleado; escanear el QR mostrado por un cliente en el ordenador. Probar también QR ya usado y PDF impreso.
 **Changelog**: `Añadido — Escáner web con previsualización y confirmación (T62, RF-RDM-01).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/scanner.md`. **Sin probar con cámara real ni móvil**: la verificación usó una cámara simulada en Chrome de escritorio. La cámara exige HTTPS o `localhost`, así que abrir `pnpm dev --host` por la IP de la red local no sirve: usar HTTPS o `adb reverse`. Para T63: el canje ya invalida `['org', orgId, 'redemptions']`; la carpeta es `features/redemptions/`. Para T72: el token se puede inyectar en «Contenido del QR (solo desarrollo)», que no existe en el build de producción. Para T90: implementar `Scanner.scan({ video, signal })` (`platform/scanner.ts`; el nativo ignora `video`) y registrarlo con `setScanner`.
+
 ---
 
 ### T63 — App: historial de canjes
