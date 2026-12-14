@@ -332,6 +332,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: invitar un empleado, aceptar en otra ventana privada (T37) y verlo en la lista de miembros.
 **Changelog**: `Añadido — Invitaciones desde la web (T42).`
 
+> **Hecha** (2026-12-14). **Sin «copiar enlace»**: la API no devuelve el enlace (D24). Las caducadas también se listan y se pueden reenviar; reenviar fija la caducidad en 7 días (D35).
+
 ---
 
 ### T43 — App: plataforma — invitar organización
