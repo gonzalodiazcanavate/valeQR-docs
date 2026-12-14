@@ -789,6 +789,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: `pnpm e2e` en local.
 **Changelog**: `Añadido — Tests E2E con Playwright (T72).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/e2e.md`. Sin job de CI (no hay CI). La API se construye desde `../valeQR-api` (o `VALEQR_API_IMAGE`). Para añadir flujos: reutilizar `e2e/stack.ts` (`seed()`); el worker no se levanta, así que nada que dependa de correo o de trabajos en segundo plano.
+
 ---
 
 ### T73 — Infra: WAL continuo con pgBackRest
