@@ -262,6 +262,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: con una invitación generada (T27/T33), abrir el enlace de Mailpit en el navegador y completar el alta.
 **Changelog**: `Añadido — Pantalla de aceptación de invitación (T37).`
 
+> **Hecha** (2026-12-14). La ruta es `/invitacion?token=` (la que enlazan los emails, D1), **no** `/invite/:token`. `src/contract/` de `app` copiado entero de `api`. Para T42/T43: las pantallas de aceptación ya existen; `slugify` está en `src/lib/slug.ts`.
+
 ---
 
 ### T38 — App: selector de organización y layout por rol
