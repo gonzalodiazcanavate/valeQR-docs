@@ -655,6 +655,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: ver el historial como empleado (solo propios) y como admin (todos).
 **Changelog**: `Añadido — Historial de canjes (T63).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/redemption-history.md`. El cliente también tiene la sección «Canjes». Para T68: la lista está en `features/redemptions/HistoryScreen.tsx`; las estadísticas deben excluir los revertidos, que aquí salen marcados. Para T72: el historial se lee como lista «Canjes».
+
 ---
 
 ## Estadísticas
