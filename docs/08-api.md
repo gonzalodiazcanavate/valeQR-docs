@@ -152,6 +152,8 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 | GET | `/v1/platform/audit` |
 | POST | `/v1/platform/impersonate` (fase S) |
 
+**Reversión de canjes** (implementado, T54). `POST /v1/platform/redemptions/{id}/reverse` `{ reason }` (10–500 caracteres) responde 201 `{ id, redemption_id, reverted_at, ticket: { id, status } }`. No modifica el canje: añade la reversión, el evento `redemption_reverted` y la auditoría `ticket.redemption_reverted` (sin el motivo), y el ticket vuelve a `active`, o a `expired` si ya venció; el QR impreso vuelve a valer. Canje desconocido → 404; ya revertido → 409 `REDEMPTION_ALREADY_REVERTED`. La `Idempotency-Key` del canje revertido sigue devolviéndolo (`replayed: true`); para volver a canjear hace falta otra.
+
 **Usuarios de plataforma** (implementado, T34). `GET /v1/platform/users` responde `{ items, next_cursor }` y el detalle añade `memberships` (sin las dadas de baja). `PATCH` admite `{ status?: "active"|"blocked", force_password_change?: true, reset_mfa?: true }` (al menos uno) y responde el detalle; toda acción efectiva revoca las sesiones de la cuenta (desbloquear no las recupera) y se audita. Forzar el cambio anula la contraseña y envía un enlace de recuperación (1 h). Sobre la cuenta propia, una borrada o forzar el cambio en una bloqueada → `VALIDATION_ERROR`.
 
 **Auditoría** (implementado, T35). `GET /v1/platform/audit?org_id=&actor_id=&action=&from=&to=&limit=&cursor=` responde `{ items, next_cursor }`, de la entrada más reciente a la más antigua: `id`, `at`, `actor_id`, `impersonator_id`, `organization_id`, `action`, `entity`, `entity_id`, `metadata` (solo claves admitidas) e `ip`. Filtros combinables; `action` exacta; `from` inclusivo y `to` exclusivo (ISO 8601 con zona; `from > to` → `VALIDATION_ERROR`). Los eventos `auth.*` y `user.*` no tienen organización, así que `org_id` los excluye.
@@ -181,6 +183,7 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 | `TERMS_NOT_ACCEPTED` | 403 | Hay que aceptar la versión vigente de términos |
 | `TICKET_NOT_ACTIVE` | 409 | Anulado, caducado o no activo |
 | `TICKET_ALREADY_REDEEMED` | 409 | Ya canjeado |
+| `REDEMPTION_ALREADY_REVERTED` | 409 | El canje ya está revertido (solo se revierte una vez) |
 | `TICKET_WRONG_ORG` | 422 | Ticket de otra organización |
 | `SELF_REDEMPTION_FORBIDDEN` | 403 | Auto-canje |
 | `LAST_ADMIN` | 409 | Operación dejaría la organización sin admin |
