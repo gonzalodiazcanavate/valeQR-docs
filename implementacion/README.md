@@ -263,7 +263,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T66 | api | Estadísticas de organización: resumen temporal y filtros | T65 | ✅ |
 | T67 | api | Estadísticas de organización: clientes y empleados | T65 | ✅ |
 | T68 | app | Estadísticas de cliente y empleado | T65 | ✅ |
-| T69 | app | Estadísticas de organización | T66, T67 | ⬜ |
+| T69 | app | Estadísticas de organización | T66, T67 | ✅ |
 | T70 | infra | Entorno staging (`snapshot` → staging) | T12 | ⬜ |
 | T71 | infra | Despliegue automático de la web | T70 | ⬜ |
 | T72 | app | E2E con Playwright (base + flujo de canje) | T62 | ⬜ |
