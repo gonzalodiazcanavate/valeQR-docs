@@ -69,7 +69,7 @@ erDiagram
 | Tabla | Campos principales | Notas |
 |---|---|---|
 | `audit_log` | `id`, `at`, `actor_id`, `impersonator_id`, `organization_id`, `action`, `entity`, `entity_id`, `metadata`, `ip` | Append-only. Sin datos sensibles en `metadata` |
-| `idempotency_keys` | `key`, `user_id`, `route`, `request_hash`, `response`, `created_at` | TTL 24 h |
+| `idempotency_keys` | `key`, `user_id`, `route`, `request_hash`, `response`, `created_at` | TTL 24 h. PK `(user_id, key, route)`; `route` incluye la organización. La usa la emisión de tickets (T47) |
 | esquema `pgboss` (pg-boss) | gestionado por la librería | Cola de trabajos (emails, push, caducidades). Lo instala `pnpm migrate` con el rol propietario y concede permisos a `autoqr_app`; sin RLS, así que el payload lleva ids y no datos dependientes de la organización |
 
 ## Estados del ticket
