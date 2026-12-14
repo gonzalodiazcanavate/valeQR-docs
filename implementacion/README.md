@@ -228,7 +228,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T31 | api | Miembros: cambio de rol y baja (último admin) | T30 | ✅ |
 | T32 | api | Asignación de empleados a sedes | T29, T30 | ✅ |
 | T33 | api | Invitaciones de organización (crear, reenviar, revocar) | T13, T27 | ✅ |
-| T34 | api | Plataforma: usuarios (listar, bloquear, forzar cambio, reset MFA) | T17b, T25 | ⬜ |
+| T34 | api | Plataforma: usuarios (listar, bloquear, forzar cambio, reset MFA) | T17b, T25 | ✅ |
 | T35 | api | Plataforma: auditoría global con filtros | T25 | ⬜ |
 | T36 | api | Tests de aislamiento y matriz de autorización automáticos | T31, T33 | ⬜ |
 | T37 | app | Pantalla pública de aceptar invitación | T09, T27 | ⬜ |
