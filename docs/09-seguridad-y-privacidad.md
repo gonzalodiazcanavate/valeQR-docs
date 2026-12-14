@@ -118,7 +118,7 @@ Correcciones (2026-12-14, `api`, rama `v0.1.0/fix/revision-seguridad-fase-2`), c
 
 Informativas:
 
-- Invitar (`POST …/invitations`) y reenviar tampoco revisan el rol del actor tras bloquear la organización, como ocurría en el alta manual (D100). Visto al corregirla; sin cambiar.
+- Invitar (`POST …/invitations`) y reenviar tampoco revisaban el rol del actor tras bloquear la organización, como ocurría en el alta manual (D100). **Corregido** (2026-12-14), con tests que fallan sin el arreglo.
 
 - `asPlatform` (`db/tenant.ts:48`) no restaura el contexto si su función lanza. Hoy ningún llamador captura el error dentro de la transacción, así que todo termina en `ROLLBACK`; usar `try/finally` evitaría un fallo futuro.
 - Las políticas de `0009` dejan leer las sedes propias de otras organizaciones a una consulta sin filtro de organización; hoy todas filtran.
