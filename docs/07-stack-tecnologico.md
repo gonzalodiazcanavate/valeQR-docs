@@ -24,6 +24,7 @@ Criterios: ligero, eficiente, sencillo, escalable, un único lenguaje (TypeScrip
 | Email | SMTP/API de proveedor UE transaccional (p. ej. Brevo, Postmark UE, Scaleway TEM) vía abstracción `Mailer` | Servidor SMTP propio: mala entregabilidad |
 | Push | FCM (Android + iOS vía APNs) | — |
 | QR y PDF | `qrcode-generator` (matriz del QR, también en `app`) + `pdfkit` con DejaVu Sans (`dejavu-fonts-ttf`); PDF imprimible bajo demanda, sin almacenar (T55) | Servicios externos de PDF: envían datos a terceros |
+| Lectura de QR en la web | `BarcodeDetector` y, donde no existe, `jsQR` (Apache-2.0, JavaScript puro, cumple la CSP; se descarga solo al hacer falta, unos 48 kB comprimido) (T62) | `zxing-wasm` (WebAssembly), `qr-scanner` (worker) |
 | Reverse proxy | **Caddy** (TLS automático, HTTP/3) | Nginx+certbot: más configuración |
 | Contenedores | Docker + Docker Compose | Kubernetes: sobredimensionado |
 | Backups | **pgBackRest** (o WAL-G) a Object Storage UE + `pg_dump` lógico cifrado con restic | — |
