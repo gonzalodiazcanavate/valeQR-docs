@@ -804,6 +804,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: PITR en local a un instante anterior a un borrado de prueba.
 **Changelog**: `Añadido — Archivado WAL y PITR (T73).`
 
+> **Preparada, sin activar** (2026-12-14): configuración, `scripts/pgbackrest.sh`, `restore-test.sh --pitr` y runbook en `infra/docs/backups.md`; PITR ensayado en local contra un S3 simulado. Faltan el VPS, el bucket (N3), las claves y el primer `init` + copia completa. Para T74: vigilar `pgbackrest.sh check` con `PGBACKREST_PING_URL` y el espacio en disco.
+
 ---
 
 ### T74 — Infra: monitorización y Sentry
