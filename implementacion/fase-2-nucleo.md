@@ -578,6 +578,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: emitir 3 tickets a 2 clientes; cortar la red a mitad (DevTools offline) y reintentar → no se duplican.
 **Changelog**: `Añadido — Emisión de tickets (T58).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/ticket-issuance.md`. Para T59: la sección `orgTickets` ya está registrada (`features/tickets/TicketsScreen.tsx`, con el botón de emitir); sustituir el texto de «próximamente» (`t.tickets.listSoon`) por el listado. La emisión invalida `['org', orgId, 'tickets']`.
+
 ---
 
 ### T59 — App: tickets de la organización
