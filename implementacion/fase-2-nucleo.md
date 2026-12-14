@@ -406,6 +406,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: emitir 5 tickets a 2 clientes con curl, repetir con la misma `Idempotency-Key` y comprobar en BD que hay 10.
 **Changelog**: `Añadido — Emisión de tickets individual y en lote, idempotente (T47, RF-TKT-01).`
 
+> **Hecha** (2026-12-14). Contrato en `src/contract/tickets.ts` (`issueTicketsRequestSchema` salió de `schemas.ts`), ver `api/docs/tickets.md`. Para T48: `ticketSchema` (titular, sin `note`) y `adminTicketSchema` ya están definidos; el estado `expired` hay que calcularlo al leer. Para T52: `src/lib/idempotency.ts` es reutilizable. Para T58: copiar los esquemas a `app` (incluido `idempotencyKeySchema` de `schemas.ts`), una `Idempotency-Key` por envío reutilizada solo al reintentar; los clientes se eligen con `GET …/members?role=client` (filtrando los suspendidos) y el tipo con `GET …/ticket-types`.
+
 ---
 
 ### T48 — API: consulta y anulación de tickets
