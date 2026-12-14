@@ -29,6 +29,7 @@ flowchart LR
 ## Principios arquitectónicos
 
 - **Monolito modular** en el backend: un solo despliegue, módulos con fronteras claras (`auth`, `orgs`, `tickets`, `redemptions`, `stats`, `messaging`, `notifications`, `audit`). Se puede extraer un módulo a servicio si algún día hace falta; hoy no.
+- **Web y API en el mismo origen**: Caddy reenvía `/v1` del dominio de la web a la API (sin CORS; cookies de sesión y CSRF de ese dominio). El dominio de la API es para la app móvil.
 - **API sin estado**: todo el estado en PostgreSQL. Esto permite varias instancias detrás de Caddy.
 - **Un único cliente** (React) para web y móvil: Capacitor envuelve la SPA en Android/iOS y aporta plugins nativos (cámara/escáner, push, almacenamiento seguro, deep links).
 - **Contratos compartidos**: los esquemas Zod viven en `src/contract/` de `api` y se replican idénticos en `app` (ADR-017); generan tipos TypeScript y OpenAPI. Los tests de contrato en `api` evitan que servidor y esquemas diverjan; la copia de `app` se mantiene idéntica por procedimiento.
