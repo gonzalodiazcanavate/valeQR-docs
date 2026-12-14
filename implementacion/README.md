@@ -232,7 +232,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T35 | api | Plataforma: auditoría global con filtros | T25 | ✅ |
 | T36 | api | Tests de aislamiento y matriz de autorización automáticos | T31, T33 | ✅ |
 | T37 | app | Pantalla pública de aceptar invitación | T09, T27 | ✅ |
-| T38 | app | Selector de organización y layout por rol | T09, T25 | ⬜ |
+| T38 | app | Selector de organización y layout por rol | T09, T25 | ✅ |
 | T39 | app | Ajustes de organización y plan | T38, T26 | ⬜ |
 | T40 | app | Sedes | T38, T29 | ⬜ |
 | T41 | app | Miembros (listado, alta, rol, baja, sedes) | T38, T31, T32 | ⬜ |
