@@ -38,6 +38,8 @@ Token de un solo uso, caducado, revocado, reutilizado; enumeración de emails; f
 ### Estadísticas
 Datos conocidos con resultados esperados; zonas horarias y cambios de hora (DST); rangos vacíos.
 
+En `app` (T72) `pnpm e2e` cubre en local el flujo de canje (emitir, QR del cliente, canje y segundo canje rechazado) con `axe`; faltan las estadísticas y el resto de flujos por rol.
+
 ## Datos de prueba
 
 - Fábricas (`factories`) y una semilla (`seed`) determinista con 2 organizaciones, usuarios en distintos roles (incluido uno multi-org), tickets en todos los estados.
