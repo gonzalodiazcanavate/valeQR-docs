@@ -69,6 +69,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 **QR estático** (implementado, T51; sin cuerpo; titular u `org_admin`, para el resto un ticket ajeno es 404). `GET …/tickets/{id}/static-qr` responde `{ token, version }` de la versión vigente; `POST …/static-qr/regenerate` sube la versión (invalida los impresos) y responde igual. Solo tickets activos no vencidos: canjeado → `TICKET_ALREADY_REDEEMED`, anulado o caducado → `TICKET_NOT_ACTIVE`. Con `allow_static_qr` desactivado, ambas → 422 `QR_STATIC_REVOKED`.
 
+**PDF imprimible** (implementado, T55; titular u `org_admin`). `GET …/tickets/{id}/pdf?format=a4|a6` (por defecto `a4`) responde `application/pdf` como adjunto, sin caché, con el QR estático vigente. Mismos errores que `GET …/static-qr`; formato no válido → 422 `VALIDATION_ERROR`. No escribe nada.
+
 | Método | Ruta | Rol mín. |
 |---|---|---|
 | GET/PATCH | `/v1/orgs/{orgId}` | C lectura / A edición |

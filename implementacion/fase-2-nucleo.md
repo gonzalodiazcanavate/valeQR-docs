@@ -533,6 +533,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: descargar el PDF con curl, abrirlo y escanear el QR con el móvil (debe leerse el token estático).
 **Changelog**: `Añadido — PDF imprimible del ticket (T55, RF-TKT-10).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/qr.md`. Para T61: `GET …/tickets/{id}/pdf?format=a4|a6` (cookie o Bearer; descargar como blob), con los mismos errores que `static-qr` en `application/problem+json`; copiar `src/contract/tickets.ts` (`TICKET_PDF_FORMATS`). El nombre del fichero va en `Content-Disposition`, que CORS no expone a otro origen: en ese caso la app pone el suyo. Falta probar el escaneo de una hoja impresa con un móvil.
+
 ---
 
 ### T56 — Infra: claves de firma de QR
