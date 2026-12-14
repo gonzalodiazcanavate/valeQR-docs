@@ -253,7 +253,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T56 | infra | Claves de firma de QR: secreto y runbook de rotación | T50 | ✅ |
 | T57 | app | Tipos de ticket | T38, T46 | ✅ |
 | T58 | app | Emisión de tickets | T57, T47 | ✅ |
-| T59 | app | Tickets de la organización (listado, anulación) | T58, T48 | ⬜ |
+| T59 | app | Tickets de la organización (listado, anulación) | T58, T48 | 🔄 |
 | T60 | app | Cliente: mis tickets | T38, T48 | ⬜ |
 | T61 | app | Cliente: QR dinámico, QR estático, PDF | T60, T51, T55 | ⬜ |
 | T62 | app | Empleado: escáner web, preview y confirmación | T38, T52 | ⬜ |
