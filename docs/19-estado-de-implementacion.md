@@ -69,7 +69,7 @@ El trabajo pendiente está desglosado en tareas en la [guía de implementación]
 
 | Área | Pendiente |
 |---|---|
-| API | reinvitar al primer admin (D20), exigir `require_mfa` (D13), estadísticas, mensajería, notificaciones + SSE, UUID v7; auth: códigos de recuperación y desactivación de MFA, desbloqueo manual |
+| API | reinvitar al primer admin (D20), exigir `require_mfa` (D13), exportación e informes de estadísticas (RF-STAT-07, 08), mensajería, notificaciones + SSE, UUID v7; auth: códigos de recuperación y desactivación de MFA, desbloqueo manual |
 | App | Contenido de las pantallas por rol (las que aún faltan), escáner nativo (Capacitor), push, deep links, PWA, i18n completa, Playwright; auth en móvil (Bearer) |
 | Infra | Staging (T70), WAL continuo (pgBackRest), monitorización, despliegue automático de la web; reintroducir CI |
 | Legal | Completar marcadores `[TITULAR]`, `[NIF]`... y revisión por asesor |
