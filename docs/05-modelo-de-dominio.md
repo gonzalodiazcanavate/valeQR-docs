@@ -113,7 +113,8 @@ stateDiagram-v2
 ## Índices relevantes
 
 - `tickets (organization_id, client_id, status)`
-- `tickets (organization_id, status, expires_at)` para el job de caducidad
+- `tickets (organization_id, status, expires_at)`
+- `tickets (expires_at) WHERE status='active'` para el job de caducidad, que recorre todas las organizaciones (T49)
 - `redemptions (organization_id, redeemed_at)`, `(organization_id, employee_id, redeemed_at)`, `(organization_id, client_id, redeemed_at)`
 - `redemptions (organization_id, location_id, redeemed_at)`
 - `memberships (user_id) WHERE status='active'`
