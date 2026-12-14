@@ -48,7 +48,7 @@ erDiagram
 
 | Tabla | Campos principales | Notas |
 |---|---|---|
-| `ticket_types` | `id`, `organization_id`, `name`, `description`, `metadata` (jsonb, clave/valor libres), `default_validity_days` (nullable), `active` | Definidos por la organización (RF-TKT-07). Se crea un tipo por defecto con la organización |
+| `ticket_types` | `id`, `organization_id`, `name`, `description`, `utility`, `metadata` (jsonb, clave/valor libres), `default_validity_days` (nullable: hereda el de la organización, D15), `active`, `created_at` | Definidos por la organización (RF-TKT-07). Se crea un tipo por defecto con la organización |
 | `tickets` | `id`, `organization_id`, `client_id` (→ users), `ticket_type_id`, `metadata` (jsonb, copia del tipo al emitir), `status`, `granted_by`, `granted_at`, `expires_at` (nullable), `note`, `batch_id`, `short_code`, `static_qr_version` (int) | `status` es una **proyección** del libro de eventos. `short_code` único por organización (RF-RDM-07). `static_qr_version` se incrementa al regenerar el QR impreso (RF-TKT-12) |
 | `redemptions` | `id`, `ticket_id` (FK), `organization_id`, `location_id`, `client_id`, `employee_id`, `redeemed_at`, `qr_kind` (`dynamic`/`static`), `device_id`, `idempotency_key`, `ip` | **Append-only**. Sin `UPDATE`/`DELETE` (permisos de BD + trigger) |
 | `redemption_reversals` | `id`, `redemption_id` (único), `reverted_by` (platform admin), `reason`, `reverted_at` | **Append-only**. Una reversión devuelve el ticket a `active` (si no ha caducado) |
