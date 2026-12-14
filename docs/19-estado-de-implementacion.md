@@ -18,7 +18,7 @@ Foto del avance al **cierre de la Fase 1** ([roadmap](15-roadmap.md)): tareas T0
 
 | Requisito | Qué queda cubierto |
 |---|---|
-| RF-AUTH-01 (T27, T30, T33, T37) | Alta solo con invitación de un solo uso: crear (API), aceptar (API y pantalla `/invitacion`) y alta manual (API). Faltan las pantallas de invitar y de miembros (T41–T43) |
+| RF-AUTH-01 (parcial, T27, T30, T33, T37) | Alta solo con invitación de un solo uso: crear (API), aceptar (API y pantalla `/invitacion`) y alta manual (API). Faltan las pantallas de invitar y de miembros (T41–T43) |
 | RF-AUTH-08 (T27, T37) | Aceptar una invitación con una cuenta existente (API y pantalla) |
 | RF-PLAT-01, RF-PLAT-02 (T28) | Alta manual con invitación del primer `org_admin` y alta por invitación, con listado y revocación (API). Falta la pantalla (T43) |
 | RF-AUTH-02 | Login por email y contraseña (sesión por cookie con CSRF o Bearer móvil) |
