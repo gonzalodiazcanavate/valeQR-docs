@@ -63,6 +63,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 `GET /v1/orgs/{orgId}/locations` (implementado, T29; cualquier miembro) responde `{ items: [{ id, name, address, active, created_at }] }`, sin paginar y solo con las activas; `?include_inactive=true` añade las inactivas solo para `org_admin`. `POST` (`{ name, address? }`, 201) y `PATCH …/{locationId}` (`{ name?, address?, active? }`) son de `org_admin`. Crear o reactivar sin plaza → `PLAN_LIMIT_REACHED`; desactivar la última sede activa → `VALIDATION_ERROR`.
 
+`GET /v1/orgs/{orgId}/members?role=&q=&cursor=` (implementado, T30) responde `{ items, next_cursor }` con `{ user_id, name, email, phone, role }`; para `org_admin` además `status`, `locations` y `created_at`. El empleado solo ve clientes activos. `POST` (`org_admin`, `{ email, role, name, phone? }`, 201) crea la cuenta si no existe y envía un enlace de 7 días para fijar la contraseña (se consume en `/v1/auth/password/reset`).
+
 | Método | Ruta | Rol mín. |
 |---|---|---|
 | GET/PATCH | `/v1/orgs/{orgId}` | C lectura / A edición |
