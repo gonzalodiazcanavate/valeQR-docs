@@ -774,6 +774,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - Sí: workflow que recibe el artefacto `dist.tar.gz` de la CI de la app (snapshot → staging, tag → producción con aprobación) y ejecuta `web-deploy.sh`. Ajuste correspondiente documentado para la CI de la app (tarea aparte en app si hace falta).
 **Changelog**: `Añadido — Despliegue automático de la web (T71).`
 
+> **Preparada, sin desplegar ni automatizar** (2026-12-14): `infra/scripts/web-release.sh` y el workflow manual `deploy-web.yml` (ver `infra/docs/deploy.md`), ensayado el script en local y validado el workflow con `actionlint`, sin ejecutarlo. Faltan: VPS y secretos (`DEPLOY_*`, `APP_DEPLOY_KEY`); que `deploy-web.yml` llegue a `main`; y, para el «automático», reintroducir la CI de `app` (hoy no hay artefacto ni disparo, D10), que lance el workflow al fusionar en `snapshot` o etiquetar.
+
 ---
 
 ### T72 — App: E2E con Playwright

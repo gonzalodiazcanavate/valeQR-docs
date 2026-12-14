@@ -47,7 +47,7 @@ Redes por entorno: `db` (interna, sin salida), `edge` (salida de `api` y `worker
 
 ## CI/CD
 
-**Estado real (fin de la fase 1)**: la CI de GitHub Actions (`ci.yml`) se eliminó de `api`, `app` e `infra`; las comprobaciones (lint, tipos, tests, build, `docs-check`) se ejecutan en local antes de fusionar. Solo quedan en `valeQR-infra` los despliegues manuales `deploy.yml` (*environment* `production` con reviewers) y `deploy-staging.yml` (*environment* `staging`, imagen `sha-<commit>` construida a mano desde `snapshot`): `workflow_dispatch` con el tag; ejecutan por SSH `git pull` + `scripts/deploy.sh <tag> [staging]`. El secreto `CONTRACT_DEPLOY_KEY` ya no hace falta (ADR-017). El flujo objetivo, cuando se restablezca la CI, es:
+**Estado real (fin de la fase 1)**: la CI de GitHub Actions (`ci.yml`) se eliminó de `api`, `app` e `infra`; las comprobaciones (lint, tipos, tests, build, `docs-check`) se ejecutan en local antes de fusionar. Solo quedan en `valeQR-infra` los despliegues manuales `deploy-web.yml` (web: construye `app` desde `v‹ver›/snapshot` para staging o desde un tag `v‹ver›` para producción), `deploy.yml` (*environment* `production` con reviewers) y `deploy-staging.yml` (*environment* `staging`, imagen `sha-<commit>` construida a mano desde `snapshot`): estos dos, `workflow_dispatch` con el tag de la imagen de la API; ejecutan por SSH `git pull` + `scripts/deploy.sh <tag> [staging]`. El secreto `CONTRACT_DEPLOY_KEY` ya no hace falta (ADR-017). El flujo objetivo, cuando se restablezca la CI, es:
 
 ```mermaid
 flowchart LR
@@ -62,7 +62,7 @@ flowchart LR
 ```
 
 - **API**: imagen a GHCR con tag inmutable (SHA y semver). `deploy.sh` descarga `api`, `worker`, `migrate` y `caddy`, ejecuta las migraciones **antes** de levantar la nueva versión (job `migrate` una sola vez), arranca después `api` y `worker` (nunca antes de migrar) y comprueba que la API esté `healthy` y el worker `running`; las migraciones deben ser compatibles hacia atrás (patrón expand/contract) para permitir rollback.
-- **Web**: build estático servido por Caddy desde un volumen; despliegue atómico (carpeta versionada + symlink).
+- **Web**: build estático servido por Caddy desde un volumen; despliegue atómico (carpeta versionada + symlink). Hoy se lanza a mano con `scripts/web-release.sh` o `deploy-web.yml` (T71; ver `valeQR-infra/docs/deploy.md`).
 - **Rollback**: re-desplegar el tag anterior; si hubo migración, solo con migraciones expand/contract. Procedimiento en runbook.
 - **Móvil**: GitHub Actions (runner macOS para iOS) → Fastlane → TestFlight / Google Play pruebas internas → producción por revisión manual.
 - Despliegue sin downtime visible: reinicio rápido de la API (<10 s) y reintentos del cliente con idempotencia; evolucionar a blue/green con Caddy si hace falta.
