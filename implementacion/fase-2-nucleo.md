@@ -1192,7 +1192,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 #### T109 — Infra: variables de la API que Compose no pasa
 
 - **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/fix/variables-api-compose`
-- **Depende de**: T19, T70
+- **Depende de**: T19, T56 (los ficheros de staging los dejó T70, ya fusionados aunque siga 🔄)
 - **Requisitos**: RF-AUTH-10 · **Leer**: `docs/stack.md`, `docs/deploy.md` · `valeQR-api/src/config.ts`
 
 **Alcance**
@@ -1348,7 +1348,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 > **Necesita decisión del usuario antes de implementar**: D96: cuenta de Sentry en la región UE y DPA firmado (subencargado). El código puede escribirse sin DSN (queda inactivo).
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sentry`
-- **Depende de**: T74
+- **Depende de**: T11 (las variables de Compose las dejó T74, ya fusionadas aunque siga 🔄)
 - **Requisitos**: RNF-OBS-01 · **Leer**: `docs/foundation.md`, `docs/worker.md` · `valeQR-infra/docs/monitoring.md`, `valeQR-docs/docs/17` (D96)
 
 **Alcance**
@@ -1371,7 +1371,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 > **Necesita decisión del usuario antes de implementar**: además de la de T118 (D96), cómo llegan los eventos con la CSP actual (`connect-src 'self'`): abrirla a Sentry (tarea de `infra` aparte, a crear entonces) o un túnel por `/v1` (tarea de `api` aparte). Recomendación: abrir la CSP solo al host de ingestión UE.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/sentry`
-- **Depende de**: T74
+- **Depende de**: T07 (`VITE_SENTRY_DSN` la dejó T74, ya fusionada aunque siga 🔄)
 - **Requisitos**: RNF-OBS-01 · **Leer**: `docs/foundation.md` · `valeQR-infra/docs/monitoring.md`
 
 **Alcance**
