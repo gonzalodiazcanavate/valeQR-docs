@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Retirada del repo `valeQR-contract`: ADR-017, esquemas en `src/contract/` de api y app; guía de implementación sin tags ni tareas de contrato (T24, T45, T64, T75 absorbidas en T25, T46, T65, T76), docs y plantillas actualizadas (requiere propagar `templates/` a los repos).
 
 ### Añadido
+- Estado de la pantalla de invitación (T37), decisión en `17` y rutas reales en las fichas T37 y T93.
 - Tests de aislamiento y matriz de autorización en 19 y 14 (T36).
 - Auditoría de plataforma en `08-api`, índice en `05`, estado en `19` y decisión en `17` (T35).
 - Usuarios de plataforma en `08-api`, estado en `19` y decisiones en `17` (T34).

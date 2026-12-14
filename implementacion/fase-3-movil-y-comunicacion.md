@@ -251,8 +251,8 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 - **Requisitos**: RF-PLT-03
 
 **Alcance**
-- Sí: intent filters (Android) y associated domains (iOS) para `/invite/*` y `/reset-password`; al abrir el enlace, la app navega a la ruta correspondiente.
-**Verificación manual**: `adb shell am start -a android.intent.action.VIEW -d "https://‹dominio›/invite/‹token›"` abre la app en la pantalla de invitación.
+- Sí: intent filters (Android) y associated domains (iOS) para `/invitacion` y `/restablecer-password`; al abrir el enlace, la app navega a la ruta correspondiente.
+**Verificación manual**: `adb shell am start -a android.intent.action.VIEW -d "https://‹dominio›/invitacion?token=‹token›"` abre la app en la pantalla de invitación.
 **Changelog**: `Añadido — Enlaces profundos para invitaciones y recuperación (T93).`
 
 ---
