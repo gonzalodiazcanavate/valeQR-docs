@@ -95,7 +95,7 @@ stateDiagram-v2
 5. Una organización nunca se queda sin `org_admin` activo.
 6. El cliente titular debe tener membership activa en la organización del ticket al emitirlo.
 7. `redemptions.location_id` pertenece a la misma organización y el empleado está asignado a esa sede (obligatoria si la organización tiene más de una).
-8. Un QR estático solo es válido si su `static_qr_version` coincide con la del ticket.
+8. Un QR estático solo es válido si su `static_qr_version` coincide con la del ticket y la organización permite el QR impreso (`allow_static_qr`).
 
 ## Multi-tenancy
 
