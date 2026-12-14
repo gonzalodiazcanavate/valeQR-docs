@@ -282,7 +282,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T106 | api | Exigir `require_mfa` de la organización | T17b, T26 | ⬜ |
 | T107 | app | Pantalla de MFA obligatorio por organización | T106, T21, T39 | ⬜ |
 | T108 | app | Páginas de términos y privacidad | T22 | ⬜ |
-| T109 | infra | Variables de la API que faltan en Compose | T19, T70 | ⬜ |
+| T109 | infra | Variables de la API que faltan en Compose | T19, T56 | ⬜ |
 | T110 | api | MFA: códigos de recuperación y desactivación | T17b | ⬜ |
 | T111 | app | MFA: recuperación y desactivación | T110, T21 | ⬜ |
 | T112 | api | Purga por retención de datos | T49 | ⬜ |
@@ -291,8 +291,8 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T115 | app | Logo de organización | T114, T39 | ⬜ |
 | T116 | api | Exportar estadísticas a CSV (S) | T66, T67 | ⬜ |
 | T117 | app | Exportar estadísticas a CSV (S) | T116, T69 | ⬜ |
-| T118 | api | Sentry en api y worker | T74 | ⬜ |
-| T119 | app | Sentry en la web | T74 | ⬜ |
+| T118 | api | Sentry en api y worker | T11 | ⬜ |
+| T119 | app | Sentry en la web | T07 | ⬜ |
 | T120 | api | CI: comprobaciones y publicación de la imagen | — | ⬜ |
 | T121 | app | CI de la web y disparo del despliegue | T70 | ⬜ |
 | T122 | manual | Verificación en dispositivos reales | T61, T62, T70 | ⬜ |
