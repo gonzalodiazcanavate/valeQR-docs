@@ -248,7 +248,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T51 | api | QR estático y regeneración | T50 | ✅ |
 | T52 | api | Endpoints de canje: preview y confirmar | T51 | ✅ |
 | T53 | api | Listado de canjes por rol | T52 | ✅ |
-| T54 | api | Reversión de canje (plataforma) | T52, T23 | ⬜ |
+| T54 | api | Reversión de canje (plataforma) | T52, T23 | ✅ |
 | T55 | api | PDF imprimible del ticket | T51 | ⬜ |
 | T56 | infra | Claves de firma de QR: secreto y runbook de rotación | T50 | ⬜ |
 | T57 | app | Tipos de ticket | T38, T46 | ⬜ |
