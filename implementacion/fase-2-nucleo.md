@@ -682,6 +682,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: comparar los números con consultas SQL hechas a mano.
 **Changelog**: `Añadido — Estadísticas de cliente y empleado (T65).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/stats.md`. Para T66 y T67: reutilizar `statsQuerySchema` (`src/contract/stats.ts`), la exclusión de revertidos y el `date_trunc` con la zona de `src/modules/stats/queries.ts`; contar canjes (un ticket puede tener varios) y contemplar los que no tienen sede. Para T68: copiar `src/contract/` (`stats.ts`, `index.ts`) hasta que `diff -r` salga vacío; la serie omite los periodos sin canjes (rellenar huecos en pantalla) y `period` es una fecha local, sin hora: no convertirla con `new Date()`; `/stats/me` rechaza `employee_id`.
+
 ---
 
 ### T66 — API: estadísticas de organización (resumen)
