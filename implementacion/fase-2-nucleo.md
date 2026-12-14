@@ -697,6 +697,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: semilla con datos de 3 meses y revisión de la serie.
 **Changelog**: `Añadido — Resumen temporal de la organización (T66, RF-STAT-03).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/stats.md`. Para T69: copiar `src/contract/stats.ts` (`orgOverviewStatsSchema`); la serie omite los periodos sin movimientos (rellenar huecos en pantalla); con filtro de sede o empleado solo cambia `redeemed` (indicarlo en la pantalla, D84). Para T67: la condición de canje vigente (`NOT_REVERTED`) está en `src/modules/stats/queries.ts`.
+
 ---
 
 ### T67 — API: estadísticas de organización (clientes y empleados)
