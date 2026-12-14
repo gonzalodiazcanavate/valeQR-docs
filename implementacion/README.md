@@ -251,7 +251,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T54 | api | Reversión de canje (plataforma) | T52, T23 | ✅ |
 | T55 | api | PDF imprimible del ticket | T51 | ✅ |
 | T56 | infra | Claves de firma de QR: secreto y runbook de rotación | T50 | ✅ |
-| T57 | app | Tipos de ticket | T38, T46 | ⬜ |
+| T57 | app | Tipos de ticket | T38, T46 | ✅ |
 | T58 | app | Emisión de tickets | T57, T47 | ⬜ |
 | T59 | app | Tickets de la organización (listado, anulación) | T58, T48 | ⬜ |
 | T60 | app | Cliente: mis tickets | T38, T48 | ⬜ |
