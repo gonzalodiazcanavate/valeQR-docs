@@ -84,12 +84,15 @@ flowchart LR
 
 | Señal | Herramienta | Alertas |
 |---|---|---|
-| Disponibilidad | Uptime Kuma (externo) sobre `/readyz` y la web | Caída > 2 min |
+| Disponibilidad | Uptime Kuma (externo) sobre `/healthz`, `/readyz`, la web y `/v1` a través de ella | Caída > 2 min, certificado a punto de caducar |
+| Host | `scripts/host-check.sh` (cron) + latido: disco, `postgres`, `api` y `worker` | Disco > 80 %, servicio parado |
 | Logs | Pino JSON → Docker → rotación local (+ Loki opcional) | — |
-| Errores | Sentry SaaS UE (plan gratuito) | Nuevos errores, picos |
+| Errores | Sentry SaaS UE (plan gratuito); variables preparadas, sin integrar en `api` ni `app` | Nuevos errores, picos |
 | Métricas | `/metrics` (Prometheus) + Grafana (fase S) | CPU, RAM, disco > 80 %, latencia p95, tasa 5xx, cola de jobs |
 | Auditoría de negocio | `audit_log` | Reversiones de canje, logins de admin, picos de canjes por empleado |
-| Backups | Healthcheck de cron (p. ej. healthchecks.io) | Backup no completado |
+| Backups | Latido de `backup.sh` y `pgbackrest.sh check` (monitor *push* de Uptime Kuma u otro) | Backup no completado, WAL sin archivar |
+
+Estado: disponibilidad, host y latidos **preparados y ensayados en local, sin activar** (T74); métricas, pendientes. Alertas por email. Runbook en `valeQR-infra/docs/monitoring.md`.
 
 ## Configuración y secretos
 
