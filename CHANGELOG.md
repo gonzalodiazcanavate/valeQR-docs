@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Retirada del repo `valeQR-contract`: ADR-017, esquemas en `src/contract/` de api y app; guía de implementación sin tags ni tareas de contrato (T24, T45, T64, T75 absorbidas en T25, T46, T65, T76), docs y plantillas actualizadas (requiere propagar `templates/` a los repos).
 
 ### Añadido
+- Estado de la monitorización y la gestión de errores (preparada, sin activar) y decisiones asociadas (T74).
 - WAL continuo y PITR preparados (sin activar): despliegue, estado, decisiones y ficha (T73).
 - E2E web con Playwright en `app`: estado, estrategia de pruebas, decisiones y ficha (T72).
 - Despliegue de la web preparado (manual): arquitectura, estado, decisiones y ficha (T71).
