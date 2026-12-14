@@ -436,6 +436,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: emitir un ticket con caducidad en 1 minuto, esperar y lanzar el job a mano (comando documentado) → `expired`.
 **Changelog**: `Añadido — Caducidad automática de tickets (T49).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/tickets.md` (Caducidad) y `api/docs/worker.md` (jobs periódicos: `cron` en `defineJob`; los jobs que tocan datos reciben `pool`). La columna `status` puede ir hasta 15 min por detrás de `expires_at`: se sigue comprobando la fecha. Comando manual: `pnpm job:enqueue tickets.expire`.
+
 ---
 
 ### T50 — API: firma de QR y QR dinámico
