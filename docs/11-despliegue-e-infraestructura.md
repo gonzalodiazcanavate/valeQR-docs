@@ -38,12 +38,12 @@ DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esenc
 | `api` | `ghcr.io/gonzalodiazcanavate/valeqr-api:<tag>` | Usuario no root, healthcheck `/readyz`, límite de memoria |
 | `worker` | misma imagen que `api`, comando `node dist/worker.js` | Jobs (pg-boss): emails ya implementados; push, caducidad y limpieza, pendientes. Sin puertos ni healthcheck HTTP (`deploy.sh` comprueba que siga `running`); `stop_grace_period: 40s`; mismo endurecimiento que la API, 384 MB |
 | `migrate` (perfil `tools`) | misma imagen, `node dist/db/migrate-cli.js` | Migraciones SQL y esquema `pgboss`; se ejecuta antes de levantar `api` y `worker` |
-| `postgres` | `postgres:<LTS>` | Volumen dedicado, no expuesto, `archive_mode` hacia pgBackRest |
-| `pgbackrest` | sidecar o cron en el host | Backups y archivado WAL |
+| `postgres` | `postgres:<LTS>` | Imagen propia `valeqr-postgres` (PostgreSQL 17 + pgBackRest). Volumen dedicado, no expuesto; archivado WAL si `PG_ARCHIVE_MODE=on` |
+| `s3-relay`, `s3-egress` (perfil `pgbackrest`) | la de `postgres` (`socat`) | Única salida de PostgreSQL hacia el S3 de las copias; solo con el archivado activo. Las copias base se lanzan por cron (`scripts/pgbackrest.sh`) |
 
 Errores: Sentry SaaS (región UE, plan gratuito); GlitchTip autoalojado necesita BD y recursos propios y no cabe en el presupuesto inicial.
 
-Redes por entorno: `db` (interna, sin salida), `edge` (salida de `api` y `worker`) y `autoqr-proxy-prod` / `autoqr-proxy-staging` (Caddy con la API de cada entorno). Solo `caddy` publica puertos. Detalle en `valeQR-infra/docs/stack.md` y `staging.md`.
+Redes por entorno: `db` (interna, sin salida), `edge` (salida de `api` y `worker`), `relay` y `backup` (relés de copias) y `autoqr-proxy-prod` / `autoqr-proxy-staging` (Caddy con la API de cada entorno). Solo `caddy` publica puertos. Detalle en `valeQR-infra/docs/stack.md` y `staging.md`.
 
 ## CI/CD
 
@@ -72,11 +72,11 @@ flowchart LR
 | Elemento | Frecuencia | Destino | Retención |
 |---|---|---|---|
 | WAL continuo | Continuo | Object Storage UE (cifrado) | 14 días |
-| Backup base completo | Semanal (+ diferencial diario) | Object Storage UE (cifrado) | 4 semanas |
-| `pg_dump` lógico cifrado (restic) | Diario | Otro proveedor/región | 30 días |
+| Backup base completo | Semanal (+ diferencial diario) | Object Storage UE (cifrado) | 14 días (las que hagan falta para volver a cualquier instante del periodo) |
+| `pg_dump` lógico cifrado (age) | Diario | Otro proveedor/región | 30 días |
 | Configuración e infra | Cada commit | Repositorio `valeQR-infra` (secretos con sops) | — |
 
-- RPO ≤ 15 min, RTO ≤ 4 h (objetivo). **Estado real**: solo está implementada la copia lógica diaria cifrada con `age` (RPO ≤ 24 h) en `valeQR-infra/scripts/backup.sh`; el WAL continuo con pgBackRest está pendiente. `pg_dump` se ejecuta como superusuario porque la RLS forzada impide volcar con el propietario.
+- RPO ≤ 15 min, RTO ≤ 4 h (objetivo). **Estado real**: está la copia lógica diaria cifrada con `age` (`valeQR-infra/scripts/backup.sh`) y el WAL continuo con pgBackRest y PITR **preparado y ensayado en local, sin activar** (T73): hasta activarlo en el VPS el RPO real sigue siendo ≤ 24 h. Runbook en `valeQR-infra/docs/backups.md`. `pg_dump` se ejecuta como superusuario porque la RLS forzada impide volcar con el propietario.
 - **Prueba de restauración trimestral** automatizada en staging (`scripts/restore-test`) con verificación de integridad (conteos e invariantes del [modelo](05-modelo-de-dominio.md)).
 - Claves de cifrado de backups guardadas fuera del VPS.
 
