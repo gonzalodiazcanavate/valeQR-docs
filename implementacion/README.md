@@ -242,7 +242,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T45 | contract | Esquemas de tickets, tipos, QR y canje (respuestas) | T24 | ⏸️ absorbida en T46 |
 | T46 | api | Tipos de ticket | T25 | ✅ |
 | T47 | api | Emisión de tickets (individual y lote, idempotente) | T46 | ✅ |
-| T48 | api | Consulta y anulación de tickets | T47 | ⬜ |
+| T48 | api | Consulta y anulación de tickets | T47 | ✅ |
 | T49 | api | Job de caducidad de tickets | T11, T47 | ⬜ |
 | T50 | api | Firma de QR y QR dinámico (90 s) | T48 | ⬜ |
 | T51 | api | QR estático y regeneración | T50 | ⬜ |
