@@ -118,5 +118,6 @@ stateDiagram-v2
 - `redemptions (organization_id, location_id, redeemed_at)`
 - `memberships (user_id) WHERE status='active'`
 - `notifications (user_id, read_at, created_at)`
+- `audit_log (organization_id, at)` y `(at, id)` para la auditoría global de plataforma
 
 Estadísticas: consultas directas con agregaciones sobre estos índices; si el volumen lo requiere, vistas materializadas o tabla `stats_daily` actualizada por job (ver [arquitectura](06-arquitectura.md)).
