@@ -86,7 +86,7 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 | Método | Ruta | Rol mín. |
 |---|---|---|
-| POST | `/v1/orgs/{orgId}/tickets` | A (emitir; `client_ids[]`, `ticket_type_id`, `quantity`, `expires_at?`, `note`) |
+| POST | `/v1/orgs/{orgId}/tickets` | A (emitir; `client_ids[]`, `ticket_type_id`, `quantity`, `expires_at?`, `note?`; `Idempotency-Key`) |
 | GET/POST | `/v1/orgs/{orgId}/ticket-types` | C lectura / A creación |
 | PATCH | `/v1/orgs/{orgId}/ticket-types/{id}` | A (editar, activar o desactivar) |
 | GET | `/v1/orgs/{orgId}/tickets?client_id=&status=` | A todos; C/E solo propios |
@@ -100,6 +100,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 | GET | `/v1/orgs/{orgId}/redemptions?employee_id=&client_id=&from=&to=` | A todos; E propios; C propios |
 
 **Tipos de ticket** (implementado, T46). `GET …/ticket-types?include_inactive=&limit=&cursor=` responde `{ items, next_cursor }`, del más reciente al más antiguo; `include_inactive` solo tiene efecto para `org_admin`. Cada tipo: `id`, `name`, `description`, `utility`, `metadata`, `default_validity_days`, `active`, `created_at`. `POST` `{ name, description?, utility?, metadata?, default_validity_days?, active? }` → 201. `PATCH` admite los mismos campos, todos opcionales (`metadata` sustituye al mapa entero). `name` 1–80, `description` 1–500, `utility` 1–200 (`null` los quita); `metadata` hasta 20 entradas (clave 1–60, valor de texto 1–200, sin orden garantizado); `default_validity_days` 1–3650 o `null` (hereda el de la organización, [D15](17-riesgos-y-preguntas-abiertas.md)). Un tipo ajeno o inexistente → 404.
+
+**Emisión de tickets** (implementado, T47). `POST …/tickets` con cabecera `Idempotency-Key` (8–128 caracteres) y `{ client_ids, ticket_type_id, quantity, expires_at?, note? }`: `client_ids` 1–100 sin repetidos, `quantity` 1–100 por cliente, `expires_at` futura con zona (sin ella: caducidad del tipo → de la organización → ninguna), `note` 1–500 (interna). Responde 201 `{ batch_id, ticket_type: { id, name }, granted_at, expires_at, note, total, items: [{ client_id, tickets: [{ id, short_code }] }] }`, en el orden de `client_ids`. Repetir la petición con la misma clave (24 h, también a la vez) devuelve la misma respuesta sin emitir de nuevo; con otro cuerpo, `VALIDATION_ERROR`. Un tipo ajeno, inexistente o desactivado, o algún destinatario que no sea cliente activo → `VALIDATION_ERROR` y no se crea nada. El cliente genera una clave por envío del formulario y la reutiliza solo al reintentarlo.
 
 ### Estadísticas
 
