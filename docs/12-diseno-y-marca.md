@@ -75,7 +75,7 @@ Modo oscuro: soportado vía tokens CSS (variables), no valores fijos en componen
 
 - Móvil: barra inferior (máx. 4–5 elementos) según rol. Objetivo: Empleado: Escáner · Actividad · Perfil. Cliente: Inicio · Historial · Mensajes · Perfil.
 - Escritorio: barra lateral con las secciones del rol.
-- Implementado hoy (T38, [17](17-riesgos-y-preguntas-abiertas.md)): barra lateral (desplegable en móvil), sin barra inferior todavía. Cliente: Mis tickets. Empleado: Escanear · Canjes · Mis tickets. Admin: Estadísticas · Miembros · Tickets · Tipos de ticket (T57) · Sedes · Escanear · Canjes · Ajustes · Mis tickets. Perfil está en el menú del header, junto al selector de organización.
+- Implementado hoy (T38, [17](17-riesgos-y-preguntas-abiertas.md)): barra lateral (desplegable en móvil), sin barra inferior todavía. Cliente: Mis tickets (T60: saldo, pestañas por estado y detalle; el botón «Mostrar QR» llega en T61). Empleado: Escanear · Canjes · Mis tickets. Admin: Estadísticas · Miembros · Tickets · Tipos de ticket (T57) · Sedes · Escanear · Canjes · Ajustes · Mis tickets. Perfil está en el menú del header, junto al selector de organización.
 
 ## Textos y tono
 
