@@ -624,6 +624,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: mostrar el QR, escanearlo con la pantalla del empleado (T62) o con curl de preview.
 **Changelog**: `Añadido — QR dinámico, QR estático y PDF para el cliente (T61).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/client-qr.md`. Para T62: falta escanear con cámara real el QR de pantalla y la hoja impresa; para probar el preview basta el token del QR (el cuerpo es `{ "token" }`). El QR se dibuja con `components/QrSvg.tsx`. Para T84: al recibir el canje, invalidar `['org', orgId, 'tickets']` (el detalle pasa a «Canjeado» y la pantalla del QR se cierra sola).
+
 ---
 
 ### T62 — App: escáner web y confirmación
