@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Retirada del repo `valeQR-contract`: ADR-017, esquemas en `src/contract/` de api y app; guía de implementación sin tags ni tareas de contrato (T24, T45, T64, T75 absorbidas en T25, T46, T65, T76), docs y plantillas actualizadas (requiere propagar `templates/` a los repos).
 
 ### Añadido
+- Estado, decisiones y ficha al día con el historial de canjes en `app` (T63).
 - Escáner web del empleado (T62, RF-RDM-01): estado, menú en `12`, decisiones en `17` y notas en la ficha.
 - Estado, riesgos y guía al día con el QR del cliente y el PDF en la web (T61).
 - Estado de «Mis tickets» en `19`, navegación en `12`, decisiones en `17` y notas para T61 (T60).
