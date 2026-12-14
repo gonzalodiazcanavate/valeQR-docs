@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Retirada del repo `valeQR-contract`: ADR-017, esquemas en `src/contract/` de api y app; guía de implementación sin tags ni tareas de contrato (T24, T45, T64, T75 absorbidas en T25, T46, T65, T76), docs y plantillas actualizadas (requiere propagar `templates/` a los repos).
 
 ### Añadido
+- Estado y decisiones de la gestión de miembros en la web (T41).
 - Estado y decisiones tras la pantalla de sedes de la web (T40).
 - Estado y requisitos tras los ajustes de organización en la web (T39).
 - Estado del selector de organización y la navegación por rol en `19` y `12`, y decisión en `17` (T38).
