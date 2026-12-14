@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Retirada del repo `valeQR-contract`: ADR-017, esquemas en `src/contract/` de api y app; guía de implementación sin tags ni tareas de contrato (T24, T45, T64, T75 absorbidas en T25, T46, T65, T76), docs y plantillas actualizadas (requiere propagar `templates/` a los repos).
 
 ### Añadido
+- Estado de «Mis tickets» en `19`, navegación en `12`, decisiones en `17` y notas para T61 (T60).
 - Historial de eventos del ticket documentado (API, estado y D73) y T59 completada.
 - Tickets de la organización en la web (T59, parcial): estado, decisiones (historial de eventos pendiente de API) y tablero.
 - Estado, decisiones y tablero de la emisión de tickets en `app` (T58).

@@ -608,6 +608,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: como cliente con tickets en varios estados.
 **Changelog**: `Añadido — Mis tickets (T60, RF-TKT-05).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/my-tickets.md`. Para T61: el detalle es `/o/:orgId/tickets/mine/:ticketId` (`features/tickets/MyTicketScreen.tsx`, componente `Detail`; ahí van el QR y el PDF, solo si `status === 'active'`), la ruta está en `router.tsx` (`myTicketRoute`; una pantalla de QR puede ser hija suya, y `activeSection` mantiene marcado el menú). Lecturas en `features/tickets/mineApi.ts`, claves `['org', orgId, 'tickets', 'mine', userId, …]`; `useHolder()` da `api`, `orgId`, `userId` y rol. Para un `org_admin`, el detalle ya descarta los tickets de otro: no saltarse `useMyTicket`. Copiar `src/contract/qr.ts` de `api` si ha cambiado.
+
 ---
 
 ### T61 — App: QR del cliente y PDF
