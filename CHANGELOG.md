@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Retirada del repo `valeQR-contract`: ADR-017, esquemas en `src/contract/` de api y app; guía de implementación sin tags ni tareas de contrato (T24, T45, T64, T75 absorbidas en T25, T46, T65, T76), docs y plantillas actualizadas (requiere propagar `templates/` a los repos).
 
 ### Añadido
+- Estado, decisiones y tablero de la emisión de tickets en `app` (T58).
 - Tipos de ticket en la web (T57, RF-TKT-07): estado, menú en `12`, decisión en `17` y nota en la ficha.
 - Claves de firma de QR en infraestructura: estado, decisiones D y nota en la ficha T56 (T56).
 - PDF imprimible del ticket en `api` (T55, RF-TKT-10): estado, API, stack, decisiones y relevo para T61.
