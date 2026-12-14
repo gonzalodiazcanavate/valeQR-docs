@@ -563,6 +563,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: crear un tipo con dos metadatos.
 **Changelog**: `Añadido — Tipos de ticket (T57).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/ticket-types.md`. Para T58: `src/contract/` de `app` es copia exacta de `api` a esta fecha (incluye `tickets.ts` e `idempotencyKeySchema`). `useTicketTypes(api, orgId)` (`features/ticket-types/api.ts`, clave `['org', orgId, 'ticket-types']`) es una consulta infinita (50 por página) **con inactivos**: el selector de emisión debe filtrar `active` y cargar el resto de páginas, o pedir su propia lista sin `include_inactive` (con otra clave).
+
 ---
 
 ### T58 — App: emisión de tickets
