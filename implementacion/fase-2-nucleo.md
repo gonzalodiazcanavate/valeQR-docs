@@ -712,6 +712,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: comprobar que un cliente sin tickets aparece como «sin saldo».
 **Changelog**: `Añadido — Estadísticas por cliente y por empleado (T67, RF-STAT-04, RF-STAT-05).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/stats.md`. Para T69: copiar `src/contract/stats.ts` (`clientRankingPageSchema`, `employeeRankingPageSchema`); el `next_cursor` va ligado a `sort` y `order` y al cambiar orden o filtros se vuelve a la primera página; `last_redemption_at` puede ser `null`; «sin saldo» es `active_tickets: 0` (filtro `no_balance=true`); la `series` de cada empleado omite los periodos sin canjes (D85, D86).
+
 ---
 
 ### T68 — App: estadísticas de cliente y empleado
