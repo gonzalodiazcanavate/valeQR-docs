@@ -454,6 +454,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: como cliente, pedir el QR de un ticket y decodificar el token (sin datos personales).
 **Changelog**: `Añadido — Firma de QR y QR dinámico de 90 s (T50, RF-TKT-06).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/qr.md`. Para T51: reutilizar `seal`/`verifyQr` de `src/modules/qr/signer.ts` (el `kid` va dentro de la firma; `verifyQr` ya comprueba la firma de `v1s`). Para T52: `verifyQr` no consulta la BD (estado, organización y `static_qr_version` son del canje). Para T55: el PDF usa las mismas claves. Para T56: `QR_SIGNING_KEYS` es obligatoria en producción para `api` **y** `worker`. Para T61: copiar `src/contract/qr.ts` (`dynamicQrResponseSchema`).
+
 ---
 
 ### T51 — API: QR estático y regeneración
@@ -534,7 +536,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 - **Leer**: `docs/secrets.md`
 
 **Alcance**
-- Sí: `QR_SIGNING_KEYS` en los `*.env.example` y en la plantilla de secretos cifrados; runbook de rotación (añadir clave nueva al principio, desplegar, retirar la antigua tras la vida máxima del estático) en `docs/secrets.md`.
+- Sí: `QR_SIGNING_KEYS` en los `*.env.example`, en el `environment` de `api` y `worker` de `compose/docker-compose.yml` (sin ella no arrancan en producción; formato `kid:base64,...`) y en la plantilla de secretos cifrados; runbook de rotación (añadir clave nueva al principio, desplegar, retirar la antigua tras la vida máxima del estático) en `docs/secrets.md`.
 **Verificación manual**: revisar el runbook.
 **Changelog**: `Añadido — Gestión y rotación de claves de firma de QR (T56).`
 

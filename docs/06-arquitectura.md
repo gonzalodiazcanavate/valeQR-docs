@@ -66,7 +66,7 @@ Hay **dos tipos de QR** por ticket, porque los tickets también pueden imprimirs
 | Mitigaciones | Un solo uso, estado en BD | Un solo uso (el segundo escaneo se rechaza), regeneración que invalida los impresos, registro del tipo (`qr_kind`) y auditoría; la organización puede desactivar el QR estático en sus ajustes |
 
 Común a ambos:
-1. Firma HMAC-SHA256 con clave del servidor, rotable con `kid`; no hay datos personales en el QR.
+1. Firma HMAC-SHA256 con clave del servidor, rotable con `kid` (va delante del HMAC, dentro de `<firma>`: `<kid><43 caracteres>`); claves en `QR_SIGNING_KEYS`, la primera firma y todas verifican. No hay datos personales en el QR.
 2. La validación comprueba firma, caducidad (dinámico), `qrVersion` (estático), organización, estado del ticket y rol del empleado.
 3. El canje es de **un solo uso** y comprueba el estado en base de datos, así que no depende de la vida del token.
 4. El PDF solo lo genera el titular o un `org_admin`; el servidor lo genera bajo demanda, no se almacena.
