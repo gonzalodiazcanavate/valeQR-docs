@@ -593,7 +593,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: filtrar por cliente y anular un ticket.
 **Changelog**: `Añadido — Gestión de tickets de la organización (T59).`
 
-> **Parcial** (2026-12-14). Hecho el listado, los filtros, el detalle y la anulación (`app/docs/org-tickets.md`). **Falta el historial de eventos**: `api` no tiene endpoint de `ticket_events` (ver `17`). Para T60: los textos de estado están en `t.tickets.statuses`, `formatDateTime` en `features/tickets/format.ts`, las lecturas cuelgan de `['org', orgId, 'tickets']`; un `org_admin` pide `?client_id=‹propio›`. `tickets/mine` sigue resolviéndose por la ruta genérica (no hay `tickets/$ticketId`).
+> **Hecha** (2026-12-14). Listado, filtros, detalle con historial de eventos y anulación (`app/docs/org-tickets.md`, `api/docs/tickets.md`); el historial no muestra motivos (D73). Para T60: los textos de estado están en `t.tickets.statuses`, `formatDateTime` en `features/tickets/format.ts`, las lecturas cuelgan de `['org', orgId, 'tickets']`; un `org_admin` pide `?client_id=‹propio›`. `tickets/mine` sigue resolviéndose por la ruta genérica (no hay `tickets/$ticketId`).
 
 ---
 
