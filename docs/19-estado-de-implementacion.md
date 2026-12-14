@@ -41,6 +41,7 @@ Foto del avance al **cierre de la Fase 1** ([roadmap](15-roadmap.md)): tareas T0
 | RF-ORG-09 (T29, T40) | Sedes en API y pantalla `/o/:orgId/locations`: listar, crear, editar, desactivar y reactivar, con límite de plan y sin poder desactivar la última activa (las organizaciones nacen sin sede, D22) |
 | RNF-SEC-02 (T25, T36) | Aislamiento por organización en las peticiones: contexto de organización y RLS; matriz de autorización y tests de aislamiento sobre todas las rutas registradas |
 | RF-PLAT-03 (parcial, T25) | Una organización suspendida o cerrada deja de ser accesible para sus miembros. Falta exportación y purga |
+| RF-TKT-07 (T46) | Tipos de ticket en API: nombre, descripción, utilidad, metadatos clave/valor, caducidad por defecto y activación. Falta la pantalla (T57) |
 
 No cubiertos aún: RF-AUTH-07 (passkeys, fase S) y RF-AUTH-09 (borrado de cuenta, T83).
 
