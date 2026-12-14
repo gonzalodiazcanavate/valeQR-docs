@@ -132,6 +132,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 **Resumen de la organización** (implementado, T66; `org_admin`). `GET …/stats/overview` admite los mismos filtros (también `employee_id`) y responde `{ timezone, granularity, totals: { issued, redeemed, expired, voided }, series: [{ period, issued, redeemed, expired, voided }] }`. Cada cifra va en el periodo de su propio instante, al que se aplican `from` y `to`: emisión, canje vigente (canjes, no tickets), caducidad ya cumplida y anulación. `client_id` y `ticket_type_id` filtran las cuatro; `location_id` y `employee_id` solo filtran `redeemed`. Los periodos con las cuatro cifras a cero no aparecen.
 
+**Rankings de la organización** (implementado, T67; `org_admin`). `GET …/stats/clients` responde `{ items: [{ client { id, name }, active_tickets, redemptions, last_redemption_at }], next_cursor }` con todos los clientes no dados de baja; `sort=redemptions|balance|last_redemption|name`, `no_balance=true`, `inactive_days=N` (sin canje vigente en N días, o nunca). `from`, `to`, `location_id` y `employee_id` solo cambian `redemptions`; `ticket_type_id` afecta también a saldo y último canje. `GET …/stats/employees` responde `{ timezone, granularity, items: [{ employee { id, name }, redemptions, series }], next_cursor }` con el personal actual (aunque tenga cero) y quien ya no lo es pero canjeó en el periodo; `sort=redemptions|name`. En ambos, `order=asc|desc`, `limit` (1–100, 50) y `cursor` (desplazamiento ligado a `sort` y `order`).
+
 ### Mensajería y notificaciones
 
 | Método | Ruta | Rol mín. |
