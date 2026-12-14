@@ -259,7 +259,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T62 | app | Empleado: escáner web, preview y confirmación | T38, T52 | ✅ |
 | T63 | app | Historial de canjes | T62, T53 | ✅ |
 | T64 | contract | Esquemas de estadísticas | T45 | ⏸️ absorbida en T65 |
-| T65 | api | Estadísticas de cliente y empleado | T53 | ⬜ |
+| T65 | api | Estadísticas de cliente y empleado | T53 | ✅ |
 | T66 | api | Estadísticas de organización: resumen temporal y filtros | T65 | ⬜ |
 | T67 | api | Estadísticas de organización: clientes y empleados | T65 | ⬜ |
 | T68 | app | Estadísticas de cliente y empleado | T65 | ⬜ |
