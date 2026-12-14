@@ -125,10 +125,12 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 |---|---|---|
 | GET | `/v1/orgs/{orgId}/stats/me` | C (propias) |
 | GET | `/v1/orgs/{orgId}/stats/employee` | E (propias) · A con `?employee_id=` |
-| GET | `/v1/orgs/{orgId}/stats/overview?from=&to=&granularity=&location_id=` | A |
+| GET | `/v1/orgs/{orgId}/stats/overview` | A |
 | GET | `/v1/orgs/{orgId}/stats/clients` · `/stats/employees` | A |
 
 **Estadísticas de cliente y empleado** (implementado, T65). `GET …/stats/me` (cualquier miembro, sus tickets) y `GET …/stats/employee` (`employee` u `org_admin`, sus canjes; el `org_admin` puede pedir otro con `?employee_id=`). Filtros: `from` (inclusivo), `to` (exclusivo), `granularity=day|week|month` (`day` por defecto), `location_id`, `employee_id` (no en `/me`), `client_id`, `ticket_type_id`; nunca amplían lo que ve el rol. Ambas responden `{ timezone, granularity, total_redemptions, series: [{ period: 'YYYY-MM-DD', redemptions }] }` con los canjes vigentes (sin los revertidos) agrupados en la zona horaria de la organización, semanas desde el lunes y sin los periodos vacíos. `/me` añade `tickets { active, redeemed, expired, voided }` (estado actual) y `/employee` añade `clients: [{ client { id, name }, redemptions }]`.
+
+**Resumen de la organización** (implementado, T66; `org_admin`). `GET …/stats/overview` admite los mismos filtros (también `employee_id`) y responde `{ timezone, granularity, totals: { issued, redeemed, expired, voided }, series: [{ period, issued, redeemed, expired, voided }] }`. Cada cifra va en el periodo de su propio instante, al que se aplican `from` y `to`: emisión, canje vigente (canjes, no tickets), caducidad ya cumplida y anulación. `client_id` y `ticket_type_id` filtran las cuatro; `location_id` y `employee_id` solo filtran `redeemed`. Los periodos con las cuatro cifras a cero no aparecen.
 
 ### Mensajería y notificaciones
 
