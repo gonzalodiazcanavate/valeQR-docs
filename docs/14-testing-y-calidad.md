@@ -20,6 +20,8 @@ Para **cada** endpoint con `orgId`: un usuario de la org A con cualquier rol no 
 ### Matriz de autorización
 Tabla rol × endpoint (de [roles](02-usuarios-y-roles.md)) ejecutada como test: sin sesión, `client`, `employee`, `org_admin`, `platform_admin`, miembro `removed`/`suspended`, org suspendida.
 
+Implementado en `api` (T36): `test/isolation/`. La matriz (`matrix.ts`) declara todas las rutas registradas; una ruta nueva sin declarar rompe la suite.
+
 ### Canje
 - Dos canjes concurrentes del mismo ticket (N hilos): exactamente 1 éxito.
 - Reintento con la misma `Idempotency-Key`: misma respuesta, sin segundo canje.
