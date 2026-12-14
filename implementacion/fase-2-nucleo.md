@@ -488,6 +488,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: cliente pide QR (T50), empleado hace preview y canje con curl; repetir canje → `TICKET_ALREADY_REDEEMED`; repetir con la misma clave → `replayed: true`.
 **Changelog**: `Añadido — Endpoints de previsualización y canje (T52, RF-RDM-02).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/redemptions.md`. El cuerpo es `{ token, location_id? }` (no `qr`). Para T53: `location_id` puede ser nulo (un filtro por sede no verá esos canjes); devolver `qr_kind` y `device_id`. Para T54: tras revertir, repetir la `Idempotency-Key` antigua sigue devolviendo el canje revertido, así que volver a canjear exige una clave nueva; `static_qr_version` no cambia, así que el impreso vuelve a valer. Para T62: copiar `src/contract/` (`redemptions.ts`, `schemas.ts`, `qr.ts`, `tickets.ts`, `index.ts`) hasta que `diff -r` salga vacío; elegir sede con `location_required` y `locations` (si es obligatoria y la lista está vacía, avisar de que el admin debe asignarle una); una clave por confirmación, reutilizada solo al reintentar; un texto que no sea un QR responde `QR_INVALID`. Para T65–T67: las estadísticas por sede deben contemplar canjes sin sede. Para T77: publicar el evento tras el `COMMIT` del canje (y no en las repeticiones, `replayed`).
+
 ---
 
 ### T53 — API: listado de canjes

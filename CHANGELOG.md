@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Retirada del repo `valeQR-contract`: ADR-017, esquemas en `src/contract/` de api y app; guía de implementación sin tags ni tareas de contrato (T24, T45, T64, T75 absorbidas en T25, T46, T65, T76), docs y plantillas actualizadas (requiere propagar `templates/` a los repos).
 
 ### Añadido
+- Canje implementado en `api` (T52): 05, 08, 17 (D22, D33 y decisiones nuevas), 19 y guía.
 - QR estático y regeneración documentados: API, códigos de error, estado, decisiones y notas para T52, T55 y T61 (T51).
 - Firma de QR y QR dinámico en `api`: estado de implementación, API, arquitectura, decisiones D y notas en las fichas T50 y T56 (T50).
 - Caducidad automática de tickets: estado de implementación, índice en el modelo de dominio y decisión D sobre el job (T49).
