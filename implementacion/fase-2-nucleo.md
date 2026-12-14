@@ -760,6 +760,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: `docker compose config` y lectura del runbook; si ya hay VPS, despliegue guiado por ti.
 **Changelog**: `Añadido — Entorno de staging desplegado desde snapshot (T70).`
 
+> **Preparada, sin desplegar** (2026-12-14): falta el VPS, el dominio, las claves y la imagen publicada; pasos en `infra/docs/staging.md`. Para T71: `scripts/web-deploy.sh <tar> staging`; build sin `VITE_API_URL`. Para T73 y T74: Compose de producción ya no incluye Caddy (está en `compose/edge/`). Para T92: el Caddyfile sirve la SPA desde el fragmento `(web)`, común a ambos entornos.
+
 ---
 
 ### T71 — Infra: despliegue automático de la web
