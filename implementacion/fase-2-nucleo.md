@@ -469,6 +469,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: obtener el estático, regenerar y comprobar que la versión del token cambia.
 **Changelog**: `Añadido — QR estático y regeneración (T51, RF-TKT-11, RF-TKT-12).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/qr.md`. Para T52: el preview y el canje deben rechazar con `QR_STATIC_REVOKED` un token `v1s` con versión distinta de `static_qr_version` **o** si la organización tiene `allow_static_qr = false`. Para T55: `getStaticQr` (`src/modules/qr/service.ts`) ya comprueba titular o admin, ajuste y estado. Para T61: copiar `src/contract/qr.ts` (`staticQrResponseSchema`, `STATIC_QR_MAX_VERSION`); `QR_STATIC_REVOKED` en estas rutas significa que la organización no permite el impreso.
+
 ---
 
 ### T52 — API: endpoints de canje

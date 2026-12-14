@@ -67,6 +67,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 `/v1/orgs/{orgId}/invitations` (implementado, T33; `org_admin`): `GET` paginado, `POST` (`{ email, role, expires_in_days? }`, 201), `POST …/{id}/resend` y `DELETE …/{id}` (204). El enlace solo viaja por email.
 
+**QR estático** (implementado, T51; sin cuerpo; titular u `org_admin`, para el resto un ticket ajeno es 404). `GET …/tickets/{id}/static-qr` responde `{ token, version }` de la versión vigente; `POST …/static-qr/regenerate` sube la versión (invalida los impresos) y responde igual. Solo tickets activos no vencidos: canjeado → `TICKET_ALREADY_REDEEMED`, anulado o caducado → `TICKET_NOT_ACTIVE`. Con `allow_static_qr` desactivado, ambas → 422 `QR_STATIC_REVOKED`.
+
 | Método | Ruta | Rol mín. |
 |---|---|---|
 | GET/PATCH | `/v1/orgs/{orgId}` | C lectura / A edición |
@@ -95,6 +97,7 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 | GET | `/v1/orgs/{orgId}/tickets/{id}` | titular o A |
 | POST | `/v1/orgs/{orgId}/tickets/{id}/void` | A (motivo) |
 | POST | `/v1/orgs/{orgId}/tickets/{id}/qr` | titular (QR dinámico, 90 s) |
+| GET | `/v1/orgs/{orgId}/tickets/{id}/static-qr` | titular o A (QR estático vigente) |
 | GET | `/v1/orgs/{orgId}/tickets/{id}/pdf` | titular o A (PDF imprimible con QR estático) |
 | POST | `/v1/orgs/{orgId}/tickets/{id}/static-qr/regenerate` | titular o A (invalida los impresos anteriores) |
 | POST | `/v1/orgs/{orgId}/redemptions/preview` | E (acepta QR dinámico o estático) |
@@ -169,7 +172,7 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 | `FORBIDDEN_ROLE` | 403 | Rol insuficiente en la organización |
 | `ORG_SUSPENDED` | 403 | Organización suspendida |
 | `QR_INVALID` / `QR_EXPIRED` | 422 | Firma incorrecta / token dinámico caducado |
-| `QR_STATIC_REVOKED` | 422 | QR impreso invalidado por regeneración |
+| `QR_STATIC_REVOKED` | 422 | QR impreso invalidado por regeneración, o la organización no permite el QR impreso |
 | `LOCATION_REQUIRED` | 422 | Falta `location_id` o el empleado no está asignado a esa sede |
 | `TERMS_NOT_ACCEPTED` | 403 | Hay que aceptar la versión vigente de términos |
 | `TICKET_NOT_ACTIVE` | 409 | Anulado, caducado o no activo |
