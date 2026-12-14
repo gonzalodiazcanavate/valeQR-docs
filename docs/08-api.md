@@ -131,10 +131,13 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 | DELETE | `/v1/platform/org-invitations/{id}` (revocar; 204, o 404) |
 | PATCH | `/v1/platform/orgs/{id}` (suspender, reactivar, cerrar) |
 | PATCH | `/v1/platform/orgs/{id}/plan` (cambiar plan; 409 `PLAN_LIMIT_REACHED` si el uso no cabe) |
-| GET/PATCH | `/v1/platform/users` · `/v1/platform/users/{id}` |
+| GET | `/v1/platform/users` (`?q=` nombre o email, cursor) |
+| GET/PATCH | `/v1/platform/users/{id}` (detalle con memberships; bloquear, desbloquear, forzar cambio de contraseña, resetear MFA) |
 | POST | `/v1/platform/redemptions/{id}/reverse` (motivo) |
 | GET | `/v1/platform/audit` |
 | POST | `/v1/platform/impersonate` (fase S) |
+
+**Usuarios de plataforma** (implementado, T34). `GET /v1/platform/users` responde `{ items, next_cursor }` y el detalle añade `memberships` (sin las dadas de baja). `PATCH` admite `{ status?: "active"|"blocked", force_password_change?: true, reset_mfa?: true }` (al menos uno) y responde el detalle; toda acción efectiva revoca las sesiones de la cuenta (desbloquear no las recupera) y se audita. Forzar el cambio anula la contraseña y envía un enlace de recuperación (1 h). Sobre la cuenta propia, una borrada o forzar el cambio en una bloqueada → `VALIDATION_ERROR`.
 
 **Invitaciones de plataforma** (implementado, T28). `POST /v1/platform/org-invitations` `{ email, plan, organization_name? }` responde 201 `{ id, kind, email, plan, organization_id, organization_name, expires_at, created_at, link }`. `POST /v1/platform/orgs` con `admin_email` añade a la organización `admin_invitation: { id, email, expires_at, link }`. El enlace **solo** aparece en esas dos respuestas. `GET` pagina por cursor las pendientes emitidas por la plataforma (`org_onboarding` y primer `org_admin`), sin enlace. El email se encola en la misma transacción.
 
