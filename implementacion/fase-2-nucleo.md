@@ -503,6 +503,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: listar como cada rol.
 **Changelog**: `Añadido — Listado de canjes por rol (T53).`
 
+> **Hecha** (2026-12-14). Ver `api/docs/redemptions.md` (consulta en `src/modules/redemptions/queries.ts`). Para T54: el listado ya marca la reversión con `reversal { reverted_at }` leyendo `redemption_reversals`; tras revertir y volver a canjear, el ticket aparece en dos canjes. Para T63: copiar `src/contract/` (`redemptions.ts`, `schemas.ts`, `platform-audit.ts`) hasta que `diff -r` salga vacío; `employee` y `org_admin` reciben `staffRedemptionPageSchema` y el `client` `redemptionPageSchema` (sin empleado ni dispositivo); `from` inclusivo y `to` exclusivo, así que un rango de días envía como `to` el día siguiente a las 00:00; filtrar por sede oculta los canjes sin sede. Para T65–T67: los revertidos salen aquí marcados y las estadísticas deben excluirlos; `dateFilterSchema` está en `schemas.ts`.
+
 ---
 
 ### T54 — API: reversión de canje
