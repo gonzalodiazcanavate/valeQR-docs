@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Retirada del repo `valeQR-contract`: ADR-017, esquemas en `src/contract/` de api y app; guía de implementación sin tags ni tareas de contrato (T24, T45, T64, T75 absorbidas en T25, T46, T65, T76), docs y plantillas actualizadas (requiere propagar `templates/` a los repos).
 
 ### Añadido
+- Asignación de empleados a sedes en la documentación de la API y estado (T32).
 - Cambio de rol y baja de miembros en la documentación de la API y estado (T31).
 - Miembros (listado y alta manual) en la documentación de la API, estado y decisión D23 (T30).
 - Sedes en la documentación de la API, estado de implementación y decisión D22 (organizaciones sin sede por defecto) (T29).
