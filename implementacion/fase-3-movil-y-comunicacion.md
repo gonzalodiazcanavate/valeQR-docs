@@ -203,6 +203,8 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 **Verificación manual**: login en el emulador, cerrar y abrir la app → sigue la sesión; logout → pide login.
 **Changelog**: `Añadido — Sesión móvil con token en almacenamiento seguro (T89).`
 
+> **Ya hay** (revisado el 2026-12-14, sigue ⬜): la API ya admite Bearer (`X-Client: mobile`) y `lib/api.ts` de `app` ya envía `Authorization` si se le da un token. Falta todo lo nativo.
+
 ---
 
 ### T90 — App: escáner nativo
@@ -229,6 +231,8 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 **Verificación manual**: subir `MIN_APP_VERSION` en la API por encima de la de la app y abrirla.
 **Changelog**: `Añadido — Pantalla de actualización obligatoria (T91, RF-PLT-04).`
 
+> **Ya hay** (revisado el 2026-12-14, sigue ⬜): la API ya responde 426 y `GET /v1/app-config`; el cliente de API tiene `onUpgradeRequired`, pero `main.tsx` no lo conecta y no hay pantalla. Ojo: la web también envía `X-App-Version`.
+
 ---
 
 ### T92 — Infra: app links y universal links
@@ -241,6 +245,8 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 - Sí: servir `/.well-known/assetlinks.json` y `/.well-known/apple-app-site-association` (JSON, sin redirecciones) desde Caddy, con valores (huella SHA-256, team id) parametrizados.
 **Verificación manual**: `caddy validate` y `curl -i` a ambas rutas en local.
 **Changelog**: `Añadido — Ficheros de verificación de app links (T92).`
+
+> **Ya hay** (revisado el 2026-12-14, sigue ⬜): el Caddyfile ya fija el `Content-Type` del `apple-app-site-association`; los dos ficheros no existen (`infra/docs/stack.md` prevé que los aporte `public/.well-known/` de `app`: decidirlo al hacer la tarea).
 
 ---
 
