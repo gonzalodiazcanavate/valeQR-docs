@@ -727,6 +727,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: con datos de semilla, ver las gráficas en móvil y escritorio.
 **Changelog**: `Añadido — Estadísticas de cliente y empleado (T68).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/stats.md`. Para T69: reutilizar `src/features/stats/` (`series.ts` y `BarChart.tsx`); `fillSeries` solo maneja `{ period, redemptions }`, así que para las cuatro cifras del resumen hay que generalizarla; la clave `['org', orgId, 'stats']` se invalida al canjear; la sección `stats` del `org_admin` sigue en «Próximamente»; `from` son las 00:00 del dispositivo.
+
 ---
 
 ### T69 — App: estadísticas de organización
