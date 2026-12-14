@@ -742,6 +742,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: filtrar por sede y empleado.
 **Changelog**: `Añadido — Panel de estadísticas de la organización (T69).`
 
+> **Hecha** (2026-12-14). Ver `app/docs/org-stats.md`. Es la pantalla de entrada del `org_admin`. `fillPeriods` (`src/features/stats/series.ts`) rellena cualquier serie por periodos; emitir y anular invalidan ya las estadísticas. Sin exportación CSV (RF-STAT-07).
+
 ---
 
 ## Entornos y calidad
