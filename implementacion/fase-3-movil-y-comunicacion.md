@@ -55,6 +55,8 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 **Verificación manual**: emitir tickets y ver el email en Mailpit; lanzar el job de aviso a mano.
 **Changelog**: `Añadido — Emails de tickets recibidos y por caducar (T78, RF-TKT-09).`
 
+> **Hecha** (2026-12-15). Ver `api/docs/tickets.md` y `api/docs/email.md`. Email `ticketsReceived` al emitir (uno por cliente y emisión, encolado en la misma transacción) y job diario `tickets.expiry-notice` (08:00 UTC; 7 días de antelación; marca `tickets.expiry_notified_at`, migración `0017`, requiere `pnpm migrate`). Sin cambios en `app` ni en la API pública.
+
 ---
 
 ### T79 — API: push FCM/APNs
