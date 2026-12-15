@@ -147,9 +147,11 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 | GET | `/v1/orgs/{orgId}/conversations/{id}/messages` | participante o A |
 | POST | `/v1/orgs/{orgId}/conversations/{id}/messages` | participante o A |
 | PATCH | `/v1/orgs/{orgId}/conversations/{id}` | cerrar/reabrir |
-| GET | `/v1/notifications` · POST `/v1/notifications/{id}/read` | usuario |
+| GET | `/v1/notifications` (`?limit=`, `?cursor=`, `?unread=true`) · POST `/v1/notifications/{id}/read` · POST `/v1/notifications/read-all` | usuario (implementado, T76) |
 | POST/DELETE | `/v1/me/push-devices` | usuario |
 | GET | `/v1/events` | usuario (SSE) |
+
+**Notificaciones in-app** (implementado, T76, RF-NTF-01). Rutas de cuenta, sin organización: cada persona ve y marca solo las suyas (una ajena responde 404). `GET /v1/notifications` responde `{ items, next_cursor }` de la más reciente a la más antigua; cada ítem es `{ id, type, title, body, link, data, organization_id, read_at, created_at }` (`type`: `ticket.granted` al emitir tickets al cliente y `ticket.redeemed` al canjearle uno; `link` relativo de la web; `data` solo ids). `POST …/{id}/read` devuelve la notificación leída (idempotente) y `POST …/read-all` responde `{ updated }`. Se crean en la misma transacción que la emisión o el canje.
 
 ### Plataforma (solo `platform_admin`, MFA reciente)
 
