@@ -160,9 +160,12 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 | PATCH | `/v1/platform/orgs/{id}/plan` (cambiar plan; 409 `PLAN_LIMIT_REACHED` si el uso no cabe) |
 | GET | `/v1/platform/users` (`?q=` nombre o email, cursor) |
 | GET/PATCH | `/v1/platform/users/{id}` (detalle con memberships; bloquear, desbloquear, forzar cambio de contraseña, resetear MFA) |
+| GET | `/v1/platform/redemptions` (`?org_id=` obligatorio, `code`, `from`, `to`, cursor) |
 | POST | `/v1/platform/redemptions/{id}/reverse` (motivo) |
 | GET | `/v1/platform/audit` |
 | POST | `/v1/platform/impersonate` (fase S) |
+
+**Localizar canjes** (implementado, T100). `GET /v1/platform/redemptions?org_id=&code=&from=&to=&limit=&cursor=` (MFA reciente; `org_id` obligatorio, 404 si no existe; `code` = código corto del ticket, sin distinguir mayúsculas) responde `{ items, next_cursor }`, del más reciente al más antiguo: `id`, `redeemed_at`, `qr_kind`, `ticket { id, short_code, ticket_type }`, `client`, `employee`, `location` y `reversal { id, reverted_at }` o `null`. Sin IP, dispositivo ni motivo de la reversión (D60). El `id` sirve para la reversión.
 
 **Reversión de canjes** (implementado, T54). `POST /v1/platform/redemptions/{id}/reverse` `{ reason }` (10–500 caracteres) responde 201 `{ id, redemption_id, reverted_at, ticket: { id, status } }`. No modifica el canje: añade la reversión, el evento `redemption_reverted` y la auditoría `ticket.redemption_reverted` (sin el motivo), y el ticket vuelve a `active`, o a `expired` si ya venció; el QR impreso vuelve a valer. Canje desconocido → 404; ya revertido → 409 `REDEMPTION_ALREADY_REVERTED`. La `Idempotency-Key` del canje revertido sigue devolviéndolo (`replayed: true`); para volver a canjear hace falta otra.
 

@@ -273,7 +273,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T97 | api | Plataforma: reinvitar al primer `org_admin` | T28 | ✅ |
 | T98 | app | Plataforma: reinvitar al administrador | T97, T43 | ✅ |
 | T99 | app | Plataforma: buscar y paginar organizaciones | T43 | ✅ |
-| T100 | api | Plataforma: localizar canjes | T54, T35 | ⬜ |
+| T100 | api | Plataforma: localizar canjes | T54, T35 | ✅ |
 | T101 | app | Plataforma: pantalla de reversión de canjes | T100, T44 | ⬜ |
 | T102 | api | Límite de canje por usuario | T52 | ⬜ |
 | T103 | api | Alta de cuentas existentes solo con consentimiento | T30, T33 | ⬜ |
