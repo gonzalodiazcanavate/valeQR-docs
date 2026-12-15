@@ -269,7 +269,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T72 | app | E2E con Playwright (base + flujo de canje) | T62 | ✅ |
 | T73 | infra | WAL continuo con pgBackRest (RPO ≤ 15 min) | T70 | 🔄 |
 | T74 | infra | Monitorización (Uptime Kuma) y Sentry | T70 | 🔄 |
-| T96 | app | PDF y QR impreso de tickets de clientes (`org_admin`) | T59, T61 | ⬜ |
+| T96 | app | PDF y QR impreso de tickets de clientes (`org_admin`) | T59, T61 | ✅ |
 | T97 | api | Plataforma: reinvitar al primer `org_admin` | T28 | ⬜ |
 | T98 | app | Plataforma: reinvitar al administrador | T97, T43 | ⬜ |
 | T99 | app | Plataforma: buscar y paginar organizaciones | T43 | ⬜ |
