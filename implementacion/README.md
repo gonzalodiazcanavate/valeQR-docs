@@ -307,7 +307,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T78 | api | Emails transaccionales de tickets (recibidos, por caducar) | T13, T76 | ✅ |
 | T79 | api | Web Push (VAPID): dispositivos push y job de envío | T76 | ✅ base hecha; proveedor FCM sustituido por T123 |
 | T80 | api | Mensajería: conversaciones | T25 | ✅ |
-| T81 | api | Mensajería: mensajes, respuestas y anti-spam | T80 | ⬜ |
+| T81 | api | Mensajería: mensajes, respuestas y anti-spam | T80 | ✅ |
 | T82 | api | Perfil: edición, cambio de email y contraseña | T16, T76 | ⬜ |
 | T83 | api | Borrado de cuenta (anonimización) | T82 | ⬜ |
 | T84 | app | Centro de notificaciones y SSE | T38, T77 | ⬜ |
