@@ -1,8 +1,8 @@
-# Fase 3 — Comunicación y móvil (T75–T95)
+# Fase 3 — Comunicación y web móvil (T75–T95, T123, T124)
 
-Objetivo: notificaciones (in-app, SSE, email, push), mensajería, perfil y borrado de cuenta, y apps Android/iOS con Capacitor. Salida: flujo completo en dispositivos reales (TestFlight y pruebas internas de Google Play). Proceso general en [README.md](README.md); reglas comunes de API y app al principio de [fase-2-nucleo.md](fase-2-nucleo.md).
+Objetivo: notificaciones (in-app, SSE, email, Web Push), mensajería, perfil y borrado de cuenta, y la web instalable como PWA. **valeQR es solo web** ([ADR-018](../docs/16-decisiones-adr.md)): no hay app nativa (Capacitor, Android/iOS, tiendas) ni Firebase/FCM/APNs; las tareas T88–T94 quedan aplazadas. Salida: flujo completo en navegadores móviles reales (Chrome/Android y Safari/iOS, instalada como PWA). Proceso general en [README.md](README.md); reglas comunes de API y app al principio de [fase-2-nucleo.md](fase-2-nucleo.md).
 
-Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador) en [docs/17](../docs/17-riesgos-y-preguntas-abiertas.md) y tener Android Studio / Xcode disponibles.
+Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T87 y, en paralelo, **T95 (PWA, prioritaria) → T123 (Web Push en la API) → T124 (suscripción Web Push en la app)**. T88–T94 (móvil nativo) están ⏸️ aplazadas por el [ADR-018](../docs/16-decisiones-adr.md).
 
 ---
 
@@ -59,18 +59,19 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
-### T79 — API: push FCM/APNs
+### T79 — API: push (base: dispositivos, job y encolado desde `notify()`)
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/push`
 - **Depende de**: T76
-- **Requisitos**: RF-NTF-02 · **Leer**: `docs/notifications.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`
+- **Requisitos**: RF-NTF-02 · **Leer**: `docs/notifications.md`, `docs/push.md` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`
 
 **Alcance**
-- Sí: esquema de registro de dispositivo push en `src/contract/`; migración `push_devices`; `POST/DELETE /v1/me/push-devices`; job `push.send` con FCM HTTP v1 (Android e iOS vía FCM; justificar si se usa APNs directo) y credenciales por variable de entorno; borra tokens inválidos. Sin datos personales en el cuerpo del push más allá de lo imprescindible.
-**Verificación manual**: con un emulador Android tras T94, o con un token de prueba y el modo *dry run* de FCM.
+- Sí: esquema de registro de dispositivo push en `src/contract/`; migración `push_devices`; `POST/DELETE /v1/me/push-devices`; job `push.send` encolado por `notify()`; borra los tokens inválidos. Sin datos personales en el cuerpo del push más allá de lo imprescindible.
+- No: el proveedor real. El primer proveedor fue FCM; el [ADR-018](../docs/16-decisiones-adr.md) lo sustituye por Web Push VAPID (T123).
+**Verificación manual**: la de T123 (envío real a un navegador).
 **Changelog**: `Añadido — Notificaciones push (T79, RF-NTF-02).`
 
-> **Hecha salvo la prueba real** (2026-12-15). Ver `api/docs/push.md`. Hecho y probado con proveedor y `fetch` falsos: tabla `push_devices` (migración `0018`, requiere `pnpm migrate`), `POST/DELETE /v1/me/push-devices` (cuerpo `{ platform: 'android'|'ios', token }` y `{ token }`), job `push.send` encolado por `notify()`, proveedor FCM HTTP v1 (solo FCM, D103) activo únicamente con `FCM_SERVICE_ACCOUNT_JSON`; variables en `infra`. **Pendiente (manual, requiere credenciales)**: proyecto y cuenta de servicio de Firebase, clave APNs en Firebase, `FCM_SERVICE_ACCOUNT_JSON` en el worker y envío real con `FCM_DRY_RUN=true` y después sin él. Para T94 (app): llamar a `POST /v1/me/push-devices` con el token FCM tras el login y `DELETE` al cerrar sesión; el push lleva `data` `{ notification_id, type, link }`; esquemas a copiar de `src/contract/notifications.ts`.
+> **✅ Base hecha; proveedor FCM sustituido por T123** (2026-12-15). Ver `api/docs/push.md`. Hecho y probado con proveedor y `fetch` falsos: tabla `push_devices` (migración `0018`, requiere `pnpm migrate`), `POST/DELETE /v1/me/push-devices`, job `push.send` encolado por `notify()`. El proveedor FCM actual y su forma de dispositivo (`platform` `android`/`ios`, `token`) se reemplazan en T123 por suscripciones Web Push (VAPID); el push lleva `data` `{ notification_id, type, link }`; esquemas en `src/contract/notifications.ts`.
 
 ---
 
@@ -128,6 +129,26 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
+### T123 — API: Web Push (VAPID) en lugar de FCM
+
+- **Repo**: `valeQR-api` (y `valeQR-infra` para variables y secretos) · **Rama**: `v‹ver›/feat/web-push`
+- **Depende de**: T79
+- **Requisitos**: RF-NTF-02 · **Leer**: `docs/push.md`, `docs/notifications.md`, `docs/worker.md` · `valeQR-docs/docs/16-decisiones-adr.md` (ADR-018), `09-seguridad-y-privacidad.md`, `legal/02-politica-de-privacidad.md`
+
+**Alcance**
+- Sí: sustituir el proveedor FCM (`src/modules/push/fcm.ts`) por Web Push con VAPID, enviado desde el worker del VPS (sin cuentas de terceros). Suscripciones push del navegador en `push_devices` (migración que sustituye `platform`/`token` por `endpoint` único, `p256dh` y `auth`; el `endpoint` es el identificador y nunca se devuelve; RLS por usuario, igual que hoy). `POST /v1/me/push-devices` con `{ endpoint, keys: { p256dh, auth } }` (idempotente; si el endpoint era de otra cuenta, pasa a esta) y `DELETE` con `{ endpoint }`; esquemas actualizados en `src/contract/notifications.ts` (a copiar en `app`). Claves VAPID y `VAPID_SUBJECT` por configuración y secretos; el worker sin claves deja el push inactivo (como hoy sin FCM). Envío con la librería estándar `web-push` (cifrado `aes128gcm` RFC 8291 y firma VAPID RFC 8292 mantenidos y auditados; implementarlo a mano es fácil de equivocar); justificarlo en la ficha de la PR. Borrar la suscripción ante 404/410, reintentar fallos transitorios (5xx/429, con `Retry-After`), `TTL` y `Urgency` razonables. Carga mínima: título y cuerpo de la notificación in-app y `data` `{ notification_id, type, link }`.
+- Infra (anotado aquí, se hace en esta tarea): quitar `FCM_SERVICE_ACCOUNT_JSON` y `FCM_DRY_RUN` de `compose/docker-compose.yml`, `.env.example` y `docs/secrets.md` y poner `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` (`mailto:`) con runbook de generación (`web-push generate-vapid-keys`) y de rotación (rotar invalida todas las suscripciones: los clientes se resuscriben al abrir la app). Exponer la clave pública VAPID a la app (p. ej. `GET /v1/app-config`).
+- No: la suscripción desde el navegador (T124).
+**Criterios de aceptación**
+- [ ] Sin FCM en código, tests, config, Compose y documentación de `api` e `infra`.
+- [ ] Tests con `fetch`/proveedor falsos: envío correcto, 404/410 borra la suscripción, 5xx reintenta, sin claves no hace nada, RLS de `push_devices`.
+- [ ] Migración probada con datos previos (las filas FCM antiguas se descartan).
+**Verificación manual**: generar claves VAPID, registrar con curl una suscripción real obtenida desde el navegador (DevTools) y emitir un ticket → llega el push; borrar la suscripción desde el navegador y reenviar → se borra en BD.
+**Changelog**: `Cambiado — Push con Web Push (VAPID) en lugar de FCM (T123, RF-NTF-02).`
+**Pasos manuales después**: generar las claves VAPID y ponerlas en el `.env` del worker del VPS (`valeQR-infra/docs/secrets.md`).
+
+---
+
 ## Comunicación (app)
 
 ### T84 — App: notificaciones y SSE
@@ -176,15 +197,33 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 - **Requisitos**: RF-PRF-01, 02, RF-AUTH-09
 
 **Alcance**
-- Sí: `/account`: datos, idioma, cambio de email y contraseña, enlaces a sesiones (T22) y MFA (T21), «Eliminar mi cuenta» con explicación y confirmación (requisito de Apple: accesible desde la app).
+- Sí: `/account`: datos, idioma, cambio de email y contraseña, enlaces a sesiones (T22) y MFA (T21), «Eliminar mi cuenta» con explicación y confirmación (accesible desde la propia cuenta, sin soporte).
 **Verificación manual**: editar perfil y borrar una cuenta de prueba.
 **Changelog**: `Añadido — Perfil y borrado de cuenta (T87).`
 
 ---
 
-## Móvil
+### T124 — App: suscripción Web Push
 
-### T88 — App: proyectos Capacitor
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/web-push-ui`
+- **Depende de**: T123, T95
+- **Requisitos**: RF-NTF-02
+
+**Alcance**
+- Sí: `platform/push` web: pedir el permiso en un momento con contexto (no al arrancar; p. ej. desde el centro de notificaciones o tras el primer ticket), suscribirse con `PushManager.subscribe` y la clave VAPID pública de `GET /v1/app-config`, registrar la suscripción en `POST /v1/me/push-devices` (esquemas copiados de `api`), darla de baja (`unsubscribe` + `DELETE`) al cerrar sesión; permiso denegado o navegador sin soporte → explicación y la app sigue con SSE/notificaciones in-app. El service worker de T95 gestiona `push` (muestra la notificación) y `notificationclick` (abre el `link` de `data`). Nota iOS: Web Push solo funciona con la PWA instalada en la pantalla de inicio (iOS/iPadOS 16.4+); la pantalla lo explica.
+- No: la API (T123) ni el service worker base (T95).
+**Verificación manual**: en Chrome de escritorio y en Android: activar avisos, emitir un ticket desde otra sesión → llega el push y al tocarlo abre el ticket; cerrar sesión y repetir → no llega.
+**Changelog**: `Añadido — Notificaciones push en la web (T124, RF-NTF-02).`
+
+---
+
+## Móvil nativo (⏸️ aplazado: solo web, ver [ADR-018](../docs/16-decisiones-adr.md))
+
+> **Aplazadas** (decisión del 2026-12-15): valeQR es solo web, sin app nativa. Las fichas T88–T94 se conservan por si se reabre, pero no se implementan. Lo que sí aporta a móvil se hace en la web: PWA (T95, prioritaria), escáner web (T62, ya hecho) y Web Push (T123, T124). Verificación en móviles reales: T122.
+
+### T88 — App: proyectos Capacitor (⏸️ aplazada: solo web, ver ADR-018)
+
+> **⏸️ Aplazada**: no hay app nativa ([ADR-018](../docs/16-decisiones-adr.md)); no implementar salvo que se reabra la decisión. Ficha conservada como referencia.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/capacitor`
 - **Depende de**: T07
@@ -198,7 +237,9 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
-### T89 — App: almacenamiento seguro y Bearer en móvil
+### T89 — App: almacenamiento seguro y Bearer en móvil (⏸️ aplazada: solo web, ver ADR-018)
+
+> **⏸️ Aplazada**: no hay app nativa ([ADR-018](../docs/16-decisiones-adr.md)); no implementar salvo que se reabra la decisión. Ficha conservada como referencia.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/almacenamiento-seguro`
 - **Depende de**: T88
@@ -213,7 +254,9 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
-### T90 — App: escáner nativo
+### T90 — App: escáner nativo (⏸️ aplazada: solo web, ver ADR-018)
+
+> **⏸️ Aplazada**: no hay app nativa ([ADR-018](../docs/16-decisiones-adr.md)); no implementar salvo que se reabra la decisión. Ficha conservada como referencia.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/escaner-nativo`
 - **Depende de**: T88, T62
@@ -226,7 +269,9 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
-### T91 — App: forzar actualización
+### T91 — App: forzar actualización (⏸️ aplazada: solo web, ver ADR-018)
+
+> **⏸️ Aplazada**: no hay app nativa ([ADR-018](../docs/16-decisiones-adr.md)); no implementar salvo que se reabra la decisión. Ficha conservada como referencia.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/forzar-actualizacion`
 - **Depende de**: T88
@@ -241,7 +286,9 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
-### T92 — Infra: app links y universal links
+### T92 — Infra: app links y universal links (⏸️ aplazada: solo web, ver ADR-018)
+
+> **⏸️ Aplazada**: no hay app nativa ([ADR-018](../docs/16-decisiones-adr.md)); no implementar salvo que se reabra la decisión. Ficha conservada como referencia.
 
 - **Repo**: `valeQR-infra` · **Rama**: `v‹ver›/feat/app-links`
 - **Depende de**: T70
@@ -256,7 +303,9 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
-### T93 — App: deep links de invitación
+### T93 — App: deep links de invitación (⏸️ aplazada: solo web, ver ADR-018)
+
+> **⏸️ Aplazada**: no hay app nativa ([ADR-018](../docs/16-decisiones-adr.md)); no implementar salvo que se reabra la decisión. Ficha conservada como referencia.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/deep-links`
 - **Depende de**: T37, T88, T92
@@ -269,10 +318,12 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
-### T94 — App: registro de push
+### T94 — App: registro de push (⏸️ aplazada: solo web, ver ADR-018)
+
+> **⏸️ Aplazada**: no hay app nativa ([ADR-018](../docs/16-decisiones-adr.md)); no implementar salvo que se reabra la decisión. Ficha conservada como referencia.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/push-nativo`
-- **Depende de**: T79, T89
+- **Depende de**: T79, T89 (sustituida por T124, Web Push)
 - **Requisitos**: RF-NTF-02
 
 **Alcance**
@@ -282,13 +333,17 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 
 ---
 
-### T95 — App: PWA
+### T95 — App: PWA (prioritaria)
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/pwa`
 - **Depende de**: T07
-- **Requisitos**: RF-PLT-01
+- **Requisitos**: RF-PLT-01 · **Leer**: `docs/shell-and-platform.md` · `valeQR-docs/docs/16-decisiones-adr.md` (ADR-018), `12-diseno-y-marca.md` (iconos)
 
 **Alcance**
-- Sí: `manifest.webmanifest` con iconos de marca, service worker que solo cachea estáticos versionados (nunca respuestas de `/v1`), aviso de nueva versión disponible.
-**Verificación manual**: Lighthouse (sección PWA) y comprobar en DevTools que `/v1/*` no se cachea.
+- Sí: **prioritaria** (es la «app» móvil: [ADR-018](../docs/16-decisiones-adr.md)); va antes de T124. Instalable: `manifest.webmanifest` (nombre, `display: standalone`, `start_url`, `theme_color`, iconos de marca 192/512 y *maskable*, enlaces a las rutas de uso frecuente), metas para iOS (`apple-touch-icon`, `apple-mobile-web-app-capable`). Service worker **solo** para (1) caché de estáticos versionados (nunca respuestas de `/v1`, nunca HTML con datos de sesión) y (2) los eventos `push` y `notificationclick` (el envío y la suscripción son T123/T124; aquí solo el gancho y un `push` de prueba local). Aviso de «nueva versión disponible» con recarga controlada. Sin modo offline de datos (el canje es online, ADR-014). Caddy: `Service-Worker-Allowed`/caché de `sw.js` sin `immutable` (anotar en infra si hace falta).
+- No: suscripción Web Push (T124); caché de la API.
+**Criterios de aceptación**
+- [ ] Instalable en Chrome/Android y «Añadir a pantalla de inicio» en Safari/iOS con icono y arranque a pantalla completa.
+- [ ] `/v1/*` nunca se cachea; tras cerrar sesión no queda nada de usuario en cachés.
+**Verificación manual**: Lighthouse (sección PWA) y DevTools (Application) para comprobar manifiesto, que el SW solo cachea estáticos y que `/v1/*` no se cachea; instalarla en un móvil real.
 **Changelog**: `Añadido — Instalación como PWA (T95).`
