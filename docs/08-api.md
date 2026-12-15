@@ -30,8 +30,10 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 |---|---|---|
 | POST | `/v1/auth/login` | Email + contraseña. Con MFA activo no abre sesión: responde 200 `{ mfa_required: true, mfa_token }` (5 min, un solo uso) |
 | POST | `/v1/auth/logout` | Cierra la sesión actual |
-| POST | `/v1/auth/mfa/verify` | Segundo factor del login: `{ mfa_token, code }` → crea la sesión (`AUTH_TOKEN_INVALID` 410 / `AUTH_MFA_INVALID` 401). Los códigos erróneos cuentan para el bloqueo por cuenta; bloqueada → `AUTH_TOKEN_INVALID` |
-| POST | `/v1/auth/mfa/enroll` · `/confirm` | Alta TOTP (requieren sesión): `enroll` devuelve `{ otpauth_url, secret }`; `confirm` `{ code }` la activa |
+| POST | `/v1/auth/mfa/verify` | Segundo factor del login: `{ mfa_token, code }` (`code` = TOTP de 6 dígitos o código de recuperación de un solo uso) → crea la sesión (`AUTH_TOKEN_INVALID` 410 / `AUTH_MFA_INVALID` 401). Los códigos erróneos cuentan para el bloqueo por cuenta; bloqueada → `AUTH_TOKEN_INVALID` |
+| POST | `/v1/auth/mfa/enroll` · `/confirm` | Alta TOTP (requieren sesión): `enroll` devuelve `{ otpauth_url, secret }`; `confirm` `{ code }` la activa y responde 200 `{ recovery_codes }` (10 códigos de un solo uso, solo se ven esta vez) |
+| POST | `/v1/auth/mfa/recovery-codes` | Regenera los códigos de recuperación (requiere sesión): `{ code }` TOTP actual → 200 `{ recovery_codes }`; los anteriores dejan de valer (T110) |
+| POST | `/v1/auth/mfa/disable` | Desactiva MFA (requiere sesión): `{ password, code }` (TOTP o de recuperación) → 204. `platform_admin` o miembro de una organización con `require_mfa` → `FORBIDDEN_ROLE` 403; sin MFA activo → `VALIDATION_ERROR` 422; los fallos cuentan para el bloqueo por cuenta (T110) |
 | POST | `/v1/auth/mfa/reverify` | Renueva la «MFA reciente» de la sesión actual con un código TOTP (204) |
 | POST | `/v1/auth/password/forgot` · `/reset` | Recuperación. `forgot` siempre 204; `reset` revoca todas las sesiones |
 | POST | `/v1/auth/email/verify` | Verificación con el token del email (un solo uso, 48 h) |
@@ -188,7 +190,7 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 |---|---|---|
 | `AUTH_INVALID_CREDENTIALS` | 401 | Credenciales incorrectas (mensaje genérico) |
 | `AUTH_MFA_REQUIRED` | 401 | Ruta de plataforma sin MFA activo o sin verificación reciente (el login con MFA ya no lo usa: responde `mfa_required`) |
-| `AUTH_MFA_INVALID` | 401 | Código TOTP incorrecto, ya usado o sin alta previa |
+| `AUTH_MFA_INVALID` | 401 | Código TOTP o de recuperación incorrecto o ya usado, o sin alta previa |
 | `AUTH_TOKEN_INVALID` | 410 | Token de recuperación, verificación o `mfa_token` falso, usado, caducado o agotado |
 | `FORBIDDEN_ROLE` | 403 | Rol insuficiente en la organización |
 | `ORG_SUSPENDED` | 403 | Organización suspendida |
