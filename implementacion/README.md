@@ -285,7 +285,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T109 | infra | Variables de la API que faltan en Compose | T19, T56 | ✅ |
 | T110 | api | MFA: códigos de recuperación y desactivación | T17b | ✅ |
 | T111 | app | MFA: recuperación y desactivación | T110, T21 | ✅ |
-| T112 | api | Purga por retención de datos | T49 | ⬜ |
+| T112 | api | Purga por retención de datos | T49 | ✅ |
 | T113 | api | Baja de organización: exportación y purga | T26, T35 | ⬜ |
 | T114 | api | Logo de organización | T26, T55 | ⬜ |
 | T115 | app | Logo de organización | T114, T39 | ⬜ |

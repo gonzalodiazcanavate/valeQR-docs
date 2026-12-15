@@ -48,6 +48,7 @@ No usamos tus datos para publicidad, perfilado comercial ni los vendemos.
 | Cuenta | Mientras la mantengas. Al borrarla se anonimiza |
 | Registros de canjes y auditoría | Se conservan anonimizados el tiempo necesario para la auditoría de la Organización (máx. `[24 meses]` para registros de seguridad) |
 | Sesiones caducadas | 30 días |
+| Enlaces de un solo uso (recuperación, verificación) e invitaciones caducados, usados o revocados | 30 días |
 | Copias de seguridad | Hasta 30 días |
 
 ## 6. Tus derechos
