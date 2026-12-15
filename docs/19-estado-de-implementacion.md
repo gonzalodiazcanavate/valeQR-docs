@@ -41,6 +41,7 @@ Sin tarea a propósito: identificadores UUID v7 (08 lo dice; las tablas usan UUI
 | RF-AUTH-05 | Sesiones: listar y cerrar remotamente (`/account/sessions`) y bloqueo progresivo |
 | RF-AUTH-06 | MFA TOTP: alta, login en dos pasos, MFA reciente en plataforma, códigos de recuperación y desactivación con contraseña y código (API, T110; pantallas en la web, T111) |
 | RF-AUTH-10 | Versión vigente de términos y privacidad, aceptación y guardia `requireTermsAccepted` |
+| RF-NTF-01, RF-RDM-06 (parcial, T76) | Notificaciones in-app en API: tabla con RLS por usuario, listado con cursor y filtro de no leídas, marcar una o todas como leídas; el cliente recibe un aviso al emitirle tickets y al canjearle uno. Faltan la pantalla (T84), el tiempo real por SSE (T77), el aviso por email (T78) y el push (T79) |
 | RF-NTF-03 (base) | Email transaccional por cola con plantillas; sin proveedor definitivo (N3) |
 | RF-PLAT-11, RF-AUD-01 | Planes por organización y auditoría de las acciones de auth y plataforma (base) |
 | RF-PLT-01 (parcial, T07, T38) | Router con rutas protegidas por sesión y rol; selector de organización y menú por rol en `/o/:orgId`, con pantalla en todas sus secciones. Faltan las notificaciones (T84), la mensajería (T85, T86) y el perfil (T87) |
@@ -71,7 +72,7 @@ El trabajo pendiente está desglosado en tareas en la [guía de implementación]
 
 | Área | Pendiente |
 |---|---|
-| API | Consentimiento de cuentas existentes (T103), sede por defecto (T105), exigir `require_mfa` (T106), baja de organización (T113), logo (T114), Sentry (T118), CI (T120); fase 3: notificaciones, SSE, push, mensajería, perfil y borrado de cuenta (T76–T83) |
+| API | Consentimiento de cuentas existentes (T103), sede por defecto (T105), exigir `require_mfa` (T106), baja de organización (T113), logo (T114), Sentry (T118), CI (T120); fase 3: SSE, push, mensajería, perfil y borrado de cuenta (T77–T83) |
 | App | Pantallas de T104, T107, T115, búsqueda de organizaciones (T99), páginas legales (T108), Sentry (T119), CI (T121); fase 3: T84–T91, T93–T95; i18n completa |
 | Infra | Desplegar staging (T70), web y automatización (T71, con T121), activar WAL continuo (T73) y monitorización (T74), variables que faltan en Compose (T109), app links (T92) |
 | Manual | Cámara, impresión y MFA en dispositivos reales (T122) |

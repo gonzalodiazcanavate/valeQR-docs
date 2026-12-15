@@ -61,7 +61,7 @@ erDiagram
 |---|---|
 | `conversations` | `id`, `organization_id`, `client_id`, `subject`, `category` (`question`/`claim`), `related_ticket_id`, `related_redemption_id`, `status` (`open`/`closed`), `created_at`, `closed_at` |
 | `messages` | `id`, `conversation_id`, `sender_id`, `body`, `created_at`, `read_by_org_at`, `read_by_client_at` |
-| `notifications` | `id`, `user_id`, `organization_id`, `type`, `payload` (jsonb), `created_at`, `read_at` |
+| `notifications` | `id`, `user_id`, `organization_id` (nulo en las de cuenta), `type`, `title`, `body`, `link`, `data` (jsonb), `created_at`, `read_at` (implementada, T76; RLS por usuario) |
 | `push_devices` | `id`, `user_id`, `platform` (`android`/`ios`/`web`), `token`, `app_version`, `last_seen_at` |
 | `notification_prefs` | `user_id`, `type`, `channel`, `enabled` |
 
@@ -119,7 +119,7 @@ stateDiagram-v2
 - `redemptions (organization_id, redeemed_at)`, `(organization_id, employee_id, redeemed_at)`, `(organization_id, client_id, redeemed_at)`
 - `redemptions (organization_id, location_id, redeemed_at)`
 - `memberships (user_id) WHERE status='active'`
-- `notifications (user_id, read_at, created_at)`
+- `notifications (user_id, created_at DESC, id DESC)` y parcial `WHERE read_at IS NULL` (T76)
 - `audit_log (organization_id, at)` y `(at, id)` para la auditoría global de plataforma
 
 Estadísticas: consultas directas con agregaciones sobre estos índices; si el volumen lo requiere, vistas materializadas o tabla `stats_daily` actualizada por job (ver [arquitectura](06-arquitectura.md)).
