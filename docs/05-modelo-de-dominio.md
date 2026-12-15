@@ -59,8 +59,8 @@ erDiagram
 
 | Tabla | Campos principales |
 |---|---|
-| `conversations` | `id`, `organization_id`, `client_id`, `subject`, `category` (`question`/`claim`), `related_ticket_id`, `related_redemption_id`, `status` (`open`/`closed`), `created_at`, `closed_at` |
-| `messages` | `id`, `conversation_id`, `sender_id`, `body`, `created_at`, `read_by_org_at`, `read_by_client_at` |
+| `conversations` | `id`, `organization_id`, `client_id`, `subject` (1–120), `category` (`question`/`complaint`), `ticket_id`, `redemption_id` (nulos; como mucho uno, siempre propio del cliente), `status` (`open`/`closed`), `created_at`, `updated_at`, `closed_at`, `closed_by` (implementada, T80; RLS por organización; sin `DELETE`; `ticket_id` e `redemption_id` en lugar de `related_*`) |
+| `messages` | `id`, `organization_id`, `conversation_id`, `author_id`, `body` (1–2000), `created_at` (tabla creada en T80 con RLS por organización y clave compuesta con la conversación; rutas y notificación en T81; los acuses `read_by_*` quedan fuera de T80/T81) |
 | `notifications` | `id`, `user_id`, `organization_id` (nulo en las de cuenta), `type`, `title`, `body`, `link`, `data` (jsonb), `created_at`, `read_at` (implementada, T76; RLS por usuario) |
 | `push_devices` | `id`, `user_id`, `platform` (`android`/`ios`), `token` (único), `created_at`, `last_seen_at` (implementada, T79; de cuenta, sin `organization_id`; RLS por usuario; un token tiene un solo dueño; push web y `app_version` quedan fuera) |
 | `notification_prefs` | `user_id`, `type`, `channel`, `enabled` |
