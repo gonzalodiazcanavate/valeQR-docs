@@ -154,6 +154,7 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 |---|---|
 | GET/POST | `/v1/platform/orgs` (`POST` admite `admin_email`: invita al primer `org_admin`) |
 | GET/POST | `/v1/platform/org-invitations` |
+| POST | `/v1/platform/orgs/{id}/admin-invitations` (reinvitar al primer `org_admin`; 201 con enlace, 404 si cerrada) |
 | DELETE | `/v1/platform/org-invitations/{id}` (revocar; 204, o 404) |
 | PATCH | `/v1/platform/orgs/{id}` (suspender, reactivar, cerrar) |
 | PATCH | `/v1/platform/orgs/{id}/plan` (cambiar plan; 409 `PLAN_LIMIT_REACHED` si el uso no cabe) |
@@ -169,7 +170,7 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 
 **Auditoría** (implementado, T35). `GET /v1/platform/audit?org_id=&actor_id=&action=&from=&to=&limit=&cursor=` responde `{ items, next_cursor }`, de la entrada más reciente a la más antigua: `id`, `at`, `actor_id`, `impersonator_id`, `organization_id`, `action`, `entity`, `entity_id`, `metadata` (solo claves admitidas) e `ip`. Filtros combinables; `action` exacta; `from` inclusivo y `to` exclusivo (ISO 8601 con zona; `from > to` → `VALIDATION_ERROR`). Los eventos `auth.*` y `user.*` no tienen organización, así que `org_id` los excluye.
 
-**Invitaciones de plataforma** (implementado, T28). `POST /v1/platform/org-invitations` `{ email, plan, organization_name? }` responde 201 `{ id, kind, email, plan, organization_id, organization_name, expires_at, created_at, link }`. `POST /v1/platform/orgs` con `admin_email` añade a la organización `admin_invitation: { id, email, expires_at, link }`. El enlace **solo** aparece en esas dos respuestas. `GET` pagina por cursor las pendientes emitidas por la plataforma (`org_onboarding` y primer `org_admin`), sin enlace. El email se encola en la misma transacción.
+**Invitaciones de plataforma** (implementado, T28). `POST /v1/platform/org-invitations` `{ email, plan, organization_name? }` responde 201 `{ id, kind, email, plan, organization_id, organization_name, expires_at, created_at, link }`. `POST /v1/platform/orgs` con `admin_email` añade a la organización `admin_invitation: { id, email, expires_at, link }`. El enlace **solo** aparece en esas dos respuestas. `GET` pagina por cursor las pendientes emitidas por la plataforma (`org_onboarding` y primer `org_admin`), sin enlace. El email se encola en la misma transacción. **Reinvitar al primer `org_admin`** (implementado, T97): `POST /v1/platform/orgs/{id}/admin-invitations` `{ email }` responde 201 `{ id, email, expires_at, link }` (enlace solo ahí); revoca las invitaciones de plataforma sin usar a ese email en la organización, audita y encola el email; organización cerrada o desconocida → 404, email ya miembro → `VALIDATION_ERROR`. Las rutas de plataforma que envían correo llevan el límite `AUTH_RATE_LIMIT_MAX`.
 
 ### Sistema
 
