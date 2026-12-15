@@ -100,6 +100,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: intercambio cliente ↔ admin con curl y superar el límite de frecuencia → 429.
 **Changelog**: `Añadido — Mensajes con límites anti-spam (T81, RF-MSG-02, RF-MSG-05).`
 
+> **Hecha** (2026-12-15). Ver `api/docs/messaging.md`. Para T85 y T86 (app; esquemas en `src/contract/conversations.ts`, a copiar en `app`, junto con el código `CONVERSATION_CLOSED` de `errors.ts`, el tipo de notificación `message.received` de `notifications.ts` y el evento `message.created` de `events.ts`): `GET/POST /v1/orgs/{orgId}/conversations/{id}/messages` (listado del más antiguo al más reciente, `next_cursor` hacia los nuevos; autor con `role` `client` u `org_admin`); conversación cerrada: solo lectura (409 `CONVERSATION_CLOSED`); 429 `RATE_LIMITED` por exceso de mensajes (10/min) o de conversaciones abiertas (5), también al reabrir. La notificación `message.received` lleva `link` `/o/{orgId}/conversations/{id}` (ruta que la app debe resolver) y `data { conversation_id, message_id }`; el evento SSE `message.created` avisa de que hay que recargar los mensajes. Sin migración nueva (variables `MESSAGE_RATE_LIMIT_MAX` y `MESSAGE_MAX_OPEN_CONVERSATIONS`). Decisiones en D106 de docs/17.
+
 ---
 
 ### T82 — API: perfil
