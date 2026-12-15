@@ -116,6 +116,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: cambiar el email y confirmar desde Mailpit.
 **Changelog**: `Añadido — Edición de perfil, email y contraseña (T82, RF-PRF-01, RF-PRF-02).`
 
+> **Hecha** (2026-12-15). Ver `api/docs/auth.md` («Perfil»). Para T87 (app; esquemas en `src/contract/auth.ts`, a copiar en `app`: `updateProfileRequestSchema`, `profileResponseSchema`, `changePasswordRequestSchema`, `changeEmailRequestSchema`, `confirmEmailChangeRequestSchema` y `phone` en `authUserSchema`): `PATCH /v1/me` → `{ user }`; `POST /v1/me/password` `{ current_password, new_password }` → 204 (401 `AUTH_INVALID_CREDENTIALS` si la actual es incorrecta; las demás sesiones se cierran, la actual sigue); `POST /v1/me/email/change` `{ new_email, password }` → 204 (el email no cambia hasta confirmar; 429 si hay más de 5 en una hora); el enlace llega a la dirección nueva como `/confirmar-cambio-email?token=…` (ruta que la app debe resolver, pública) y llama a `POST /v1/auth/email/change/confirm` `{ token }` → 204 (410 `AUTH_TOKEN_INVALID`); al confirmar se cierran **todas** las sesiones: la pantalla debe llevar a iniciar sesión con el email nuevo. Migración `0020`. Decisiones en D107 de docs/17.
+
 ---
 
 ### T83 — API: borrado de cuenta
