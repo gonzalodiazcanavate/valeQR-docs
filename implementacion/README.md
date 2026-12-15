@@ -290,7 +290,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T114 | api | Logo de organización | T26, T55 | ⬜ |
 | T115 | app | Logo de organización | T114, T39 | ⬜ |
 | T116 | api | Exportar estadísticas a CSV (S) | T66, T67 | ✅ |
-| T117 | app | Exportar estadísticas a CSV (S) | T116, T69 | ⬜ |
+| T117 | app | Exportar estadísticas a CSV (S) | T116, T69 | ✅ |
 | T118 | api | Sentry en api y worker | T11 | ⬜ |
 | T119 | app | Sentry en la web | T07 | ⬜ |
 | T120 | api | CI: comprobaciones y publicación de la imagen | — | ⬜ |
