@@ -257,7 +257,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 **Alcance**
 - Sí: esquemas copiados de `valeQR-api/src/contract/` a `src/contract/` (ficheros idénticos). Ruta pública `/invite/:token`: muestra organización y rol; si no hay sesión, formulario (nombre, contraseña, términos) o «ya tengo cuenta» (login y vuelta); si hay sesión con otro email, aviso. Errores `INVITATION_INVALID` claros.
-- No: deep links móviles (T93).
+- No: deep links móviles (T93, ⏸️ aplazada: solo web, [ADR-018](../docs/16-decisiones-adr.md)); el enlace de la invitación se abre en el navegador.
 
 **Verificación manual**: con una invitación generada (T27/T33), abrir el enlace de Mailpit en el navegador y completar el alta.
 **Changelog**: `Añadido — Pantalla de aceptación de invitación (T37).`
@@ -636,7 +636,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 
 **Alcance**
 - Sí: implementación web de `platform/scanner` (cámara del navegador; `BarcodeDetector` con alternativa en librería justificada). Flujo ≤ 3 toques: escanear → preview (cliente, tipo, saldo) → elegir sede si hace falta → confirmar → resultado verde/rojo con motivo. `Idempotency-Key` por intento de confirmación. Entrada manual del token para pruebas en escritorio (solo desarrollo).
-- No: escáner nativo (T90).
+- No: escáner nativo (T90, ⏸️ aplazada: solo web, [ADR-018](../docs/16-decisiones-adr.md)).
 **Verificación manual**: móvil en la misma red abriendo la web (`pnpm dev --host`) como empleado; escanear el QR mostrado por un cliente en el ordenador. Probar también QR ya usado y PDF impreso.
 **Changelog**: `Añadido — Escáner web con previsualización y confirmación (T62, RF-RDM-01).`
 
@@ -1435,18 +1435,18 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 ---
 
-#### T122 — Verificación en dispositivos reales (manual)
+#### T122 — Verificación en navegadores móviles reales (manual)
 
 - **Repo**: todos · **lo haces tú** (no es tarea de agente)
-- **Depende de**: T61, T62, T70
-- **Requisitos**: RF-RDM-01, RF-RDM-10, RF-TKT-10 · **Leer**: `app/docs/scanner.md` · `valeQR-docs/docs/17` (D80)
+- **Depende de**: T61, T62, T70 (y T95 si ya está hecha, para probar la PWA instalada)
+- **Requisitos**: RF-RDM-01, RF-RDM-10, RF-TKT-10 · **Leer**: `app/docs/scanner.md` · `valeQR-docs/docs/17` (D80), [ADR-018](../docs/16-decisiones-adr.md)
 
 **Alcance**
-- Sí: con un móvil, en staging (o local con `adb reverse` o un túnel HTTPS): escanear con la cámara el QR de pantalla y una hoja PDF impresa, y el alta de MFA con una app TOTP real. Los agentes solo han probado con cámara simulada.
-- No: escáner nativo (T90).
+- Sí: con móviles reales (Chrome en Android y Safari en iOS, en el navegador y, tras T95, instalada como PWA), en staging (o local con `adb reverse` o un túnel HTTPS): escanear con la cámara del navegador el QR de pantalla y una hoja PDF impresa, y el alta de MFA con una app TOTP real. Los agentes solo han probado con cámara simulada. Sin app nativa ([ADR-018](../docs/16-decisiones-adr.md)).
+- No: escáner nativo (T90, ⏸️ aplazada); pruebas de Web Push (las cubre T124).
 
 **Criterios de aceptación**
-- [ ] Canje correcto con los dos QR en Android y en iOS; fallos anotados como tareas `fix`.
+- [ ] Canje correcto con los dos QR en Chrome/Android y en Safari/iOS; fallos anotados como tareas `fix`.
 
 **Verificación manual**
 1. La del alcance.

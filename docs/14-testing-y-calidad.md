@@ -8,7 +8,7 @@
 | Integración | Vitest + Testcontainers (PostgreSQL real) | Repositorios, transacciones, RLS, migraciones, jobs | api |
 | Contrato | Zod/OpenAPI; test que valida que la API cumple el contrato | Respuestas vs esquemas | api |
 | E2E web | Playwright | Flujos por rol (login, emitir, canjear con QR simulado, estadísticas) | app (+ api levantada) |
-| E2E móvil | Maestro (opcional) / pruebas manuales guiadas en dispositivos reales | Escáner, push, deep links | app |
+| E2E móvil | Playwright con emulación móvil / pruebas manuales guiadas en navegadores móviles reales (T122) | Escáner, Web Push, PWA | app |
 | Seguridad | Tests de aislamiento y autorización, `gitleaks`, `pnpm audit`, Trivy | Ver abajo | api, app, infra |
 | Carga | k6 | Canje concurrente, login, estadísticas | api (antes del piloto y cuando cambie el rendimiento) |
 
@@ -57,6 +57,6 @@ En `app` (T72) `pnpm e2e` cubre en local el flujo de canje (emitir, QR del clien
 - `axe` en Playwright para pantallas clave.
 - Lighthouse CI con presupuestos (LCP, tamaño de JS).
 
-## Pruebas manuales antes de cada release móvil
+## Pruebas manuales antes de cada release (navegador móvil y PWA)
 
-Instalación limpia, login por invitación (deep link), QR cliente → escaneo empleado (2 dispositivos reales, Android e iOS), push, rotación de pantalla, permisos de cámara denegados, mala conexión, actualización forzada (426).
+Instalación limpia, login por invitación (enlace abierto en el navegador), QR cliente → escaneo empleado (2 móviles reales: Chrome/Android y Safari/iOS, en navegador y PWA instalada), Web Push (en iOS solo PWA instalada), rotación de pantalla, permiso de cámara denegado, mala conexión, nueva versión del service worker.

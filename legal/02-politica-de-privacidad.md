@@ -39,7 +39,7 @@ No usamos tus datos para publicidad, perfilado comercial ni los vendemos.
 | `[PROVEEDOR_VPS]` | Alojamiento del servidor y la base de datos | `[UE / España]` |
 | `[PROVEEDOR_ALMACENAMIENTO]` | Copias de seguridad cifradas | `[UE]` |
 | `[PROVEEDOR_EMAIL]` | Envío de correos transaccionales | `[UE]` |
-| Google (Firebase Cloud Messaging) y Apple (APNs) | Notificaciones push | Posible transferencia fuera del EEE con garantías adecuadas |
+| Servicios push de tu navegador (p. ej. Google, Mozilla o Apple, según el navegador) | Entrega de notificaciones push web (Web Push), solo si las activas; reciben el aviso cifrado con las claves de tu dispositivo, sin cuenta ni credenciales nuestras en esos servicios | Posible transferencia fuera del EEE con garantías adecuadas del proveedor del navegador |
 | Sentry | Registro de errores técnicos (sin contenido de mensajes ni credenciales) | UE |
 
 ## 5. Cuánto tiempo los conservamos

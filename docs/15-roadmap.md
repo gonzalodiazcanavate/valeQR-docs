@@ -1,6 +1,6 @@
 # 15 — Roadmap
 
-Por fases y con criterios de salida (sin estimaciones temporales). El desglose en tareas para agentes de las fases 1–3 está en la [guía de implementación](../implementacion/README.md); lo pendiente de la fase 2 son las tareas T96–T122 (incluyen adelantar RF-STAT-07, T116 y T117).
+Por fases y con criterios de salida (sin estimaciones temporales). El desglose en tareas para agentes de las fases 1–3 está en la [guía de implementación](../implementacion/README.md); lo pendiente de la fase 2 son las tareas T96–T122 (incluyen adelantar RF-STAT-07, T116 y T117). **Solo web** ([ADR-018](16-decisiones-adr.md)): T88–T94 (app nativa) están aplazadas; se añaden T123 y T124 (Web Push).
 
 ## Fase 0 — Documentación y fundamentos (completada)
 
@@ -28,20 +28,19 @@ Las tareas T00–T23 de la [guía](../implementacion/README.md#7-tablero-de-esta
 - Estadísticas básicas por rol (RF-STAT-01..06).
 - Salida: criterios 1–5 del [BRD](01-brd.md) cumplidos en staging.
 
-## Fase 3 — Móvil y comunicación
+## Fase 3 — Comunicación y web móvil
 
-- Capacitor Android/iOS, escáner nativo, deep links, almacenamiento seguro.
-- Push (FCM/APNs), SSE, notificaciones in-app y email (RF-NTF-01..03).
+- **PWA instalable (T95, prioritaria)**; sin app nativa, escáner nativo ni deep links ([ADR-018](16-decisiones-adr.md); T88–T94 ⏸️).
+- Web Push VAPID (T123, T124), SSE, notificaciones in-app y email (RF-NTF-01..03).
 - Mensajería cliente ⇄ organización (RF-MSG-01..05).
-- Perfil y borrado de cuenta (RF-PRF, RF-AUTH-09), versión mínima de app (RF-PLT-04).
-- Salida: TestFlight y pruebas internas de Google Play con flujo completo en dispositivos reales.
+- Perfil y borrado de cuenta (RF-PRF, RF-AUTH-09).
+- Salida: flujo completo en navegadores móviles reales (Chrome/Android, Safari/iOS) y como PWA instalada (T122).
 
 ## Fase 4 — Endurecimiento y piloto
 
 - Revisión de seguridad completa, pruebas de carga, accesibilidad, restauración de backup.
 - Documentos legales: borradores en [legal/](../legal/) (redactados por el agente); revisión por asesor legal antes de operar con datos reales.
 - Piloto con la autoescuela: migración de vales existentes, formación, soporte.
-- Publicación en tiendas (revisión de Apple/Google).
 - Salida: objetivos OB-01..OB-04 medidos durante el piloto.
 
 ## Fase 5 — Evolución (backlog priorizable)

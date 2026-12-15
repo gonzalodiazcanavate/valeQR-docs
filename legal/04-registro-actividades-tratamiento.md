@@ -12,7 +12,7 @@
 | Datos | Nombre, email, hash de contraseña, secreto MFA cifrado, sesiones, IP, aceptaciones de términos, registros de auditoría |
 | Base legal | Ejecución del contrato; interés legítimo (seguridad); obligación legal |
 | Destinatarios | Subencargados técnicos (ver política de privacidad) |
-| Transferencias internacionales | Notificaciones push (FCM/APNs) con garantías contractuales |
+| Transferencias internacionales | Notificaciones push web (Web Push VAPID) a través de los servicios push del navegador del usuario (Google, Mozilla, Apple u otro), solo si el usuario las activa; carga cifrada de extremo a extremo; garantías del proveedor del navegador |
 | Plazos de supresión | Cuenta mientras exista; sesiones 30 días; auditoría `[24 meses]`; copias 30 días |
 | Medidas de seguridad | Ver anexo I del contrato de encargo y [seguridad](../docs/09-seguridad-y-privacidad.md) |
 

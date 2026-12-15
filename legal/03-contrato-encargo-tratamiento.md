@@ -52,4 +52,4 @@ Ley española y RGPD. Jurisdicción: `[JURISDICCIÓN]`.
 - Procedimiento de respuesta a incidentes.
 
 ## Anexo II — Subencargados autorizados
-Ver tabla de la [política de privacidad](02-politica-de-privacidad.md#4-quién-los-ve) (alojamiento, copias, email, notificaciones push, registro de errores). Se mantendrá actualizada.
+Ver tabla de la [política de privacidad](02-politica-de-privacidad.md#4-quién-los-ve) (alojamiento, copias, email, notificaciones push web mediante los servicios push del navegador, registro de errores). Se mantendrá actualizada.

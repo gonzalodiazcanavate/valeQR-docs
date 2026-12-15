@@ -34,7 +34,7 @@
 
 ### Autenticación y sesiones
 - Contraseñas con **argon2id**; longitud **12–128** (`passwordSchema`); comprobación contra contraseñas filtradas (k-anonymity HIBP) opcional, aún no implementada.
-- Sesión opaca de 256 bit; en BD solo su hash. Caducidad deslizante (14 días móvil, 12 h inactividad web) y absoluta (90 días).
+- Sesión opaca de 256 bit; en BD solo su hash. Caducidad deslizante (12 h de inactividad en la web; el plazo de 14 días era del modo móvil Bearer, hoy sin uso) y absoluta (90 días).
 - Rotación del token al elevar privilegios (MFA, cambio de contraseña); cierre de todas las sesiones al cambiar contraseña.
 - **TOTP** (RFC 6238, SHA-1, 6 dígitos, ±1 paso) con anti-repetición del código (`users.mfa_last_step`). Login en dos pasos con `mfa_token` de 5 min, un solo uso y máx. 5 intentos. **Códigos de recuperación** (T110): 10 por conjunto, 60 bits cada uno, solo el SHA-256 en `mfa_recovery_codes`, un solo uso garantizado por un `UPDATE … WHERE used_at IS NULL` (también con peticiones simultáneas); se muestran solo al confirmar MFA o regenerar, y sirven en `mfa/verify` y `mfa/disable`. **Desactivar MFA** exige contraseña y código, se rechaza para `platform_admin` y para quien pertenezca a una organización con `require_mfa`, y los fallos (también los de `mfa/recovery-codes`) cuentan para el bloqueo por cuenta (D99). El reset de plataforma borra los códigos. Passkeys en fase S.
 - **MFA reciente en plataforma** (R10): todo `/v1/platform/*` exige MFA activo y una verificación de la sesión de menos de `PLATFORM_MFA_MAX_AGE_MIN` minutos (720 por defecto; `0` = siempre rechaza); se renueva con `POST /v1/auth/mfa/reverify`. El primer `platform_admin` debe dar de alta MFA antes de usar la plataforma.
@@ -60,10 +60,10 @@
 - CSP estricta, sin `eval`; `HttpOnly`/`Secure`/`SameSite` en cookie; protección CSRF; sanitización y escape de mensajes (texto plano, sin HTML).
 - Dependencias fijadas y vigiladas (Renovate, `pnpm audit`, Trivy sobre imágenes) y `gitleaks`. Sin CI (D10 en [17](17-riesgos-y-preguntas-abiertas.md)) no hay escaneo automático: se ejecutan a mano antes de cada release.
 
-### Móvil
-- Token en Keychain/Keystore; sin datos sensibles en logs ni en caché del WebView.
-- Certificados TLS estándar (sin pinning en MVP; evaluar luego por el riesgo de bloqueo).
-- Bloqueo opcional de la app con biometría.
+### Web móvil y PWA ([ADR-018](16-decisiones-adr.md))
+- Sesión solo en cookie `HttpOnly`; nunca tokens en `localStorage` ni en cachés.
+- El service worker (T95) solo cachea estáticos versionados: nunca `/v1` ni HTML con datos de sesión; al cerrar sesión no queda nada de usuario en cachés.
+- Web Push: las suscripciones (`endpoint`, `p256dh`, `auth`) son secretos del dispositivo: no se devuelven por la API ni se registran en logs; se borran al cerrar sesión, al borrar la cuenta y cuando el servicio push responde 404/410. Clave privada VAPID solo en el worker (sops).
 - Deshabilitar captura de pantalla en pantallas sensibles **no** se aplica a la pantalla de QR (la mitigación es el QR de corta vida).
 
 ### Infraestructura
@@ -82,7 +82,7 @@
 | Menores | Los términos exigen tener al menos 14 años (edad del consentimiento propio en España); no se contemplan menores de esa edad y no se recoge fecha de nacimiento |
 | Derechos | Acceso/portabilidad (RF-PRF-03), rectificación (perfil), supresión (anonimización, RF-AUTH-09), limitación (bloqueo). Proceso documentado de atención en 1 mes |
 | Registro de actividades | Se mantiene un RAT con la plantilla en el repo de documentación operativa |
-| Subencargados | Hosting VPS (UE), proveedor de email, FCM/APNs (Google/Apple, transferencia internacional con cláusulas contractuales), Object Storage. Lista pública y actualizada. El push (T79) solo lleva el título y cuerpo de la notificación in-app (organización y tipo de ticket, sin texto libre ni datos de terceros) y ids/ruta en `data`; el token de dispositivo no se devuelve por la API ni se registra en logs |
+| Subencargados | Hosting VPS (UE), proveedor de email, servicios push de los navegadores (Web Push: Google, Mozilla, Apple u otro según el navegador del usuario; solo reciben la carga cifrada de extremo a extremo con las claves de la suscripción, y pueden estar fuera del EEE), Object Storage. Lista pública y actualizada. El push (T79, T123) solo lleva el título y cuerpo de la notificación in-app (organización y tipo de ticket, sin texto libre ni datos de terceros) y ids/ruta en `data`; la suscripción push no se devuelve por la API ni se registra en logs |
 | Brechas | Procedimiento de notificación a la AEPD en 72 h y a organizaciones sin demora |
 | Retención | Ver [modelo](05-modelo-de-dominio.md#borrado-y-retención-rgpd). Purga diaria en el worker de sesiones, claves de idempotencia, tokens e invitaciones vencidos (T112); `audit_log` sin purgar hasta fijar su plazo (D102) |
 | Cookies | Solo cookies técnicas estrictamente necesarias; sin analítica de terceros ni seguimiento. Sin banner de consentimiento necesario; sí aviso informativo |
