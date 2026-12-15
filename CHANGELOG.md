@@ -5,6 +5,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Añadido
+- Push (T79) reflejado en 05, 08, 09, 17 (D103) y 19: tabla `push_devices`, rutas `/v1/me/push-devices`, envío FCM tras `notify()` y paso manual pendiente de credenciales de Firebase.
 - SSE `GET /v1/events` (T77) reflejado en 06, 08, 11 y 19: eventos, `Last-Event-ID`, límites y configuración de Caddy sin búfer.
 
 ### Seguridad

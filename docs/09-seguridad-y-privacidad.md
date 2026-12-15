@@ -82,7 +82,7 @@
 | Menores | Los términos exigen tener al menos 14 años (edad del consentimiento propio en España); no se contemplan menores de esa edad y no se recoge fecha de nacimiento |
 | Derechos | Acceso/portabilidad (RF-PRF-03), rectificación (perfil), supresión (anonimización, RF-AUTH-09), limitación (bloqueo). Proceso documentado de atención en 1 mes |
 | Registro de actividades | Se mantiene un RAT con la plantilla en el repo de documentación operativa |
-| Subencargados | Hosting VPS (UE), proveedor de email, FCM/APNs (Google/Apple, transferencia internacional con cláusulas contractuales), Object Storage. Lista pública y actualizada |
+| Subencargados | Hosting VPS (UE), proveedor de email, FCM/APNs (Google/Apple, transferencia internacional con cláusulas contractuales), Object Storage. Lista pública y actualizada. El push (T79) solo lleva el título y cuerpo de la notificación in-app (organización y tipo de ticket, sin texto libre ni datos de terceros) y ids/ruta en `data`; el token de dispositivo no se devuelve por la API ni se registra en logs |
 | Brechas | Procedimiento de notificación a la AEPD en 72 h y a organizaciones sin demora |
 | Retención | Ver [modelo](05-modelo-de-dominio.md#borrado-y-retención-rgpd). Purga diaria en el worker de sesiones, claves de idempotencia, tokens e invitaciones vencidos (T112); `audit_log` sin purgar hasta fijar su plazo (D102) |
 | Cookies | Solo cookies técnicas estrictamente necesarias; sin analítica de terceros ni seguimiento. Sin banner de consentimiento necesario; sí aviso informativo |
