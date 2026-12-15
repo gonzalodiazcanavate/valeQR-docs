@@ -131,6 +131,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: borrar una cuenta de cliente con canjes y comprobar en BD que los canjes siguen y los datos personales no.
 **Changelog**: `Añadido — Borrado de cuenta con anonimización (T83, RF-AUTH-09).`
 
+> **Hecha** (2026-12-16). Ver `api/docs/auth.md` («Borrado de cuenta»). Para T87 (app; esquema `deleteAccountRequestSchema` en `src/contract/auth.ts`, a copiar en `app`): `DELETE /v1/me` con cuerpo `{ password, code? }` → 204 (la sesión y las cookies desaparecen: llevar a la portada); 401 `AUTH_INVALID_CREDENTIALS` (contraseña), 401 `AUTH_MFA_REQUIRED` (pide el campo `code` si el usuario tiene MFA) o `AUTH_MFA_INVALID`; 409 `LAST_ADMIN` (único `org_admin` o `platform_admin`: explicar que debe nombrar a otro antes). Migración `0021`. Decisiones en D108 de docs/17.
+
 ---
 
 ### T123 — API: Web Push (VAPID) en lugar de FCM

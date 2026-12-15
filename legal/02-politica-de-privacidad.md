@@ -45,8 +45,8 @@ No usamos tus datos para publicidad, perfilado comercial ni los vendemos.
 ## 5. Cuánto tiempo los conservamos
 | Dato | Plazo |
 |---|---|
-| Cuenta | Mientras la mantengas. Al borrarla se anonimiza |
-| Registros de canjes y auditoría | Se conservan anonimizados el tiempo necesario para la auditoría de la Organización (máx. `[24 meses]` para registros de seguridad) |
+| Cuenta | Mientras la mantengas. Al borrarla (desde tu perfil, con tu contraseña) se anonimiza al instante: desaparecen tu email, nombre, teléfono, sesiones, notificaciones y dispositivos, y el texto de tus mensajes y consultas |
+| Registros de canjes y auditoría | Se conservan sin identificarte (sin tu nombre ni email; quedan solo datos técnicos como IP y dispositivo) el tiempo necesario para la auditoría de la Organización (máx. `[24 meses]` para registros de seguridad) |
 | Sesiones caducadas | 30 días |
 | Enlaces de un solo uso (recuperación, verificación) e invitaciones caducados, usados o revocados | 30 días |
 | Copias de seguridad | Hasta 30 días |
