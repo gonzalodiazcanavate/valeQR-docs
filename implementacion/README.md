@@ -275,7 +275,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T99 | app | Plataforma: buscar y paginar organizaciones | T43 | ✅ |
 | T100 | api | Plataforma: localizar canjes | T54, T35 | ✅ |
 | T101 | app | Plataforma: pantalla de reversión de canjes | T100, T44 | ✅ |
-| T102 | api | Límite de canje por usuario | T52 | ⬜ |
+| T102 | api | Límite de canje por usuario | T52 | ✅ |
 | T103 | api | Alta de cuentas existentes solo con consentimiento | T30, T33 | ⬜ |
 | T104 | app | Alta de miembros con consentimiento | T103, T41, T42 | ⬜ |
 | T105 | api | Sede por defecto al crear organización | T28, T29, T46 | ⬜ |

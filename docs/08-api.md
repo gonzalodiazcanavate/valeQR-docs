@@ -19,7 +19,7 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 - **Idempotencia**: cabecera `Idempotency-Key` obligatoria en operaciones críticas (canje, emisión de lote).
 - **Fechas**: ISO 8601 UTC. **IDs**: UUID v7.
 - **Versión de cliente**: cabecera `X-App-Version`; si es inferior a la mínima, `426 Upgrade Required` (RF-PLT-04).
-- **Rate limiting**: por IP y por usuario, más estricto en `auth/*`, `redemptions` y mensajes.
+- **Rate limiting**: por IP y por usuario, más estricto en `auth/*`, `redemptions` y mensajes. En `redemptions/preview` y `redemptions` (implementado, T102): límite por IP (`REDEMPTION_RATE_LIMIT_MAX`) y, tras autenticar, por usuario y ruta (`REDEMPTION_USER_RATE_LIMIT_MAX`), ambos 60/min por defecto; superarlos → 429 `RATE_LIMITED`. En el resto de rutas el límite por usuario sigue sin implementarse.
 - **Idioma**: `Accept-Language` para mensajes de error legibles; los `code` no cambian.
 
 ## Endpoints (MVP)
