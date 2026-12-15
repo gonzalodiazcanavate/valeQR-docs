@@ -306,7 +306,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T77 | api | SSE `/v1/events` y evento de canje | T76 | ✅ |
 | T78 | api | Emails transaccionales de tickets (recibidos, por caducar) | T13, T76 | ✅ |
 | T79 | api | Dispositivos push y envío FCM/APNs | T76 | 🔄 falta probar con credenciales de Firebase |
-| T80 | api | Mensajería: conversaciones | T25 | ⬜ |
+| T80 | api | Mensajería: conversaciones | T25 | ✅ |
 | T81 | api | Mensajería: mensajes, respuestas y anti-spam | T80 | ⬜ |
 | T82 | api | Perfil: edición, cambio de email y contraseña | T16, T76 | ⬜ |
 | T83 | api | Borrado de cuenta (anonimización) | T82 | ⬜ |

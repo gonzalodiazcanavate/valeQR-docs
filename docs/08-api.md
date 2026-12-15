@@ -143,15 +143,17 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 | Método | Ruta | Rol mín. |
 |---|---|---|
-| GET/POST | `/v1/orgs/{orgId}/conversations` | C (propias) · A (todas) |
+| GET/POST | `/v1/orgs/{orgId}/conversations` | GET: C (propias) · A (todas); POST: solo C (implementado, T80) |
 | GET | `/v1/orgs/{orgId}/conversations/{id}/messages` | participante o A |
 | POST | `/v1/orgs/{orgId}/conversations/{id}/messages` | participante o A |
-| PATCH | `/v1/orgs/{orgId}/conversations/{id}` | cerrar/reabrir |
+| PATCH | `/v1/orgs/{orgId}/conversations/{id}` | cerrar: C titular o A · reabrir: solo C titular (implementado, T80) |
 | GET | `/v1/notifications` (`?limit=`, `?cursor=`, `?unread=true`) · POST `/v1/notifications/{id}/read` · POST `/v1/notifications/read-all` | usuario (implementado, T76) |
 | POST/DELETE | `/v1/me/push-devices` | usuario (implementado, T79) |
 | GET | `/v1/events` | usuario (SSE; implementado, T77) |
 
 **Notificaciones in-app** (implementado, T76, RF-NTF-01). Rutas de cuenta, sin organización: cada persona ve y marca solo las suyas (una ajena responde 404). `GET /v1/notifications` responde `{ items, next_cursor }` de la más reciente a la más antigua; cada ítem es `{ id, type, title, body, link, data, organization_id, read_at, created_at }` (`type`: `ticket.granted` al emitir tickets al cliente y `ticket.redeemed` al canjearle uno; `link` relativo de la web; `data` solo ids). `POST …/{id}/read` devuelve la notificación leída (idempotente) y `POST …/read-all` responde `{ updated }`. Se crean en la misma transacción que la emisión o el canje.
+
+**Conversaciones** (implementado, T80, RF-MSG-01, 03, 04; los mensajes, en T81). `POST …/conversations` (solo `client`) con `{ category: 'question' | 'complaint', subject (1–120), ticket_id? | redemption_id? }` responde 201 con `{ id, category, subject, status, client { id, name }, ticket_id, redemption_id, created_at, updated_at, closed_at }`; la referencia es opcional, única y debe ser un ticket o canje propio de esa organización (si no, 422 `VALIDATION_ERROR`). `GET …/conversations` (`?status=open|closed`, `?category=`, `?limit=`, `?cursor=`) lista de la más reciente a la más antigua: el cliente, las suyas; el `org_admin`, todas. `PATCH …/conversations/{id}` con `{ status }`: cierra el cliente titular o el `org_admin`; reabre solo el cliente titular (el admin recibe 403 `FORBIDDEN_ROLE`); repetir el estado no cambia nada; una conversación ajena responde 404. Los empleados no participan: lista y alta, 403; una concreta, 404. Esquemas en `src/contract/conversations.ts`.
 
 **Push** (implementado, T79, RF-NTF-02). `POST /v1/me/push-devices` con `{ platform: 'android' | 'ios', token }` (token FCM) registra el dispositivo de la sesión y responde 201 `{ id, platform, created_at, last_seen_at }` (nunca devuelve el token; repetirlo es idempotente; si el token estaba a nombre de otra cuenta, pasa a esta). `DELETE /v1/me/push-devices` con `{ token }` lo da de baja (204, idempotente; llamarlo al cerrar sesión). Tras cada notificación in-app, el worker envía el push por FCM (Android e iOS; en iOS Firebase reenvía a APNs) con el mismo título y cuerpo y `data` `{ notification_id, type, link }`, y borra los tokens que FCM rechaza. Inactivo sin `FCM_SERVICE_ACCOUNT_JSON`. Esquemas en `src/contract/notifications.ts`.
 
