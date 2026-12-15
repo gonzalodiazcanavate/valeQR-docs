@@ -84,7 +84,7 @@
 | Registro de actividades | Se mantiene un RAT con la plantilla en el repo de documentación operativa |
 | Subencargados | Hosting VPS (UE), proveedor de email, FCM/APNs (Google/Apple, transferencia internacional con cláusulas contractuales), Object Storage. Lista pública y actualizada |
 | Brechas | Procedimiento de notificación a la AEPD en 72 h y a organizaciones sin demora |
-| Retención | Ver [modelo](05-modelo-de-dominio.md#borrado-y-retención-rgpd) |
+| Retención | Ver [modelo](05-modelo-de-dominio.md#borrado-y-retención-rgpd). Purga diaria en el worker de sesiones, claves de idempotencia, tokens e invitaciones vencidos (T112); `audit_log` sin purgar hasta fijar su plazo (D102) |
 | Cookies | Solo cookies técnicas estrictamente necesarias; sin analítica de terceros ni seguimiento. Sin banner de consentimiento necesario; sí aviso informativo |
 | Documentos legales | Borradores en [legal/](../legal/) redactados por el agente; revisión posterior por asesor legal antes de operar con datos reales. Aceptación versionada en el primer acceso (RF-AUTH-10) |
 

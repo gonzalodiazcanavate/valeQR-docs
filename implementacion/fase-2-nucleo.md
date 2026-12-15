@@ -1254,7 +1254,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T112 — API: purga por retención
 
-> **Necesita decisión del usuario antes de implementar**: solo para `audit_log`: `05` prevé 24 meses, pero el protocolo del repo prohíbe borrar sus filas. Recomendación: implementar ya el resto y dejar `audit_log` sin purgar hasta fijar el plazo con el asesor (`[24 meses]` sigue como marcador en la política).
+> **Decisión tomada**: `audit_log` NO se purga (es append-only); `[24 meses]` sigue como marcador en la política y el plazo queda pendiente de fijar con el asesor (D102 en `17`). Se implementó todo lo demás.
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/purga-retencion`
 - **Depende de**: T49

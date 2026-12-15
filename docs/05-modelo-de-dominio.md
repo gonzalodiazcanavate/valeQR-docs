@@ -109,7 +109,7 @@ stateDiagram-v2
 - Borrado de cuenta: `users` se **anonimiza** (`name='Usuario eliminado'`, email sustituido por hash, sin teléfono ni avatar). Los registros del libro (canjes, eventos, auditoría) se conservan referenciando al usuario anonimizado, por interés legítimo contable/de auditoría de la organización.
 - Mensajes de un usuario anonimizado: el cuerpo se elimina o se conserva según política de la organización (ver [privacidad](09-seguridad-y-privacidad.md)).
 - Baja de organización: exportación entregada, `status='closed'`, purga física tras el periodo de retención acordado.
-- Retención: sesiones caducadas 30 días; idempotency keys 24 h (las del canje se conservan con el canje); audit_log 24 meses (revisable).
+- Retención: sesiones caducadas o revocadas 30 días; idempotency keys 24 h (las del canje se conservan con el canje); tokens de un solo uso e invitaciones vencidos 30 días; audit_log 24 meses (revisable). Una purga diaria del worker (T112) aplica todo esto **salvo `audit_log`**, que es append-only y no se purga hasta fijar el plazo con el asesor ([17](17-riesgos-y-preguntas-abiertas.md), D102). Canjes, reversiones y eventos de ticket no se purgan.
 
 ## Índices relevantes
 
