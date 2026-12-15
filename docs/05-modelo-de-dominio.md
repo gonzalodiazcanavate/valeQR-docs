@@ -62,7 +62,7 @@ erDiagram
 | `conversations` | `id`, `organization_id`, `client_id`, `subject`, `category` (`question`/`claim`), `related_ticket_id`, `related_redemption_id`, `status` (`open`/`closed`), `created_at`, `closed_at` |
 | `messages` | `id`, `conversation_id`, `sender_id`, `body`, `created_at`, `read_by_org_at`, `read_by_client_at` |
 | `notifications` | `id`, `user_id`, `organization_id` (nulo en las de cuenta), `type`, `title`, `body`, `link`, `data` (jsonb), `created_at`, `read_at` (implementada, T76; RLS por usuario) |
-| `push_devices` | `id`, `user_id`, `platform` (`android`/`ios`/`web`), `token`, `app_version`, `last_seen_at` |
+| `push_devices` | `id`, `user_id`, `platform` (`android`/`ios`), `token` (único), `created_at`, `last_seen_at` (implementada, T79; de cuenta, sin `organization_id`; RLS por usuario; un token tiene un solo dueño; push web y `app_version` quedan fuera) |
 | `notification_prefs` | `user_id`, `type`, `channel`, `enabled` |
 
 ### Transversales

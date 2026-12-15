@@ -70,6 +70,8 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 **Verificación manual**: con un emulador Android tras T94, o con un token de prueba y el modo *dry run* de FCM.
 **Changelog**: `Añadido — Notificaciones push (T79, RF-NTF-02).`
 
+> **Hecha salvo la prueba real** (2026-12-15). Ver `api/docs/push.md`. Hecho y probado con proveedor y `fetch` falsos: tabla `push_devices` (migración `0018`, requiere `pnpm migrate`), `POST/DELETE /v1/me/push-devices` (cuerpo `{ platform: 'android'|'ios', token }` y `{ token }`), job `push.send` encolado por `notify()`, proveedor FCM HTTP v1 (solo FCM, D103) activo únicamente con `FCM_SERVICE_ACCOUNT_JSON`; variables en `infra`. **Pendiente (manual, requiere credenciales)**: proyecto y cuenta de servicio de Firebase, clave APNs en Firebase, `FCM_SERVICE_ACCOUNT_JSON` en el worker y envío real con `FCM_DRY_RUN=true` y después sin él. Para T94 (app): llamar a `POST /v1/me/push-devices` con el token FCM tras el login y `DELETE` al cerrar sesión; el push lleva `data` `{ notification_id, type, link }`; esquemas a copiar de `src/contract/notifications.ts`.
+
 ---
 
 ### T80 — API: conversaciones
