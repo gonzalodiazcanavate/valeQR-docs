@@ -40,6 +40,8 @@ Antes de empezar las tareas nativas (T88+): decidir N4 (cuenta de desarrollador)
 **Verificación manual**: `curl -N localhost:3000/v1/events -H "Authorization: Bearer $TOKEN_CLIENTE"` en una terminal y canjear un ticket de ese cliente en otra → llega el evento.
 **Changelog**: `Añadido — Eventos en tiempo real por SSE (T77, RF-RDM-06).`
 
+> **Hecha** (2026-12-15). Ver `api/docs/events.md`. Para T84 (cliente): usar `EventSource('/v1/events')` (misma origen, cookie; en móvil, `fetch` con `Authorization: Bearer` y lectura del stream, porque `EventSource` no admite cabeceras); eventos `notification.created`, `ticket.redeemed` y `ticket.granted` (esquemas en `src/contract/events.ts`, a copiar en `app`); el `id` es el de la notificación, así que basta ignorar los repetidos; el servidor cierra cada stream a los 15 min y reconecta solo (el navegador reenvía `Last-Event-ID`); un 401 al reconectar significa sesión caducada; si no hay stream, sondeo de `GET /v1/notifications?unread=true`. `message.created` llegará con T81. Caddy ya envía `/v1/events` sin búfer.
+
 ---
 
 ### T78 — API: emails de tickets

@@ -4,6 +4,9 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Añadido
+- SSE `GET /v1/events` (T77) reflejado en 06, 08, 11 y 19: eventos, `Last-Event-ID`, límites y configuración de Caddy sin búfer.
+
 ### Seguridad
 - Correcciones D97–D101 en `api` reflejadas en 08, 09 §7, 17 y 19: invitaciones revocadas en el alta manual y la baja, límite y tope de correos en el alta, códigos MFA en el bloqueo por cuenta, rol revisado tras el bloqueo y filtro `employee_id` rechazado para `client`.
 - Revisión de seguridad de la fase 2 de `api` (09 §7, D97–D101 y D23 en 17): sin hallazgos críticos ni altos; retirado de 19 el aviso ya corregido sobre la documentación de los repos de código.

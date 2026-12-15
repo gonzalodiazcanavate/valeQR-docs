@@ -65,6 +65,7 @@ flowchart LR
 - **Web**: build estático servido por Caddy desde un volumen; despliegue atómico (carpeta versionada + symlink). Hoy se lanza a mano con `scripts/web-release.sh` o `deploy-web.yml` (T71; ver `valeQR-infra/docs/deploy.md`).
 - **Rollback**: re-desplegar el tag anterior; si hubo migración, solo con migraciones expand/contract. Procedimiento en runbook.
 - **Móvil**: GitHub Actions (runner macOS para iOS) → Fastlane → TestFlight / Google Play pruebas internas → producción por revisión manual.
+- **Tiempo real (SSE)**: `GET /v1/events` es una respuesta que no acaba. Caddy la reenvía con `flush_interval -1` (sin búfer) y la API marca `Cache-Control: no-transform` para que `encode` no la comprima; Caddy no impone tiempo máximo y la API cierra cada stream a los 15 min (el cliente reconecta). Con un proxy o CDN delante habría que repetir esa excepción.
 - Despliegue sin downtime visible: reinicio rápido de la API (<10 s) y reintentos del cliente con idempotencia; evolucionar a blue/green con Caddy si hace falta.
 
 ## Backups y recuperación
