@@ -12,7 +12,7 @@ Cuenta en GitHub: `gonzalodiazcanavate`. Todos los repos son **privados** y se a
 |---|---|---|---|
 | `valeQR-docs` | `git@github.com:gonzalodiazcanavate/valeQR-docs.git` | Esta documentación: producto, requisitos, arquitectura, plantillas de agentes/skills, marca, borradores legales | Markdown, Mermaid, SVG |
 | `valeQR-api` | `git@github.com:gonzalodiazcanavate/valeQR-api.git` | Backend: API Fastify, worker pg-boss, migraciones, tests y esquemas Zod de la API (`src/contract/`) | Node.js, Fastify, Drizzle, PostgreSQL |
-| `valeQR-app` | `git@github.com:gonzalodiazcanavate/valeQR-app.git` | Cliente único: SPA web + proyectos Capacitor Android/iOS; copia de los esquemas de la API (`src/contract/`) | React, Vite, Tailwind, Capacitor |
+| `valeQR-app` | `git@github.com:gonzalodiazcanavate/valeQR-app.git` | Cliente único: SPA web (PWA, también en el móvil); copia de los esquemas de la API (`src/contract/`) | React, Vite, Tailwind |
 | `valeQR-infra` | `git@github.com:gonzalodiazcanavate/valeQR-infra.git` | Docker Compose, Caddy, scripts de despliegue y backup, runbooks, monitorización | Docker, Bash, YAML, sops/age |
 
 > Los nombres de repo conservan el prefijo `valeQR`; el producto se llama **AutoQR**.
@@ -53,10 +53,9 @@ AGENTS.md
 docs/index.md, docs/features/
 src/
   features/<feature>/{routes,components,api,hooks}
-  platform/           # abstracción web/nativo: scanner, push, secure-storage
+  platform/           # APIs del navegador: scanner, push, files
   ui/                 # componentes base (shadcn)
   i18n/
-android/, ios/        # proyectos Capacitor
 e2e/                  # Playwright
 ```
 

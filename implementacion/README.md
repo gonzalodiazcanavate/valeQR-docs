@@ -6,7 +6,7 @@ Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que 
 |---|---|---|
 | 1 — Cierre de cimientos (flujo, worker, email, auth completa) — **✅ completa — 2026-12-12** | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 (incluye T17b) |
 | 2 — Núcleo del producto (organizaciones, tickets, QR, canje, estadísticas, staging) | [fase-2-nucleo.md](fase-2-nucleo.md) | T24–T74 y T96–T122 |
-| 3 — Comunicación y móvil (notificaciones, SSE, mensajería, perfil, Capacitor) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95 |
+| 3 — Comunicación y web móvil (notificaciones, SSE, Web Push, mensajería, perfil, PWA; sin app nativa, [ADR-018](../docs/16-decisiones-adr.md)) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95, T123, T124 |
 
 El roadmap de producto está en [docs/15-roadmap.md](../docs/15-roadmap.md) y el flujo de ramas en [docs/10-repositorios.md](../docs/10-repositorios.md#flujo-de-ramas-y-versiones).
 
@@ -180,7 +180,7 @@ curl -s localhost:3000/v1/me -H "Authorization: Bearer $TOKEN" | jq
 
 ## 7. Tablero de estado
 
-El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente · 🔄 en curso · ✅ hecha · ⏸️ aplazada). Las dependencias señalan qué tareas deben estar fusionadas antes. ⏸️ «absorbida en Txx»: tarea del antiguo repo `valeQR-contract` (retirado, ADR-017) cuyo alcance se movió a esa tarea de api.
+El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente · 🔄 en curso · ✅ hecha · ⏸️ aplazada). ⏸️ «solo web, ver ADR-018»: tarea de app nativa aplazada por la decisión de ser solo web ([ADR-018](../docs/16-decisiones-adr.md)); la ficha se conserva. Orden recomendado del móvil web: T95 → T123 → T124. Las dependencias señalan qué tareas deben estar fusionadas antes. ⏸️ «absorbida en Txx»: tarea del antiguo repo `valeQR-contract` (retirado, ADR-017) cuyo alcance se movió a esa tarea de api.
 
 **Excepción al flujo**: actualizar este tablero (solo la columna Estado) se hace con un commit directo en `valeQR-docs` sobre `v‹ver›/release` y `v‹ver›/snapshot`; no necesita rama de tarea.
 
@@ -295,9 +295,9 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T119 | app | Sentry en la web | T07 | ⬜ |
 | T120 | api | CI: comprobaciones y publicación de la imagen | — | ⬜ |
 | T121 | app | CI de la web y disparo del despliegue | T70 | ⬜ |
-| T122 | manual | Verificación en dispositivos reales | T61, T62, T70 | ⬜ |
+| T122 | manual | Verificación en navegadores móviles reales (Chrome/Android, Safari/iOS, PWA) | T61, T62, T70 | ⬜ |
 
-### Fase 3 — Comunicación y móvil
+### Fase 3 — Comunicación y web móvil (solo web: T88–T94 aplazadas por el [ADR-018](../docs/16-decisiones-adr.md))
 
 | ID | Repo | Tarea | Depende de | Estado |
 |---|---|---|---|---|
@@ -305,7 +305,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T76 | api | Notificaciones in-app (tabla, listado, marcar leída) | T52 | ✅ |
 | T77 | api | SSE `/v1/events` y evento de canje | T76 | ✅ |
 | T78 | api | Emails transaccionales de tickets (recibidos, por caducar) | T13, T76 | ✅ |
-| T79 | api | Dispositivos push y envío FCM/APNs | T76 | 🔄 falta probar con credenciales de Firebase |
+| T79 | api | Web Push (VAPID): dispositivos push y job de envío | T76 | ✅ base hecha; proveedor FCM sustituido por T123 |
 | T80 | api | Mensajería: conversaciones | T25 | ✅ |
 | T81 | api | Mensajería: mensajes, respuestas y anti-spam | T80 | ⬜ |
 | T82 | api | Perfil: edición, cambio de email y contraseña | T16, T76 | ⬜ |
@@ -314,16 +314,18 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T85 | app | Mensajería: cliente | T38, T81 | ⬜ |
 | T86 | app | Mensajería: organización | T85 | ⬜ |
 | T87 | app | Perfil y borrado de cuenta | T82, T83 | ⬜ |
-| T88 | app | Capacitor: proyectos Android e iOS | T07 | ⬜ |
-| T89 | app | Almacenamiento seguro del token y modo Bearer en móvil | T88 | ⬜ |
-| T90 | app | Escáner QR nativo | T88, T62 | ⬜ |
-| T91 | app | Forzar actualización (426) | T88 | ⬜ |
-| T92 | infra | Ficheros de app links / universal links en Caddy | T70 | ⬜ |
-| T93 | app | Deep links de invitación | T37, T88, T92 | ⬜ |
-| T94 | app | Registro de push nativo | T79, T89 | ⬜ |
-| T95 | app | PWA (manifest, service worker de solo caché estática) | T07 | ⬜ |
+| T88 | app | Capacitor: proyectos Android e iOS | T07 | ⏸️ solo web, ver ADR-018 |
+| T89 | app | Almacenamiento seguro del token y modo Bearer en móvil | T88 | ⏸️ solo web, ver ADR-018 |
+| T90 | app | Escáner QR nativo | T88, T62 | ⏸️ solo web, ver ADR-018 |
+| T91 | app | Forzar actualización (426) | T88 | ⏸️ solo web, ver ADR-018 |
+| T92 | infra | Ficheros de app links / universal links en Caddy | T70 | ⏸️ solo web, ver ADR-018 |
+| T93 | app | Deep links de invitación | T37, T88, T92 | ⏸️ solo web, ver ADR-018 |
+| T94 | app | Registro de push nativo | T79, T89 | ⏸️ solo web, ver ADR-018 (sustituida por T124) |
+| T95 | app | PWA prioritaria (instalable, manifest, service worker solo de caché estática y push) | T07 | ⬜ |
+| T123 | api | Web Push (VAPID) en lugar de FCM (y variables VAPID en infra) | T79 | ⬜ |
+| T124 | app | Suscripción Web Push desde la PWA | T123, T95 | ⬜ |
 
-La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, accesibilidad, legal, tiendas) y la **Fase 5** (backlog) se detallarán en tareas cuando termine la Fase 3, con el mismo formato.
+La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, accesibilidad, legal; sin tiendas, [ADR-018](../docs/16-decisiones-adr.md)) y la **Fase 5** (backlog) se detallarán en tareas cuando termine la Fase 3, con el mismo formato.
 
 ## 8. Formato de una ficha
 

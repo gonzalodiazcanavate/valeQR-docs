@@ -19,7 +19,7 @@
 - Archivos: [assets/logo.svg](../assets/logo.svg) (horizontal con texto), [assets/logo-mark.svg](../assets/logo-mark.svg) (solo símbolo, para icono de app, favicon y avatar).
 - Zona de respeto: ½ de la altura del símbolo alrededor. Tamaño mínimo del símbolo: 24 px.
 - No deformar, no cambiar colores fuera de la paleta, no añadir sombras.
-- Pendiente de producción: icono de app 1024×1024 (iOS) y adaptativo (Android), favicon, imagen social.
+- Pendiente de producción: iconos de la PWA (192/512 y *maskable*, `apple-touch-icon`), favicon, imagen social.
 
 ### Paleta
 

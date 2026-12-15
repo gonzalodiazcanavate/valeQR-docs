@@ -40,7 +40,7 @@ Descrito en cada `AGENTS.md`:
 |---|---|---|---|
 | **Planner** | Convierte una necesidad en un plan con tareas, criterios de aceptación y documentos afectados | Lectura de repos y docs | Petición → plan + checklist |
 | **Backend** | Implementa API, migraciones, jobs en `valeQR-api` | Lectura/escritura en `valeQR-api` (incluye `src/contract/`); terminal para tests | Tarea → PR con código, tests y docs |
-| **Frontend/Mobile** | Implementa UI y capa nativa en `valeQR-app` | Lectura/escritura en `valeQR-app`; terminal para build/test | Tarea → PR con UI, tests y docs |
+| **Frontend/Mobile** | Implementa UI web (PWA) en `valeQR-app` | Lectura/escritura en `valeQR-app`; terminal para build/test | Tarea → PR con UI, tests y docs |
 | **QA** | Escribe y ejecuta tests E2E, de aislamiento y de autorización; busca casos límite | Lectura general, escritura en carpetas de test | PR/Funcionalidad → informe + tests |
 | **Security Reviewer** | Revisa PRs contra [seguridad](09-seguridad-y-privacidad.md), OWASP y checklist de release | Solo lectura | PR → informe de hallazgos |
 | **Docs Keeper** | Verifica que índice y contexto estén sincronizados con el cambio; mantiene `valeQR-docs` | Escritura en docs | Diff → docs actualizadas o lista de lagunas |

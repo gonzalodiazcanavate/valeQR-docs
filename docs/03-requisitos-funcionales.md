@@ -115,7 +115,7 @@ Los IDs son estables. Rol mínimo entre paréntesis: C=client, E=employee, A=org
 | ID | Requisito | Rol | Prio |
 |---|---|---|---|
 | RF-NTF-01 | Centro de notificaciones in-app con marcado de leído | C | M |
-| RF-NTF-02 | Push móvil (FCM/APNs) y push web opcional | C | M |
+| RF-NTF-02 | Push web (Web Push VAPID) en navegadores y PWA instalada; sin FCM/APNs ([ADR-018](16-decisiones-adr.md)) | C | M |
 | RF-NTF-03 | Emails transaccionales (invitación, verificación, reset, aviso de ticket) | — | M |
 | RF-NTF-04 | Preferencias por usuario y tipo de notificación | C | S |
 
@@ -131,10 +131,10 @@ Los IDs son estables. Rol mínimo entre paréntesis: C=client, E=employee, A=org
 
 | ID | Requisito | Rol | Prio |
 |---|---|---|---|
-| RF-PLT-01 | Web responsive con dashboard por rol, notificaciones y estadísticas | — | M |
-| RF-PLT-02 | App Android e iOS con las mismas funciones y escáner QR nativo | — | M |
-| RF-PLT-03 | Enlaces profundos (universal/app links) para abrir invitaciones en la app | — | M |
-| RF-PLT-04 | Comprobación de versión mínima soportada de la app (forzar actualización) | — | M |
+| RF-PLT-01 | Web responsive e instalable (PWA) con dashboard por rol, notificaciones y estadísticas | — | M |
+| RF-PLT-02 | [RETIRADO, ADR-018] App Android e iOS con escáner nativo: valeQR es solo web; el escáner usa la cámara del navegador (RF-RDM-01) | — | — |
+| RF-PLT-03 | [RETIRADO, ADR-018] Enlaces profundos a la app nativa: los enlaces de invitación se abren en el navegador | — | — |
+| RF-PLT-04 | Comprobación de versión mínima soportada del cliente (`426`); la pantalla de actualización forzada era de T91 (aplazada: en la web basta recargar; el service worker avisa de nueva versión, T95) | — | S |
 | RF-PLT-05 | Interfaz en español; estructura i18n lista para más idiomas | — | M |
 
 ## AUD — Auditoría

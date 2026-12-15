@@ -27,6 +27,6 @@
 | RNF-MNT-02 | Mantenibilidad | Documentación sincronizada con el código | Verificada en PR (ver [desarrollo agéntico](13-desarrollo-agentico.md)) |
 | RNF-OBS-01 | Observabilidad | Logs estructurados, métricas, errores y alertas | Ver [despliegue](11-despliegue-e-infraestructura.md) |
 | RNF-PORT-01 | Portabilidad | Sin dependencia de proveedor cloud propietario | Todo corre con Docker en cualquier VPS Linux |
-| RNF-COMP-01 | Compatibilidad | Navegadores y SO | Últimas 2 versiones de Chrome/Edge/Firefox/Safari; Android ≥ 8 (API 26); iOS ≥ 15 |
+| RNF-COMP-01 | Compatibilidad | Navegadores y SO | Últimas 2 versiones de Chrome/Edge/Firefox/Safari; navegadores móviles actuales en Android ≥ 8 e iOS ≥ 15 (Web Push en iOS: ≥ 16.4 con la PWA instalada) |
 | RNF-I18N-01 | Internacionalización | Todas las cadenas externalizadas, fechas en zona horaria de la organización | `es` en MVP |
 | RNF-COST-01 | Coste | Operación hasta ~10 organizaciones en un VPS de ~2 vCPU / 4 GB | Coste infra total ~10 €/mes (VPS + backups) |

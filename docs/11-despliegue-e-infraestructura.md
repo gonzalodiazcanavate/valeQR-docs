@@ -5,7 +5,7 @@
 | Entorno | Dónde | Uso |
 |---|---|---|
 | `local` | Docker Compose del desarrollador | Desarrollo y agentes |
-| `staging` | Mismo VPS: proyecto Compose separado, BD y claves propias (preparado en T70, sin desplegar) | Validación de lo fusionado en `snapshot`, pruebas de apps (TestFlight / pruebas internas) |
+| `staging` | Mismo VPS: proyecto Compose separado, BD y claves propias (preparado en T70, sin desplegar) | Validación de lo fusionado en `snapshot`, pruebas de la web y la PWA en móviles reales |
 | `prod` | VPS principal | Producción |
 
 Dominios (previstos; `autoqr.com` pendiente de registrar):
@@ -34,7 +34,7 @@ DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esenc
 
 | Servicio | Imagen | Notas |
 |---|---|---|
-| `caddy` | `caddy:2` | Proyecto Compose propio (`compose/edge/`), común a producción y staging y único con puertos: TLS automático, HTTP/3, sirve las SPA, proxy de `/v1` y de los dominios de la API, cabeceras de seguridad, `.well-known` para app links. El límite de peticiones lo aplica la API |
+| `caddy` | `caddy:2` | Proyecto Compose propio (`compose/edge/`), común a producción y staging y único con puertos: TLS automático, HTTP/3, sirve las SPA, proxy de `/v1` y de los dominios de la API, cabeceras de seguridad. El límite de peticiones lo aplica la API |
 | `api` | `ghcr.io/gonzalodiazcanavate/valeqr-api:<tag>` | Usuario no root, healthcheck `/readyz`, límite de memoria |
 | `worker` | misma imagen que `api`, comando `node dist/worker.js` | Jobs (pg-boss): emails ya implementados; push, caducidad y limpieza, pendientes. Sin puertos ni healthcheck HTTP (`deploy.sh` comprueba que siga `running`); `stop_grace_period: 40s`; mismo endurecimiento que la API, 384 MB |
 | `migrate` (perfil `tools`) | misma imagen, `node dist/db/migrate-cli.js` | Migraciones SQL y esquema `pgboss`; se ejecuta antes de levantar `api` y `worker` |
@@ -64,7 +64,7 @@ flowchart LR
 - **API**: imagen a GHCR con tag inmutable (SHA y semver). `deploy.sh` descarga `api`, `worker`, `migrate` y `caddy`, ejecuta las migraciones **antes** de levantar la nueva versión (job `migrate` una sola vez), arranca después `api` y `worker` (nunca antes de migrar) y comprueba que la API esté `healthy` y el worker `running`; las migraciones deben ser compatibles hacia atrás (patrón expand/contract) para permitir rollback.
 - **Web**: build estático servido por Caddy desde un volumen; despliegue atómico (carpeta versionada + symlink). Hoy se lanza a mano con `scripts/web-release.sh` o `deploy-web.yml` (T71; ver `valeQR-infra/docs/deploy.md`).
 - **Rollback**: re-desplegar el tag anterior; si hubo migración, solo con migraciones expand/contract. Procedimiento en runbook.
-- **Móvil**: GitHub Actions (runner macOS para iOS) → Fastlane → TestFlight / Google Play pruebas internas → producción por revisión manual.
+- **Móvil**: no hay app nativa ([ADR-018](16-decisiones-adr.md)); la PWA se despliega con la web. Web Push: claves VAPID (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) en el `.env` del worker (secreto sops); rotarlas invalida las suscripciones.
 - **Tiempo real (SSE)**: `GET /v1/events` es una respuesta que no acaba. Caddy la reenvía con `flush_interval -1` (sin búfer) y la API marca `Cache-Control: no-transform` para que `encode` no la comprima; Caddy no impone tiempo máximo y la API cierra cada stream a los 15 min (el cliente reconecta). Con un proxy o CDN delante habría que repetir esa excepción.
 - Despliegue sin downtime visible: reinicio rápido de la API (<10 s) y reintentos del cliente con idempotencia; evolucionar a blue/green con Caddy si hace falta.
 
@@ -101,16 +101,14 @@ Estado: disponibilidad, host y latidos **preparados y ensayados en local, sin ac
 - Secretos en `valeQR-infra/secrets/*.enc` (sops + age); la clave `age` privada solo en el VPS y en custodia segura del operador.
 - Claves de firma de QR con `kid` y rotación programada (solapamiento de claves para tokens vivos).
 
-## Apps móviles: requisitos de publicación
+## Móvil: PWA y Web Push (sin tiendas)
 
 | Tema | Detalle |
 |---|---|
-| Cuentas | Google Play Console, Apple Developer Program |
-| Identificadores | `com.autoqr.app` |
-| Enlaces profundos | `/.well-known/assetlinks.json` y `apple-app-site-association` servidos por Caddy |
-| Push | Proyecto Firebase (FCM) y clave APNs |
-| Revisión Apple | Proporcionar cuenta demo; justificar que las cuentas las crean las organizaciones (B2B); incluir borrado de cuenta in-app y enlace a política de privacidad |
-| Fichas | Política de privacidad, declaración de datos (Data safety / App Privacy), capturas |
+| Cuentas | Ninguna de tienda ni de Firebase/Apple/Google para push |
+| Instalación | PWA (T95): manifest + service worker; HTTPS obligatorio (Caddy) |
+| Push | Web Push con claves VAPID propias, enviado por el worker (T123); en iOS solo con la PWA instalada (16.4+) |
+| Enlaces | Los enlaces (invitación, restablecer contraseña) se abren en el navegador; sin `.well-known` de app links (T92 aplazada) |
 
 ## Runbooks a escribir en `valeQR-infra`
 

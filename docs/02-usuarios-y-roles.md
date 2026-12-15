@@ -6,8 +6,8 @@
 |---|---|---|---|
 | Administrador de plataforma | El desarrollador. Operación y soporte | Web escritorio | Control total, trazabilidad de sus propias acciones |
 | Administrador de organización (`org_admin`) | Dueño/jefe de la autoescuela | Web escritorio + móvil | Gestionar personas, emitir tickets, ver estadísticas |
-| Empleado (`employee`) | Profesor de autoescuela | Móvil | Escanear y canjear en segundos, con una mano |
-| Cliente (`client`) | Alumno | Móvil | Ver saldo, enseñar el QR, reclamar. Mínima fricción |
+| Empleado (`employee`) | Profesor de autoescuela | Web móvil (PWA) | Escanear y canjear en segundos, con una mano |
+| Cliente (`client`) | Alumno | Web móvil (PWA) | Ver saldo, enseñar el QR, reclamar. Mínima fricción |
 
 ## Modelo de roles
 
