@@ -303,7 +303,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 |---|---|---|---|---|
 | T75 | contract | Esquemas de notificaciones, mensajería y perfil | T64 | ⏸️ absorbida en T76 |
 | T76 | api | Notificaciones in-app (tabla, listado, marcar leída) | T52 | ✅ |
-| T77 | api | SSE `/v1/events` y evento de canje | T76 | ⬜ |
+| T77 | api | SSE `/v1/events` y evento de canje | T76 | ✅ |
 | T78 | api | Emails transaccionales de tickets (recibidos, por caducar) | T13, T76 | ⬜ |
 | T79 | api | Dispositivos push y envío FCM/APNs | T76 | ⬜ |
 | T80 | api | Mensajería: conversaciones | T25 | ⬜ |

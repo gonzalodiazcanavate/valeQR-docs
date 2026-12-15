@@ -104,7 +104,7 @@ Garantías: atomicidad (una transacción), idempotencia (`Idempotency-Key` + `UN
 
 ## Tiempo real
 
-**Server-Sent Events** (`GET /v1/events`) para notificaciones y para que la pantalla de QR del cliente se actualice tras el canje. Más simple que WebSockets y suficiente (comunicación unidireccional). Fallback a polling corto.
+**Server-Sent Events** (`GET /v1/events`) para notificaciones y para que la pantalla de QR del cliente se actualice tras el canje. Más simple que WebSockets y suficiente (comunicación unidireccional). Fallback a polling corto. Implementado en T77: la API publica con `pg_notify` dentro de la transacción del canje o de la emisión (se entrega solo al `COMMIT`) y cada proceso reparte lo que recibe por `LISTEN` a los streams de sus usuarios; `Last-Event-ID` recupera, best-effort, lo perdido al reconectar. Caddy envía `/v1/events` sin búfer ni compresión (ver [11](11-despliegue-e-infraestructura.md)).
 
 ## Estadísticas
 

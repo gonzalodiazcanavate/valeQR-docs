@@ -149,9 +149,11 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 | PATCH | `/v1/orgs/{orgId}/conversations/{id}` | cerrar/reabrir |
 | GET | `/v1/notifications` (`?limit=`, `?cursor=`, `?unread=true`) · POST `/v1/notifications/{id}/read` · POST `/v1/notifications/read-all` | usuario (implementado, T76) |
 | POST/DELETE | `/v1/me/push-devices` | usuario |
-| GET | `/v1/events` | usuario (SSE) |
+| GET | `/v1/events` | usuario (SSE; implementado, T77) |
 
 **Notificaciones in-app** (implementado, T76, RF-NTF-01). Rutas de cuenta, sin organización: cada persona ve y marca solo las suyas (una ajena responde 404). `GET /v1/notifications` responde `{ items, next_cursor }` de la más reciente a la más antigua; cada ítem es `{ id, type, title, body, link, data, organization_id, read_at, created_at }` (`type`: `ticket.granted` al emitir tickets al cliente y `ticket.redeemed` al canjearle uno; `link` relativo de la web; `data` solo ids). `POST …/{id}/read` devuelve la notificación leída (idempotente) y `POST …/read-all` responde `{ updated }`. Se crean en la misma transacción que la emisión o el canje.
+
+**Eventos en tiempo real** (implementado, T77, RF-RDM-06, ADR-012). `GET /v1/events` abre un stream `text/event-stream` de la persona autenticada (cookie o Bearer; 401 sin sesión), con `: heartbeat` cada 25 s. Cada evento lleva `id` (el de la notificación que lo origina), `event` y `data` JSON: `notification.created` (la notificación completa), `ticket.redeemed` (`{ ticket_id, ticket_type_id, organization_id }`, al titular tras confirmar el canje) y `ticket.granted` (`{ batch_id, ticket_type_id, quantity, organization_id }`); `message.created` se emitirá con la mensajería (T81). Con la cabecera `Last-Event-ID` se reenvían, best-effort, los eventos de las notificaciones posteriores. Máximo 5 streams por usuario y proceso (se cierra el más antiguo) y vida máxima de 15 min por stream: el navegador reconecta solo. Esquemas en `src/contract/events.ts`.
 
 ### Plataforma (solo `platform_admin`, MFA reciente)
 
