@@ -64,7 +64,7 @@
 ### Web móvil y PWA ([ADR-018](16-decisiones-adr.md))
 - Sesión solo en cookie `HttpOnly`; nunca tokens en `localStorage` ni en cachés.
 - El service worker (T95) solo cachea estáticos versionados: nunca `/v1` ni HTML con datos de sesión; al cerrar sesión no queda nada de usuario en cachés.
-- Web Push: las suscripciones (`endpoint`, `p256dh`, `auth`) son secretos del dispositivo: no se devuelven por la API ni se registran en logs; se borran al cerrar sesión, al borrar la cuenta y cuando el servicio push responde 404/410. Clave privada VAPID solo en el worker (sops).
+- Web Push: las suscripciones (`endpoint`, `p256dh`, `auth`) son secretos del dispositivo: no se devuelven por la API ni se registran en logs; se borran al borrar la cuenta y cuando el servicio push responde 404/410, y la web las dará de baja al cerrar sesión (T124). La API no liga la suscripción a una sesión: revocar una sesión o cambiar la contraseña no la borra (D113). El endpoint es entrada no confiable: solo HTTPS público, con comprobación de la IP al conectar y sin seguir redirecciones (SSRF). Clave privada VAPID solo en el worker (sops).
 - Deshabilitar captura de pantalla en pantallas sensibles **no** se aplica a la pantalla de QR (la mitigación es el QR de corta vida).
 
 ### Infraestructura

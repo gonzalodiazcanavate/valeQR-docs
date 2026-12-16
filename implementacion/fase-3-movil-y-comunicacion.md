@@ -153,6 +153,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Changelog**: `Cambiado — Push con Web Push (VAPID) en lugar de FCM (T123, RF-NTF-02).`
 **Pasos manuales después**: generar las claves VAPID y ponerlas en el `.env` del worker del VPS (`valeQR-infra/docs/secrets.md`).
 
+> **✅ Hecha** (2026-12-16). Ver `api/docs/push.md`. Probada en local con la API y el worker reales contra un servicio push falso (cifrado descifrado con una implementación aparte, firma VAPID, 410, `Retry-After`, bloqueo de un nombre que resuelve a loopback). **Falta** la verificación manual con un navegador y un servicio push real.
+
 ---
 
 ## Comunicación (app)
@@ -222,6 +224,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/web-push-ui`
 - **Depende de**: T123, T95
 - **Requisitos**: RF-NTF-02
+
+> **De T123** (`api/docs/push.md`): copiar `src/contract/notifications.ts` y `app-config.ts` (y sustituir el `appConfigSchema` propio de `router.tsx`). La clave es `vapid_public_key` (`null` = sin push). `POST /v1/me/push-devices` admite `subscription.toJSON()` tal cual (claves base64url sin `=`; `expirationTime` se ignora). Si la `applicationServerKey` de la suscripción existente no coincide con `vapid_public_key` (rotación), darla de baja y volver a suscribir. Carga: `pushPayloadSchema`; `data.link` ya es una ruta de la web, así que `sw.js` no tiene que traducir nada: actualizar la nota «Pendiente para T124» de `app/docs/pwa.md` y la de `app/docs/notifications.md` sobre los `link`.
 
 **Alcance**
 - Sí: `platform/push` web: pedir el permiso en un momento con contexto (no al arrancar; p. ej. desde el centro de notificaciones o tras el primer ticket), suscribirse con `PushManager.subscribe` y la clave VAPID pública de `GET /v1/app-config`, registrar la suscripción en `POST /v1/me/push-devices` (esquemas copiados de `api`), darla de baja (`unsubscribe` + `DELETE`) al cerrar sesión; permiso denegado o navegador sin soporte → explicación y la app sigue con SSE/notificaciones in-app. El service worker de T95 gestiona `push` (muestra la notificación) y `notificationclick` (abre el `link` de `data`). Nota iOS: Web Push solo funciona con la PWA instalada en la pantalla de inicio (iOS/iPadOS 16.4+); la pantalla lo explica.
