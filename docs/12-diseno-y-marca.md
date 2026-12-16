@@ -19,7 +19,8 @@
 - Archivos: [assets/logo.svg](../assets/logo.svg) (horizontal con texto), [assets/logo-mark.svg](../assets/logo-mark.svg) (solo símbolo, para icono de app, favicon y avatar).
 - Zona de respeto: ½ de la altura del símbolo alrededor. Tamaño mínimo del símbolo: 24 px.
 - No deformar, no cambiar colores fuera de la paleta, no añadir sombras.
-- Pendiente de producción: iconos de la PWA (192/512 y *maskable*, `apple-touch-icon`), favicon, imagen social.
+- Iconos de la PWA (192/512, *maskable* y `apple-touch-icon`) generados del símbolo en `valeQR-app/public/icons/` (T95); en *maskable* y `apple-touch-icon` va invertido sobre fondo `brand-600`. Favicon: el propio SVG.
+- Pendiente de producción: imagen social.
 
 ### Paleta
 

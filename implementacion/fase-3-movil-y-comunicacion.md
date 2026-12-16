@@ -361,3 +361,5 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 - [ ] `/v1/*` nunca se cachea; tras cerrar sesión no queda nada de usuario en cachés.
 **Verificación manual**: Lighthouse (sección PWA) y DevTools (Application) para comprobar manifiesto, que el SW solo cachea estáticos y que `/v1/*` no se cachea; instalarla en un móvil real.
 **Changelog**: `Añadido — Instalación como PWA (T95).`
+
+> **Hecha** (2026-12-16). Lighthouse ya no tiene categoría PWA: la instalabilidad se comprobó con DevTools Protocol en Chromium. Pendiente en un móvil real (T122). Sin cambios en Caddy (`sw.js` ya sale con `no-cache`). Para T124: la carga push no basta para resolver las rutas de tickets de la web (`valeQR-app/docs/pwa.md`).

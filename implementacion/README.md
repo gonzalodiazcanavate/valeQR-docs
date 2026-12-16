@@ -321,7 +321,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T92 | infra | Ficheros de app links / universal links en Caddy | T70 | ⏸️ solo web, ver ADR-018 |
 | T93 | app | Deep links de invitación | T37, T88, T92 | ⏸️ solo web, ver ADR-018 |
 | T94 | app | Registro de push nativo | T79, T89 | ⏸️ solo web, ver ADR-018 (sustituida por T124) |
-| T95 | app | PWA prioritaria (instalable, manifest, service worker solo de caché estática y push) | T07 | ⬜ |
+| T95 | app | PWA prioritaria (instalable, manifest, service worker solo de caché estática y push) | T07 | ✅ |
 | T123 | api | Web Push (VAPID) en lugar de FCM (y variables VAPID en infra) | T79 | ⬜ |
 | T124 | app | Suscripción Web Push desde la PWA | T123, T95 | ⬜ |
 
