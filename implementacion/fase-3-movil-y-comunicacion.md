@@ -213,6 +213,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: editar perfil y borrar una cuenta de prueba.
 **Changelog**: `Añadido — Perfil y borrado de cuenta (T87).`
 
+> **Hecha** (2026-12-16). Ver `app/docs/account.md`. Rutas `/account` y `/confirmar-cambio-email`; los esquemas ya estaban en `src/contract/`. Verificado en Chromium con API, worker, web y Mailpit locales; no verificado: `LAST_ADMIN` en real (solo test), Caddy ni móviles reales. Sin avatar (D107) e idioma solo español (D112).
+
 ---
 
 ### T124 — App: suscripción Web Push
