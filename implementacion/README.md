@@ -323,7 +323,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T94 | app | Registro de push nativo | T79, T89 | ⏸️ solo web, ver ADR-018 (sustituida por T124) |
 | T95 | app | PWA prioritaria (instalable, manifest, service worker solo de caché estática y push) | T07 | ✅ |
 | T123 | api | Web Push (VAPID) en lugar de FCM (y variables VAPID en infra) | T79 | ✅ |
-| T124 | app | Suscripción Web Push desde la PWA | T123, T95 | ⬜ |
+| T124 | app | Suscripción Web Push desde la PWA | T123, T95 | ✅ |
 
 La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, accesibilidad, legal; sin tiendas, [ADR-018](../docs/16-decisiones-adr.md)) y la **Fase 5** (backlog) se detallarán en tareas cuando termine la Fase 3, con el mismo formato.
 

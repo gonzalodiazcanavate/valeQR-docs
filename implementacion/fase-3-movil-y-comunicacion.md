@@ -233,6 +233,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: en Chrome de escritorio y en Android: activar avisos, emitir un ticket desde otra sesión → llega el push y al tocarlo abre el ticket; cerrar sesión y repetir → no llega.
 **Changelog**: `Añadido — Notificaciones push en la web (T124, RF-NTF-02).`
 
+> **✅ Hecha** (2026-12-17). Ver `app/docs/push.md`. Probada en Chromium (Playwright) con API, worker y web locales contra el servicio push de Google: entrega, baja al cerrar sesión, cambio de cuenta y rotación de la clave. **Falta** la verificación manual en Chrome de escritorio y Android con un toque real sobre el aviso (el clic se simuló) e iOS instalada (T122). Decisiones en D114.
+
 ---
 
 ## Móvil nativo (⏸️ aplazado: solo web, ver [ADR-018](../docs/16-decisiones-adr.md))
