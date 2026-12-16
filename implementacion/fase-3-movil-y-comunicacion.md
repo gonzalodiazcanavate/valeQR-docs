@@ -153,7 +153,7 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Changelog**: `Cambiado — Push con Web Push (VAPID) en lugar de FCM (T123, RF-NTF-02).`
 **Pasos manuales después**: generar las claves VAPID y ponerlas en el `.env` del worker del VPS (`valeQR-infra/docs/secrets.md`).
 
-> **✅ Hecha** (2026-12-16). Ver `api/docs/push.md`. Probada en local con la API y el worker reales contra un servicio push falso (cifrado descifrado con una implementación aparte, firma VAPID, 410, `Retry-After`, bloqueo de un nombre que resuelve a loopback). **Falta** la verificación manual con un navegador y un servicio push real.
+> **✅ Hecha** (2026-12-16). Ver `api/docs/push.md`. Probada en local con la API y el worker reales contra un servicio push falso (cifrado descifrado con una implementación aparte, firma VAPID, 410, `Retry-After`, bloqueo de un nombre que resuelve a loopback). Con T124 se probó el envío a Chromium por el servicio push de Google; falta la verificación manual en Chrome de escritorio y Android.
 
 ---
 
