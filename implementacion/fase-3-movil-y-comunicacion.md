@@ -168,6 +168,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: cliente con el QR abierto en un navegador; el empleado canjea desde otro → la pantalla cambia al instante.
 **Changelog**: `Añadido — Centro de notificaciones y actualización en tiempo real (T84).`
 
+> **Hecha** (2026-12-16). Ver `app/docs/notifications.md`. Verificado en navegador con API y web locales (canje por API con la pantalla del QR abierta, cierre del stream por `SSE_MAX_AGE_SECONDS` y sesión caducada); no verificado a través de Caddy. Para T85 y T86: las consultas de mensajería van bajo `['org', orgId, 'conversations']`, que el evento `message.created` ya invalida. Decisiones en D109.
+
 ---
 
 ### T85 — App: mensajería (cliente)
