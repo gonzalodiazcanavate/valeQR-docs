@@ -198,6 +198,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: responder la reclamación de T85 y verla en el cliente.
 **Changelog**: `Añadido — Bandeja de mensajes de la organización (T86).`
 
+> **Hecha** (2026-12-16). Ver `app/docs/messaging.md`. Verificado en Chromium con API y web locales (reclamación creada por el cliente y respondida por el `org_admin` en «Gimnasio Otra»); no verificado a través de Caddy ni en móviles reales. Decisiones en D111.
+
 ---
 
 ### T87 — App: perfil y borrado de cuenta

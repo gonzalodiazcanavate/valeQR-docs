@@ -312,7 +312,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T83 | api | Borrado de cuenta (anonimización) | T82 | ✅ |
 | T84 | app | Centro de notificaciones y SSE | T38, T77 | ✅ |
 | T85 | app | Mensajería: cliente | T38, T81 | ✅ |
-| T86 | app | Mensajería: organización | T85 | ⬜ |
+| T86 | app | Mensajería: organización | T85 | ✅ |
 | T87 | app | Perfil y borrado de cuenta | T82, T83 | ⬜ |
 | T88 | app | Capacitor: proyectos Android e iOS | T07 | ⏸️ solo web, ver ADR-018 |
 | T89 | app | Almacenamiento seguro del token y modo Bearer en móvil | T88 | ⏸️ solo web, ver ADR-018 |
