@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Decisión «solo web» ([ADR-018](docs/16-decisiones-adr.md)): sin app nativa ni FCM/APNs. T88–T94 aplazadas; T95 (PWA) prioritaria; nuevas T123 (Web Push VAPID en `api`/`infra`) y T124 (suscripción Web Push en `app`); T79 queda como base hecha; T122 pasa a navegadores móviles reales. Reflejado en el tablero, fichas de fases 2 y 3, 00, 01, 02..08, 09, 10, 11, 12, 13, 14, 15, 16, 17 (D103, N4, R1, R11, R12, D77 obsoletas; D105 nueva), 19, `legal/` (subencargados: servicios push del navegador) y plantillas de agentes (propagar a los repos). RF-PLT-02 y RF-PLT-03 retirados.
 
 ### Añadido
+- Mensajería del cliente en la web (T85) reflejada en 17 (D110), 19, ficha y tablero; T85 ✅.
 - Perfil (T82) reflejado en 05, 08, 09, 17 (D107) y 19: `PATCH /v1/me`, `POST /v1/me/password`, `POST /v1/me/email/change` y `POST /v1/auth/email/change/confirm`, `auth_tokens.new_email`; T82 ✅ en el tablero.
 - Mensajes (T81) reflejados en 05, 08, 17 (D106) y 19: `GET/POST .../conversations/{id}/messages`, notificación `message.received`, evento SSE `message.created`, código `CONVERSATION_CLOSED` y anti-spam; T81 ✅ en el tablero.
 - Push (T79) reflejado en 05, 08, 09, 17 (D103) y 19: tabla `push_devices`, rutas `/v1/me/push-devices`, envío FCM tras `notify()` y paso manual pendiente de credenciales de Firebase.

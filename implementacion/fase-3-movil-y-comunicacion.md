@@ -183,6 +183,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: crear una reclamación desde el detalle de un canje.
 **Changelog**: `Añadido — Mensajería para clientes (T85).`
 
+> **Hecha** (2026-12-16). Ver `app/docs/messaging.md`. «Detalle de un canje»: no existe esa pantalla; el botón «Reclamar» está en cada canje del historial. Verificado en Chromium con API y web locales (la parte del `org_admin`, llamando a la API: aún no tiene pantalla); no verificado a través de Caddy ni en móviles reales. Para T86: abrir al `org_admin` la sección y la ruta `/o/:orgId/conversations/:id` (hoy solo `client`; su notificación `message.received` ya apunta ahí y lo devuelve a la entrada), adaptar el hilo (no reabre; el enlace al ticket propio es del cliente) y reutilizar las claves `['org', orgId, 'conversations', …]`. Decisiones en D110.
+
 ---
 
 ### T86 — App: mensajería (organización)
