@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Decisión «solo web» ([ADR-018](docs/16-decisiones-adr.md)): sin app nativa ni FCM/APNs. T88–T94 aplazadas; T95 (PWA) prioritaria; nuevas T123 (Web Push VAPID en `api`/`infra`) y T124 (suscripción Web Push en `app`); T79 queda como base hecha; T122 pasa a navegadores móviles reales. Reflejado en el tablero, fichas de fases 2 y 3, 00, 01, 02..08, 09, 10, 11, 12, 13, 14, 15, 16, 17 (D103, N4, R1, R11, R12, D77 obsoletas; D105 nueva), 19, `legal/` (subencargados: servicios push del navegador) y plantillas de agentes (propagar a los repos). RF-PLT-02 y RF-PLT-03 retirados.
 
 ### Añadido
+- T125 (`api`): purga de cuentas inactivas 5 años con aviso previo; decisión D122 (completa D119); reflejada en 17, 19, ficha y tablero; T125 ✅.
 - T104 (`app`): textos del alta de miembros adaptados a D115 (cuenta existente entra directamente y recibe aviso; sin invitación pendiente); reflejada en 19, ficha y tablero; T104 ✅.
 - Decisión D115 (T103): el alta manual de una cuenta existente da la membership directamente y avisa por notificación y email; reflejada en 08, 09, 17 (D23 resuelto), 19, ficha y tablero; T103 ✅.
 - Suscripción Web Push desde la PWA (T124) reflejada en 09, 17 (D114), 19, ficha y tablero; T124 ✅.
