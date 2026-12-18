@@ -760,10 +760,10 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: `docker compose config` y lectura del runbook; si ya hay VPS, despliegue guiado por ti.
 **Changelog**: `Añadido — Entorno de staging desplegado desde snapshot (T70).`
 
-> **En curso (🔄): desplegado en el VPS sin dominio** (2026-12-18).
+> **En curso (🔄): desplegado en el VPS con dominio `valeqr.es` y TLS** (2026-12-18; D125: `https://staging.valeqr.es` y `api.staging.valeqr.es` con Let's Encrypt, login del administrador de pruebas por HTTPS verificado con la API, correo de Brevo con dominio autenticado). Solo falta lo de «Falta» sin dominio/TLS/SMTP. Histórico de la primera pasada (sin dominio):
 >
 > - **Hecho**: `compose/staging/` y Caddy común (`compose/edge/`), workflow `deploy-staging.yml`, runbook `infra/docs/staging.md`. Desplegado de verdad en el VPS (`infra/docs/vps-bootstrap.md` §8, D123): imagen `sha-76df7c4` cargada con `docker save | load` (sin GHCR), secretos propios cifrados con sops+age, PostgreSQL + 26 migraciones + API + worker sanos, web servida por Caddy y login de un administrador de plataforma sembrado solo en staging (200). Producción desplegada igual (sin seed). Staging solo se alcanza desde el propio VPS (`staging.localhost`).
-> - **Falta**: dominio y DNS `staging.*` (N2), SMTP (N3) para probar correos, que el workflow llegue a `main` y secretos `DEPLOY_*` del *environment* (T120), pruebas con el dominio real y TLS (el login desde navegador necesita HTTPS por la cookie `Secure`).
+> - **Falta**: que el workflow llegue a `main` y secretos `DEPLOY_*` del *environment* (T120) y una prueba de login desde navegador real (con curl por HTTPS funciona). Dominio, DNS, TLS y SMTP están hechos (D125).
 >
 > Para T71: `scripts/web-deploy.sh <tar> staging`; build sin `VITE_API_URL`. Para T73 y T74: Compose de producción ya no incluye Caddy (está en `compose/edge/`). Para T92: el Caddyfile sirve la SPA desde el fragmento `(web)`, común a ambos entornos.
 
