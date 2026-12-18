@@ -27,7 +27,7 @@ Criterios: ligero, eficiente, sencillo, escalable, un único lenguaje (TypeScrip
 | Lectura de QR en la web | `BarcodeDetector` y, donde no existe, `jsQR` (Apache-2.0, JavaScript puro, cumple la CSP; se descarga solo al hacer falta, unos 48 kB comprimido) (T62) | `zxing-wasm` (WebAssembly), `qr-scanner` (worker) |
 | Reverse proxy | **Caddy** (TLS automático, HTTP/3) | Nginx+certbot: más configuración |
 | Contenedores | Docker + Docker Compose | Kubernetes: sobredimensionado |
-| Backups | **pgBackRest** (o WAL-G) a Object Storage UE + `pg_dump` lógico cifrado con `age` (pgBackRest preparado en T73, sin activar) | — |
+| Backups | `pg_dump` lógico diario cifrado con `age`, solo en el VPS (D124); pgBackRest y bucket S3 descartados | — |
 | CI/CD | GitHub Actions: hoy solo el despliegue manual (`deploy.yml` en infra); la CI de validación se eliminó hasta que el proyecto avance | — |
 | Registro de imágenes | GHCR | — |
 | Errores | Sentry SaaS región UE (plan gratuito) | GlitchTip autoalojado: consume recursos que el presupuesto inicial no cubre |

@@ -77,7 +77,7 @@ flowchart LR
 | `pg_dump` lógico cifrado (age) | Diario | Otro proveedor/región | 30 días |
 | Configuración e infra | Cada commit | Repositorio `valeQR-infra` (secretos con sops) | — |
 
-- RPO ≤ 15 min, RTO ≤ 4 h (objetivo). **Estado real**: está la copia lógica diaria cifrada con `age` (`valeQR-infra/scripts/backup.sh`) y el WAL continuo con pgBackRest y PITR **preparado y ensayado en local, sin activar** (T73): hasta activarlo en el VPS el RPO real sigue siendo ≤ 24 h. Runbook en `valeQR-infra/docs/backups.md`. `pg_dump` se ejecuta como superusuario porque la RLS forzada impide volcar con el propietario.
+- RPO ≤ 15 min, RTO ≤ 4 h (objetivo). **Estado real (D124)**: copia lógica diaria cifrada con `age` (`valeQR-infra/scripts/backup.sh`), guardada **solo en el VPS** con retención de 30 días; sin bucket S3 ni WAL continuo (pgBackRest descartado): **RPO real ≤ 24 h** y, si se pierde el VPS, se pierden también las copias (mejora opcional: rsync nocturno externo). Runbook en `valeQR-infra/docs/backups.md`. `pg_dump` se ejecuta como superusuario porque la RLS forzada impide volcar con el propietario.
 - **Prueba de restauración trimestral** automatizada en staging (`scripts/restore-test`) con verificación de integridad (conteos e invariantes del [modelo](05-modelo-de-dominio.md)).
 - Claves de cifrado de backups guardadas fuera del VPS.
 
