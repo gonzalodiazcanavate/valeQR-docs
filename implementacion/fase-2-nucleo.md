@@ -813,7 +813,7 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: PITR en local a un instante anterior a un borrado de prueba.
 **Changelog**: `Añadido — Archivado WAL y PITR (T73).`
 
-> **En curso (🔄): preparada, sin activar** (2026-12-14).
+> **Cerrada (✅) con alcance reducido** (2026-12-18, D124): sin bucket S3 ni pgBackRest (código inactivo en el repo); queda la copia lógica diaria cifrada con `age` en el VPS con retención local de 30 días y vigilancia de disco. RPO real ≤ 24 h. Antes: preparada y ensayada en local, sin activar (2026-12-14).
 >
 > - **Hecho**: configuración de pgBackRest, `scripts/pgbackrest.sh`, `restore-test.sh --pitr` y runbook en `infra/docs/backups.md`; PITR ensayado en local contra un S3 simulado.
 > - **Estado VPS (2026-12-18)**: hay VPS, `PG_ARCHIVE_MODE=off` y todas las variables `PGBACKREST_*` vacías en su `.env`; además corre ya la copia lógica diaria `backup.sh` por cron (primera copia creada; **`restore-test.sh` sin ejecutar**: pendiente de un equipo con `age`).
