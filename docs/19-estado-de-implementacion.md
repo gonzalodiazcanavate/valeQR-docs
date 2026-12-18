@@ -81,7 +81,7 @@ El trabajo pendiente está desglosado en tareas en la [guía de implementación]
 | API | CI (T120); fase 3: completa |
 | App | Pantallas de T115, búsqueda de organizaciones (T99), páginas legales (T108), CI (T121); fase 3: completa; sin app nativa (T88–T94 aplazadas, ADR-018); i18n completa |
 | Infra | Desplegar staging (T70), web y automatización (T71, con T121), activar WAL continuo (T73) y monitorización (T74), variables que faltan en Compose (T109); sin app links (T92 aplazada) |
-| Manual | Cámara, impresión y MFA en navegadores móviles reales (T122) |
+| Manual | Cámara, impresión y MFA en navegadores móviles reales, PWA instalada y push real (T122, 🔄: verificado en Chrome de escritorio con api, worker y app locales el 2026-12-18: T104, T105, T107, T115, T126, emisión y canje; pasos exactos en la ficha de T122) |
 | Legal | Completar marcadores `[TITULAR]`, `[NIF]`... y revisión por asesor |
 
 ## Pasos manuales para el responsable (una sola vez)

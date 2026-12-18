@@ -295,7 +295,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T119 | app + infra | Sentry en la web (+ CSP del edge: `SENTRY_CONNECT_SRC`, rama `v0.1.0/feat/csp-sentry-web` en infra) | T07, T118 | ✅ |
 | T120 | api | CI: comprobaciones y publicación de la imagen | — | ⬜ |
 | T121 | app | CI de la web y disparo del despliegue | T70 | ⬜ |
-| T122 | manual | Verificación en navegadores móviles reales (Chrome/Android, Safari/iOS, PWA) | T61, T62, T70 | ⬜ |
+| T122 | manual | Verificación en navegadores móviles reales (Chrome/Android, Safari/iOS, PWA) | T61, T62, T70 | 🔄 |
 | T125 | api | Purga de cuentas (usuarios y empleados) inactivas 5 años: `users.last_seen_at` + job; ver D119 | T112, T113 | ✅ |
 | T126 | app | Pantalla de plataforma para exportar y ver el estado de baja de una organización (descarga del ZIP de T113) | T113, T44 | ✅ |
 

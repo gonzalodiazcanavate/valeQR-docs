@@ -1473,5 +1473,16 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 **Verificación manual**
 1. La del alcance.
 
+> **🔄 Parcialmente hecha** (2026-12-18). Verificado por un agente en **Chrome de escritorio** (Linux, Chrome real, no Chromium de Playwright) con api, worker, app y Mailpit locales: aviso de MFA recomendada, descartarlo y alta TOTP con código de la clave mostrada (T107) y segundo paso del login con TOTP; alta de MFA obligatoria de `platform_admin`; sede «Principal» al crear una organización desde plataforma y aceptar la invitación del primer admin (T105); alta de un miembro con cuenta existente: entra directo y recibe el email (T104); logo en Ajustes (subir, vista previa, persistencia) y en la cabecera con `<img>` del mismo origen, sin errores de CSP (T115); exportar ZIP de una organización (11 ficheros) y, al cerrarla, aviso de purga con fecha (cierre + 1825 días, igual que el job) (T126); emitir un ticket, canjearlo desde el escáner (campo de desarrollo con el QR impreso; sin cámara, el error «No se ha encontrado ninguna cámara» es claro) y diseño a 390 px (iframe, sin desbordes salvo la tabla, que hace scroll propio). **Corregido**: el aviso del alta de miembro nombraba el nombre escrito (no el de la cuenta existente); ahora nombra el correo.
+>
+> **No verificado aquí (te toca)**:
+> 1. *Chrome/Android y Safari/iOS reales*: publica staging (o usa `adb reverse tcp:5173 tcp:5173` (y `3000` si no usas el proxy de Vite) con Chrome/Android y `chrome://inspect`; en iOS, un túnel HTTPS) y entra como cliente con tickets: «Mis tickets» → ticket → el QR dinámico en pantalla completa; en otro móvil, con el empleado, «Escanear QR» y concede la cámara: debe salir la previsualización y, al confirmar, el resultado verde. Repite con el **PDF impreso** (descargado por el `org_admin` desde el detalle del ticket) escaneando el QR impreso. Anota cada fallo como tarea `fix`.
+> 2. *Alta de MFA con una app TOTP real* (Google Authenticator, Aegis…): escanea el QR de `/mfa/alta`, introduce el código y comprueba que el login lo pide. Los códigos aquí se calcularon con la clave en texto.
+> 3. *PWA*: en Android «Instalar app» y abrir los atajos «Escanear» y «Mis tickets»; en iOS Safari «Añadir a pantalla de inicio» (la cámara en PWA instalada de iOS puede pedir permiso cada vez). Aviso de versión nueva tras un despliegue.
+> 4. *Web Push* con toque real sobre el aviso en Android e iOS instalada (T124): requiere claves VAPID en el entorno (aquí inactivo sin ellas).
+> 5. *Impresión real* del PDF A4 y A6 y lectura del QR con la cámara a distintas distancias.
+>
+> Hallazgo menor sin arreglar: en `/mfa/alta`, cuando es obligatoria (`platform_admin` sin MFA), no hay botón de cerrar sesión (la pantalla no tiene cabecera); hay que borrar la cookie o completar el alta.
+
 **Changelog**: ninguno (sin código).
 **Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
