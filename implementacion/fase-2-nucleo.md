@@ -1438,6 +1438,8 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T125 — API: purga de cuentas inactivas (5 años)
 
+> **✅ Hecha (2026-12-18)** con [D122](../docs/17-riesgos-y-preguntas-abiertas.md): `last_seen_at` diario, aviso por email a los 30 días previos, anonimización con la función de T83; excepciones `platform_admin` y último `org_admin` de organización activa.
+
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/purga-cuentas-inactivas` · **Depende de**: T112, T113 · **Requisitos**: RF-PLAT-03, RGPD (limitación del plazo de conservación)
 - **Alcance**: decisión del usuario (D119): usuarios y empleados inactivos se purgan a los 5 años. Hoy no se guarda actividad (las sesiones se purgan a los 30 días): añadir `users.last_seen_at` (se actualiza como mucho una vez al día al usar una sesión) y un job diario que anonimiza (función de T83) las cuentas activas sin actividad en 5 años que no sean `platform_admin` ni último `org_admin` de una organización activa, con aviso previo por email. Las cuentas existentes empiezan a contar desde la migración.
 - **Criterios**: no purga cuentas con actividad reciente, `platform_admin` ni último `org_admin`; el libro se conserva.
