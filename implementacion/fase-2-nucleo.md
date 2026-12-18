@@ -1005,7 +1005,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T103 — API: añadir cuentas existentes solo con consentimiento
 
-> **Necesita decisión del usuario antes de implementar**: D23 (hallazgo de severidad media de la revisión de la fase 2). Recomendación: si el email ya tiene cuenta, el alta manual **crea una invitación** en vez de la membership y no devuelve nombre ni teléfono. Alternativa: membership «pendiente de aceptar» (cambia el modelo). En ambas sigue sabiéndose que la cuenta existe: confirmar que se acepta.
+> **Decidido por el usuario (2026-12-18, D115) y hecha**: en lugar de la recomendación siguiente, si el email ya tiene cuenta el alta manual da la membership directamente y avisa por notificación (`membership.updated`) y email (`membershipUpdated`); la respuesta no devuelve nombre ni teléfono de la cuenta; un aviso por organización cada 24 h. La ficha original queda como historial. Recomendación original: si el email ya tiene cuenta, el alta manual **crea una invitación** en vez de la membership y no devuelve nombre ni teléfono. Alternativa: membership «pendiente de aceptar» (cambia el modelo). En ambas sigue sabiéndose que la cuenta existe: confirmar que se acepta.
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/fix/alta-con-consentimiento`
 - **Depende de**: T30, T33
@@ -1030,7 +1030,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T104 — App: alta de miembros con consentimiento
 
-> **Necesita decisión del usuario antes de implementar**: la de T103 (D23).
+> **Decisión tomada (D115)**: no hay membership «pendiente»; la API da la membership al instante y avisa a la persona. T104 solo ajusta la pantalla: el texto del alta debe decir que si el email ya tiene cuenta entra directamente y recibe un aviso, y el nombre y teléfono no se completan con los de la cuenta.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/fix/alta-con-consentimiento-ui`
 - **Depende de**: T103, T41, T42
