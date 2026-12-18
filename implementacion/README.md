@@ -292,7 +292,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T116 | api | Exportar estadísticas a CSV (S) | T66, T67 | ✅ |
 | T117 | app | Exportar estadísticas a CSV (S) | T116, T69 | ✅ |
 | T118 | api | Sentry en api y worker | T11 | ✅ |
-| T119 | app | Sentry en la web | T07 | ⬜ |
+| T119 | app + infra | Sentry en la web (+ CSP del edge: `SENTRY_CONNECT_SRC`, rama `v0.1.0/feat/csp-sentry-web` en infra) | T07, T118 | ✅ |
 | T120 | api | CI: comprobaciones y publicación de la imagen | — | ⬜ |
 | T121 | app | CI de la web y disparo del despliegue | T70 | ⬜ |
 | T122 | manual | Verificación en navegadores móviles reales (Chrome/Android, Safari/iOS, PWA) | T61, T62, T70 | ⬜ |

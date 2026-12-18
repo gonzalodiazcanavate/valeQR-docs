@@ -1369,7 +1369,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T119 — App: integrar Sentry
 
-> **Necesita decisión del usuario antes de implementar**: además de la de T118 (D96), cómo llegan los eventos con la CSP actual (`connect-src 'self'`): abrirla a Sentry (tarea de `infra` aparte, a crear entonces) o un túnel por `/v1` (tarea de `api` aparte). Recomendación: abrir la CSP solo al host de ingestión UE.
+> **Hecha (2026-12-18)**, decisión D121: se abre la CSP solo al host de ingesta UE (`SENTRY_CONNECT_SRC` en Caddy `edge`, rama `v0.1.0/feat/csp-sentry-web` en `valeQR-infra`, hecha dentro de esta tarea). `@sentry/react` bajo demanda; sin DSN no hay red.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/sentry`
 - **Depende de**: T07 (`VITE_SENTRY_DSN` la dejó T74, ya fusionada aunque siga 🔄)
