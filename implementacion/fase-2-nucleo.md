@@ -1109,7 +1109,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 - No: redirecciones forzosas ni bloqueo.
 
 **Criterios de aceptación**
-- [ ] El aviso aparece solo con `mfa_recommended`, se puede descartar y no hay bucles de redirección.
+- [x] El aviso aparece solo con `mfa_recommended`, se puede descartar y no hay bucles de redirección.
 
 **Verificación manual**
 1. Entrar como empleado sin MFA, descartar el aviso y, en otra sesión, completar el alta desde él.
