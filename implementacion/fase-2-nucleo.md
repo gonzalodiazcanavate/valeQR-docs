@@ -1052,7 +1052,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T105 — API: sede por defecto al crear la organización
 
-> **Necesita decisión del usuario antes de implementar**: D22. Opción A (recomendada, es lo que dice `05`): crear una sede «Principal» en el alta manual y en la de invitación, y con una migración en las organizaciones sin ninguna. Opción B: dejarlo como está y cambiar `05`. Decidir en la misma respuesta D40 (tipo de ticket por defecto, que `05` también prevé; recomendación: no crearlo y corregir `05`, porque nombre y utilidad dependen de cada negocio).
+> **Decidido (2026-12-18, D116)**: opción A de D22 y D40 sin tipo por defecto. Opciones originales: A, crear una sede «Principal» en el alta manual y en la de invitación, y con una migración en las organizaciones sin ninguna. Opción B: dejarlo como está y cambiar `05`. Decidir en la misma respuesta D40 (tipo de ticket por defecto, que `05` también prevé; recomendación: no crearlo y corregir `05`, porque nombre y utilidad dependen de cada negocio).
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sede-por-defecto`
 - **Depende de**: T28, T29, T46

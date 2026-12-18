@@ -278,7 +278,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T102 | api | Límite de canje por usuario | T52 | ✅ |
 | T103 | api | Alta de cuentas existentes: membership directa con aviso (D115) | T30, T33 | ✅ |
 | T104 | app | Alta de miembros con aviso a la cuenta existente (D115) | T103, T41, T42 | ✅ |
-| T105 | api | Sede por defecto al crear organización | T28, T29, T46 | ⬜ |
+| T105 | api | Sede por defecto al crear organización (D116) | T28, T29, T46 | ✅ |
 | T106 | api | Exigir `require_mfa` de la organización | T17b, T26 | ⬜ |
 | T107 | app | Pantalla de MFA obligatorio por organización | T106, T21, T39 | ⬜ |
 | T108 | app | Páginas de términos y privacidad | T22 | ⬜ |
