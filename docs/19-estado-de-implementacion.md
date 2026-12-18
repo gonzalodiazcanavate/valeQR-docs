@@ -48,7 +48,7 @@ Sin tarea a propósito: identificadores UUID v7 (08 lo dice; las tablas usan UUI
 | RF-NTF-03 (base) | Email transaccional por cola con plantillas; sin proveedor definitivo (N3) |
 | RF-PLAT-11, RF-AUD-01 | Planes por organización y auditoría de las acciones de auth y plataforma (base) |
 | RF-PLT-01 (parcial, T07, T38) | Router con rutas protegidas por sesión y rol; selector de organización y menú por rol en `/o/:orgId`, con pantalla en todas sus secciones. El perfil está en `/account` (T87). Instalable como PWA (T95, sin probar en un móvil real) |
-| RF-ORG-06 (parcial, T26, T39) | Ajustes en API y pantalla `/o/:orgId/settings`: nombre, zona horaria, caducidad por defecto, MFA obligatorio y QR estático (la caducidad se aplica desde T47 y el QR estático desde T51; `require_mfa` sin interruptor: la MFA solo se recomienda, D117, T106, T107). Falta el logo (T114, T115) |
+| RF-ORG-06 (parcial, T26, T39) | Ajustes en API y pantalla `/o/:orgId/settings`: nombre, zona horaria, caducidad por defecto, MFA obligatorio y QR estático (la caducidad se aplica desde T47 y el QR estático desde T51; `require_mfa` sin interruptor: la MFA solo se recomienda, D117, T106, T107). Logo en API (T114, `PUT/GET/DELETE …/logo`, PostgreSQL, también en el PDF); falta su pantalla (T115) |
 | RF-ORG-11 (T26, T39) | Consulta de plan, límites y uso (API y pantalla de ajustes). Los límites se aplican a sedes (T29), miembros (T30, T31) e invitaciones (T27, T33) |
 | RF-ORG-01 (T30, T41) | Alta manual y listado de miembros en API y en `/o/:orgId/members`, con enlace para fijar la contraseña |
 | RF-ORG-03, RF-ORG-04 (T31, T41) | Cambio de rol, suspensión y baja lógica en API y web, sin dejar la organización sin admin |
@@ -78,7 +78,7 @@ El trabajo pendiente está desglosado en tareas en la [guía de implementación]
 
 | Área | Pendiente |
 |---|---|
-| API | baja de organización (T113), logo (T114), Sentry (T118), CI (T120); fase 3: completa |
+| API | baja de organización (T113), Sentry (T118), CI (T120); fase 3: completa |
 | App | Pantallas de T115, búsqueda de organizaciones (T99), páginas legales (T108), Sentry (T119), CI (T121); fase 3: completa; sin app nativa (T88–T94 aplazadas, ADR-018); i18n completa |
 | Infra | Desplegar staging (T70), web y automatización (T71, con T121), activar WAL continuo (T73) y monitorización (T74), variables que faltan en Compose (T109); sin app links (T92 aplazada) |
 | Manual | Cámara, impresión y MFA en navegadores móviles reales (T122) |

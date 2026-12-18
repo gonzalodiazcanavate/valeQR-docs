@@ -78,6 +78,7 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 | Método | Ruta | Rol mín. |
 |---|---|---|
 | GET/PATCH | `/v1/orgs/{orgId}` | C lectura / A edición |
+| GET/PUT/DELETE | `/v1/orgs/{orgId}/logo` (PNG o JPEG ≤ 200 KB; implementado, T114) | C lectura / A escritura |
 | GET | `/v1/orgs/{orgId}/plan` (plan, límites y uso) | A |
 | GET/POST | `/v1/orgs/{orgId}/locations` | C lectura / A creación |
 | PATCH | `/v1/orgs/{orgId}/locations/{id}` | A |

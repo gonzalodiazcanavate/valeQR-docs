@@ -1121,7 +1121,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T114 — API: logo de organización
 
-> **Necesita decisión del usuario antes de implementar**: dónde se guarda (recomendación: en PostgreSQL, así entra en las copias; la alternativa de almacenamiento de objetos depende de N3), formatos y tamaño (recomendación: PNG o JPEG, ≤ 200 KB; sin SVG) y si sale en el PDF del ticket (recomendación: sí).
+> **Decidido (D118, 2026-12-18)**: PostgreSQL, PNG o JPEG ≤ 200 KB sin SVG, y logo en el PDF del ticket.
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/logo-organizacion`
 - **Depende de**: T26, T55
@@ -1144,7 +1144,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T115 — App: logo de organización
 
-> **Necesita decisión del usuario antes de implementar**: la de T114.
+> **Decisión tomada**: D118 (T114 hecha).
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/logo-organizacion-ui`
 - **Depende de**: T114, T39

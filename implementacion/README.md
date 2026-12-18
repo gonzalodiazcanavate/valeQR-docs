@@ -287,7 +287,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T111 | app | MFA: recuperación y desactivación | T110, T21 | ✅ |
 | T112 | api | Purga por retención de datos | T49 | ✅ |
 | T113 | api | Baja de organización: exportación y purga | T26, T35 | ⬜ |
-| T114 | api | Logo de organización | T26, T55 | ⬜ |
+| T114 | api | Logo de organización | T26, T55 | ✅ |
 | T115 | app | Logo de organización | T114, T39 | ⬜ |
 | T116 | api | Exportar estadísticas a CSV (S) | T66, T67 | ✅ |
 | T117 | app | Exportar estadísticas a CSV (S) | T116, T69 | ✅ |
