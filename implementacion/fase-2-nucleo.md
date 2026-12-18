@@ -1028,24 +1028,24 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 ---
 
-#### T104 — App: alta de miembros con consentimiento
+#### T104 — App: alta de miembros con aviso a la cuenta existente
 
-> **Decisión tomada (D115)**: no hay membership «pendiente»; la API da la membership al instante y avisa a la persona. T104 solo ajusta la pantalla: el texto del alta debe decir que si el email ya tiene cuenta entra directamente y recibe un aviso, y el nombre y teléfono no se completan con los de la cuenta.
+> **Hecha (2026-12-18)**. **Decisión tomada (D115)**: no hay membership «pendiente»; la API da la membership al instante y avisa a la persona. T104 solo ajusta la pantalla: el texto del alta debe decir que si el email ya tiene cuenta entra directamente y recibe un aviso, y el nombre y teléfono no se completan con los de la cuenta.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/fix/alta-con-consentimiento-ui`
 - **Depende de**: T103, T41, T42
 - **Requisitos**: RF-ORG-01 · **Leer**: `docs/members.md`
 
 **Alcance**
-- Sí: esquemas copiados de `api`; el alta informa de si queda como miembro o como invitación pendiente; textos de ayuda y confirmación.
+- Sí: esquemas copiados de `api`; un único resultado (no hay «invitación pendiente» en el alta); el texto de ayuda y el de confirmación dicen que una cuenta existente entra directamente y recibe un aviso; releer miembros, invitaciones y plan.
 
 **Criterios de aceptación**
-- [ ] Los dos resultados tienen mensaje propio y releen miembros, invitaciones y plan.
+- [x] El alta explica el caso de cuenta existente (entra directa y se le avisa), sin nombre ni teléfono de la cuenta, y relee miembros, invitaciones y plan.
 
 **Verificación manual**
-1. Dar de alta un email nuevo y otro existente desde la web.
+1. Dar de alta un email nuevo y otro existente desde la web: ambos entran como miembros; el existente recibe notificación y correo.
 
-**Changelog**: `Cambiado — El alta de miembros informa cuando queda pendiente de aceptar (T104, D23).`
+**Changelog**: `Cambiado — El alta de miembros informa de que una cuenta existente entra directamente y recibe un aviso (T104, D115).`
 **Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
 
 ---
