@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Decisión «solo web» ([ADR-018](docs/16-decisiones-adr.md)): sin app nativa ni FCM/APNs. T88–T94 aplazadas; T95 (PWA) prioritaria; nuevas T123 (Web Push VAPID en `api`/`infra`) y T124 (suscripción Web Push en `app`); T79 queda como base hecha; T122 pasa a navegadores móviles reales. Reflejado en el tablero, fichas de fases 2 y 3, 00, 01, 02..08, 09, 10, 11, 12, 13, 14, 15, 16, 17 (D103, N4, R1, R11, R12, D77 obsoletas; D105 nueva), 19, `legal/` (subencargados: servicios push del navegador) y plantillas de agentes (propagar a los repos). RF-PLT-02 y RF-PLT-03 retirados.
 
 ### Añadido
+- Primer despliegue en el VPS sin dominio (T70, T71, T73, T74 siguen 🔄): decisión D123 en 17, fichas y 19.
 - T122 parcialmente hecha: verificación en Chrome de escritorio de T104, T105, T107, T115, T126, emisión y canje; pasos para móviles reales en su ficha y en 19 (🔄).
 - T126 (`app`, con `closed_at` en `api`): exportar datos de una organización y fecha de purga en plataforma; reflejada en 19 y tablero; T126 ✅.
 - T125 (`api`): purga de cuentas inactivas 5 años con aviso previo; decisión D122 (completa D119); reflejada en 17, 19, ficha y tablero; T125 ✅.
