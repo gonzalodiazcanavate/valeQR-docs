@@ -760,10 +760,10 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 **Verificación manual**: `docker compose config` y lectura del runbook; si ya hay VPS, despliegue guiado por ti.
 **Changelog**: `Añadido — Entorno de staging desplegado desde snapshot (T70).`
 
-> **En curso (🔄): preparada, sin desplegar** (2026-12-14).
+> **En curso (🔄): desplegado en el VPS sin dominio** (2026-12-18).
 >
-> - **Hecho**: `compose/staging/` y Caddy común (`compose/edge/`), workflow `deploy-staging.yml`, runbook `infra/docs/staging.md`, ensayo en local junto a producción.
-> - **Falta**: VPS y dominios `staging.*` (N2, N3), secretos del *environment* `staging`, claves y `.env` propios, publicar la imagen de la API (a mano o T120), que el workflow llegue a `main`, primer despliegue, web y primer administrador. Conviene tener antes T108 y T109.
+> - **Hecho**: `compose/staging/` y Caddy común (`compose/edge/`), workflow `deploy-staging.yml`, runbook `infra/docs/staging.md`. Desplegado de verdad en el VPS (`infra/docs/vps-bootstrap.md` §8, D123): imagen `sha-76df7c4` cargada con `docker save | load` (sin GHCR), secretos propios cifrados con sops+age, PostgreSQL + 26 migraciones + API + worker sanos, web servida por Caddy y login de un administrador de plataforma sembrado solo en staging (200). Producción desplegada igual (sin seed). Staging solo se alcanza desde el propio VPS (`staging.localhost`).
+> - **Falta**: dominio y DNS `staging.*` (N2), SMTP (N3) para probar correos, que el workflow llegue a `main` y secretos `DEPLOY_*` del *environment* (T120), pruebas con el dominio real y TLS (el login desde navegador necesita HTTPS por la cookie `Secure`).
 >
 > Para T71: `scripts/web-deploy.sh <tar> staging`; build sin `VITE_API_URL`. Para T73 y T74: Compose de producción ya no incluye Caddy (está en `compose/edge/`). Para T92: el Caddyfile sirve la SPA desde el fragmento `(web)`, común a ambos entornos.
 
@@ -782,7 +782,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 > **En curso (🔄): preparada, sin desplegar ni automatizar** (2026-12-14).
 >
 > - **Hecho**: `infra/scripts/web-release.sh` y workflow manual `deploy-web.yml` (ver `infra/docs/deploy.md`); script ensayado en local y workflow validado con `actionlint`, sin ejecutarlo.
-> - **Falta**: VPS (T70) y secretos (`DEPLOY_*`, `APP_DEPLOY_KEY`), que `deploy-web.yml` llegue a `main`, primer despliegue y la parte **automática**: la CI de `app` que lance el workflow (**T121**; hoy no hay artefacto ni disparo, D10).
+> - **Hecho también (2026-12-18)**: primer despliegue **manual** de la web en el VPS (staging y prod), con `web-release.sh build` y `web-deploy.sh` por SSH; Caddy la sirve y `/v1/app-config` responde a su través.
+> - **Falta**: secretos (`DEPLOY_*`, `APP_DEPLOY_KEY`), que `deploy-web.yml` llegue a `main`, el tag `v0.1.0` para producción (hoy se envió el build de `snapshot`) y la parte **automática**: la CI de `app` que lance el workflow (**T121**; hoy no hay artefacto ni disparo, D10).
 
 ---
 
@@ -815,7 +816,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 > **En curso (🔄): preparada, sin activar** (2026-12-14).
 >
 > - **Hecho**: configuración de pgBackRest, `scripts/pgbackrest.sh`, `restore-test.sh --pitr` y runbook en `infra/docs/backups.md`; PITR ensayado en local contra un S3 simulado.
-> - **Falta**: VPS, bucket (N3) y claves, activar el archivado, primer `init` y copia completa, y un PITR de prueba en el VPS. El RPO de 15 min no se cumple hasta entonces.
+> - **Estado VPS (2026-12-18)**: hay VPS, `PG_ARCHIVE_MODE=off` y todas las variables `PGBACKREST_*` vacías en su `.env`; además corre ya la copia lógica diaria `backup.sh` por cron (primera copia creada; **`restore-test.sh` sin ejecutar**: pendiente de un equipo con `age`).
+> - **Falta**: bucket S3 (N3) y claves, activar el archivado, primer `init` y copia completa, y un PITR de prueba en el VPS. El RPO de 15 min no se cumple hasta entonces.
 >
 > Para T74: vigilar `pgbackrest.sh check` con `PGBACKREST_PING_URL` y el espacio en disco.
 
@@ -834,7 +836,8 @@ Todas las tareas de app cumplen siempre: estados de carga, vacío, error y sin c
 > **En curso (🔄): preparada, sin activar** (2026-12-14).
 >
 > - **Hecho**: `compose/monitoring/` (Uptime Kuma para una máquina aparte), `scripts/host-check.sh`, latidos de las copias, variables `SENTRY_DSN` / `VITE_SENTRY_DSN` y runbook `infra/docs/monitoring.md`, ensayado en local.
-> - **Falta**: máquina de monitorización y dominio `push.`, configurar monitores y correo de alertas (N3), cron en el VPS, probar una alerta real, y cuenta de Sentry (UE, DPA). La integración en código es **T118** (`api`) y **T119** (`app`); las variables no tienen efecto hasta entonces.
+> - **Hecho también (2026-12-18)**: cron de `host-check.sh` (prod y staging, cada 5 min) en el VPS, sin latido hasta tener monitor.
+> - **Falta**: máquina de monitorización y dominio `push.`, configurar monitores y correo de alertas (N3), probar una alerta real, y cuenta de Sentry (UE, DPA). La integración en código es **T118** (`api`) y **T119** (`app`); las variables no tienen efecto hasta entonces.
 
 ---
 
