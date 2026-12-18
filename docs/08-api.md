@@ -172,6 +172,7 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 | GET/POST | `/v1/platform/org-invitations` |
 | POST | `/v1/platform/orgs/{id}/admin-invitations` (reinvitar al primer `org_admin`; 201 con enlace, 404 si cerrada) |
 | DELETE | `/v1/platform/org-invitations/{id}` (revocar; 204, o 404) |
+| GET | `/v1/platform/orgs/{id}/export` (ZIP con `organization.json` y un CSV por tabla de la organización; auditado; 404 si desconocida o purgada; T113) |
 | PATCH | `/v1/platform/orgs/{id}` (suspender, reactivar, cerrar) |
 | PATCH | `/v1/platform/orgs/{id}/plan` (cambiar plan; 409 `PLAN_LIMIT_REACHED` si el uso no cabe) |
 | GET | `/v1/platform/users` (`?q=` nombre o email, cursor) |

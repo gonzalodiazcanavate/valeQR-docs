@@ -286,7 +286,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T110 | api | MFA: códigos de recuperación y desactivación | T17b | ✅ |
 | T111 | app | MFA: recuperación y desactivación | T110, T21 | ✅ |
 | T112 | api | Purga por retención de datos | T49 | ✅ |
-| T113 | api | Baja de organización: exportación y purga | T26, T35 | ⬜ |
+| T113 | api | Baja de organización: exportación y purga | T26, T35 | ✅ |
 | T114 | api | Logo de organización | T26, T55 | ✅ |
 | T115 | app | Logo de organización | T114, T39 | ✅ |
 | T116 | api | Exportar estadísticas a CSV (S) | T66, T67 | ✅ |
@@ -296,6 +296,8 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T120 | api | CI: comprobaciones y publicación de la imagen | — | ⬜ |
 | T121 | app | CI de la web y disparo del despliegue | T70 | ⬜ |
 | T122 | manual | Verificación en navegadores móviles reales (Chrome/Android, Safari/iOS, PWA) | T61, T62, T70 | ⬜ |
+| T125 | api | Purga de cuentas (usuarios y empleados) inactivas 5 años: `users.last_seen_at` + job; ver D119 | T112, T113 | ⬜ |
+| T126 | app | Pantalla de plataforma para exportar y ver el estado de baja de una organización (descarga del ZIP de T113) | T113, T44 | ⬜ |
 
 ### Fase 3 — Comunicación y web móvil (solo web: T88–T94 aplazadas por el [ADR-018](../docs/16-decisiones-adr.md))
 

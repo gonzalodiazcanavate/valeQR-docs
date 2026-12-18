@@ -85,7 +85,7 @@
 | Registro de actividades | Se mantiene un RAT con la plantilla en el repo de documentación operativa |
 | Subencargados | Hosting VPS (UE), proveedor de email, servicios push de los navegadores (Web Push: Google, Mozilla, Apple u otro según el navegador del usuario; solo reciben la carga cifrada de extremo a extremo con las claves de la suscripción, y pueden estar fuera del EEE), Object Storage. Lista pública y actualizada. El push (T79, T123) solo lleva el título y cuerpo de la notificación in-app (organización y tipo de ticket, sin texto libre ni datos de terceros) y ids/ruta en `data`; la suscripción push no se devuelve por la API ni se registra en logs |
 | Brechas | Procedimiento de notificación a la AEPD en 72 h y a organizaciones sin demora |
-| Retención | Ver [modelo](05-modelo-de-dominio.md#borrado-y-retención-rgpd). Purga diaria en el worker de sesiones, claves de idempotencia, tokens e invitaciones vencidos (T112); `audit_log` sin purgar hasta fijar su plazo (D102) |
+| Retención | Ver [modelo](05-modelo-de-dominio.md#borrado-y-retención-rgpd). Purga diaria en el worker de sesiones, claves de idempotencia, tokens e invitaciones vencidos (T112); `audit_log` sin purgar hasta fijar su plazo (D102); organizaciones cerradas: exportación por la plataforma y purga a los 5 años (T113, D119) |
 | Cookies | Solo cookies técnicas estrictamente necesarias; sin analítica de terceros ni seguimiento. Sin banner de consentimiento necesario; sí aviso informativo |
 | Documentos legales | Borradores en [legal/](../legal/) redactados por el agente; revisión posterior por asesor legal antes de operar con datos reales. Aceptación versionada en el primer acceso (RF-AUTH-10) |
 

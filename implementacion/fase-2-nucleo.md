@@ -1278,7 +1278,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T113 — API: baja de organización con exportación y purga
 
-> **Necesita decisión del usuario antes de implementar**: plazo entre la baja y la purga física, formato de la exportación (recomendación: ZIP de CSV/JSON descargable por la plataforma) y qué se conserva tras la purga (el libro y la auditoría son append-only).
+> **✅ Hecha (2026-12-18)** con las decisiones de [D119](../docs/17-riesgos-y-preguntas-abiertas.md): plazo de 5 años, ZIP de CSV/JSON descargable por la plataforma, libro y auditoría conservados sin datos personales. Quedan T125 (cuentas inactivas) y T126 (pantalla).
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/baja-organizacion`
 - **Depende de**: T26, T35
@@ -1433,6 +1433,23 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 **Changelog**: `Añadido — CI de la web con despliegue a staging (T121).`
 **Pasos manuales después**: secretos y environments de GitHub; que `deploy-web.yml` esté en `main` (el merge lo hace el agente, §2.1).
+
+---
+
+#### T125 — API: purga de cuentas inactivas (5 años)
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/purga-cuentas-inactivas` · **Depende de**: T112, T113 · **Requisitos**: RF-PLAT-03, RGPD (limitación del plazo de conservación)
+- **Alcance**: decisión del usuario (D119): usuarios y empleados inactivos se purgan a los 5 años. Hoy no se guarda actividad (las sesiones se purgan a los 30 días): añadir `users.last_seen_at` (se actualiza como mucho una vez al día al usar una sesión) y un job diario que anonimiza (función de T83) las cuentas activas sin actividad en 5 años que no sean `platform_admin` ni último `org_admin` de una organización activa, con aviso previo por email. Las cuentas existentes empiezan a contar desde la migración.
+- **Criterios**: no purga cuentas con actividad reciente, `platform_admin` ni último `org_admin`; el libro se conserva.
+- **Changelog**: `Añadido — Purga de cuentas inactivas (T125, D119).`
+
+---
+
+#### T126 — App: exportar y dar de baja organizaciones (plataforma)
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/baja-organizacion-ui` · **Depende de**: T113, T44
+- **Alcance**: en las organizaciones de plataforma, botón «Exportar datos» (descarga de `GET /v1/platform/orgs/{id}/export`, con MFA reciente) y, en las cerradas, aviso de la fecha de purga (`closed_at` + 5 años; requiere exponer `closed_at` en el esquema de organización de `api`).
+- **Changelog**: `Añadido — Exportación de organizaciones en plataforma (T126).`
 
 ---
 
