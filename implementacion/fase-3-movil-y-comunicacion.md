@@ -153,6 +153,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Changelog**: `Cambiado — Push con Web Push (VAPID) en lugar de FCM (T123, RF-NTF-02).`
 **Pasos manuales después**: generar las claves VAPID y ponerlas en el `.env` del worker del VPS (`valeQR-infra/docs/secrets.md`).
 
+> **✅ Hecha** (2026-12-16). Ver `api/docs/push.md`. Probada en local con la API y el worker reales contra un servicio push falso (cifrado descifrado con una implementación aparte, firma VAPID, 410, `Retry-After`, bloqueo de un nombre que resuelve a loopback). Con T124 se probó el envío a Chromium por el servicio push de Google; falta la verificación manual en Chrome de escritorio y Android.
+
 ---
 
 ## Comunicación (app)
@@ -183,6 +185,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: crear una reclamación desde el detalle de un canje.
 **Changelog**: `Añadido — Mensajería para clientes (T85).`
 
+> **Hecha** (2026-12-16). Ver `app/docs/messaging.md`. «Detalle de un canje»: no existe esa pantalla; el botón «Reclamar» está en cada canje del historial. Verificado en Chromium con API y web locales (la parte del `org_admin`, llamando a la API: aún no tiene pantalla); no verificado a través de Caddy ni en móviles reales. Para T86: abrir al `org_admin` la sección y la ruta `/o/:orgId/conversations/:id` (hoy solo `client`; su notificación `message.received` ya apunta ahí y lo devuelve a la entrada), adaptar el hilo (no reabre; el enlace al ticket propio es del cliente) y reutilizar las claves `['org', orgId, 'conversations', …]`. Decisiones en D110.
+
 ---
 
 ### T86 — App: mensajería (organización)
@@ -195,6 +199,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 - Sí: bandeja del `org_admin` con filtros (abiertas, reclamaciones), hilo, responder, cerrar; acceso al ticket/canje referenciado.
 **Verificación manual**: responder la reclamación de T85 y verla en el cliente.
 **Changelog**: `Añadido — Bandeja de mensajes de la organización (T86).`
+
+> **Hecha** (2026-12-16). Ver `app/docs/messaging.md`. Verificado en Chromium con API y web locales (reclamación creada por el cliente y respondida por el `org_admin` en «Gimnasio Otra»); no verificado a través de Caddy ni en móviles reales. Decisiones en D111.
 
 ---
 
@@ -209,6 +215,8 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Verificación manual**: editar perfil y borrar una cuenta de prueba.
 **Changelog**: `Añadido — Perfil y borrado de cuenta (T87).`
 
+> **Hecha** (2026-12-16). Ver `app/docs/account.md`. Rutas `/account` y `/confirmar-cambio-email`; los esquemas ya estaban en `src/contract/`. Verificado en Chromium con API, worker, web y Mailpit locales; no verificado: `LAST_ADMIN` en real (solo test), Caddy ni móviles reales. Sin avatar (D107) e idioma solo español (D112).
+
 ---
 
 ### T124 — App: suscripción Web Push
@@ -217,11 +225,15 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 - **Depende de**: T123, T95
 - **Requisitos**: RF-NTF-02
 
+> **De T123** (`api/docs/push.md`): copiar `src/contract/notifications.ts` y `app-config.ts` (y sustituir el `appConfigSchema` propio de `router.tsx`). La clave es `vapid_public_key` (`null` = sin push). `POST /v1/me/push-devices` admite `subscription.toJSON()` tal cual (claves base64url sin `=`; `expirationTime` se ignora). Si la `applicationServerKey` de la suscripción existente no coincide con `vapid_public_key` (rotación), darla de baja y volver a suscribir. Carga: `pushPayloadSchema`; `data.link` ya es una ruta de la web, así que `sw.js` no tiene que traducir nada: actualizar la nota «Pendiente para T124» de `app/docs/pwa.md` y la de `app/docs/notifications.md` sobre los `link`.
+
 **Alcance**
 - Sí: `platform/push` web: pedir el permiso en un momento con contexto (no al arrancar; p. ej. desde el centro de notificaciones o tras el primer ticket), suscribirse con `PushManager.subscribe` y la clave VAPID pública de `GET /v1/app-config`, registrar la suscripción en `POST /v1/me/push-devices` (esquemas copiados de `api`), darla de baja (`unsubscribe` + `DELETE`) al cerrar sesión; permiso denegado o navegador sin soporte → explicación y la app sigue con SSE/notificaciones in-app. El service worker de T95 gestiona `push` (muestra la notificación) y `notificationclick` (abre el `link` de `data`). Nota iOS: Web Push solo funciona con la PWA instalada en la pantalla de inicio (iOS/iPadOS 16.4+); la pantalla lo explica.
 - No: la API (T123) ni el service worker base (T95).
 **Verificación manual**: en Chrome de escritorio y en Android: activar avisos, emitir un ticket desde otra sesión → llega el push y al tocarlo abre el ticket; cerrar sesión y repetir → no llega.
 **Changelog**: `Añadido — Notificaciones push en la web (T124, RF-NTF-02).`
+
+> **✅ Hecha** (2026-12-17). Ver `app/docs/push.md`. Probada en Chromium (Playwright) con API, worker y web locales contra el servicio push de Google: entrega, baja al cerrar sesión, cambio de cuenta y rotación de la clave. **Falta** la verificación manual en Chrome de escritorio y Android con un toque real sobre el aviso (el clic se simuló) e iOS instalada (T122). Decisiones en D114.
 
 ---
 
@@ -355,3 +367,5 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 - [ ] `/v1/*` nunca se cachea; tras cerrar sesión no queda nada de usuario en cachés.
 **Verificación manual**: Lighthouse (sección PWA) y DevTools (Application) para comprobar manifiesto, que el SW solo cachea estáticos y que `/v1/*` no se cachea; instalarla en un móvil real.
 **Changelog**: `Añadido — Instalación como PWA (T95).`
+
+> **Hecha** (2026-12-16). Lighthouse ya no tiene categoría PWA: la instalabilidad se comprobó con DevTools Protocol en Chromium. Pendiente en un móvil real (T122). Sin cambios en Caddy (`sw.js` ya sale con `no-cache`). Para T124: la carga push no basta para resolver las rutas de tickets de la web (`valeQR-app/docs/pwa.md`).

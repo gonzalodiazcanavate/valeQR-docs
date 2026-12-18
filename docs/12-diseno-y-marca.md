@@ -19,7 +19,8 @@
 - Archivos: [assets/logo.svg](../assets/logo.svg) (horizontal con texto), [assets/logo-mark.svg](../assets/logo-mark.svg) (solo símbolo, para icono de app, favicon y avatar).
 - Zona de respeto: ½ de la altura del símbolo alrededor. Tamaño mínimo del símbolo: 24 px.
 - No deformar, no cambiar colores fuera de la paleta, no añadir sombras.
-- Pendiente de producción: iconos de la PWA (192/512 y *maskable*, `apple-touch-icon`), favicon, imagen social.
+- Iconos de la PWA (192/512, *maskable* y `apple-touch-icon`) generados del símbolo en `valeQR-app/public/icons/` (T95); en *maskable* y `apple-touch-icon` va invertido sobre fondo `brand-600`. Favicon: el propio SVG.
+- Pendiente de producción: imagen social.
 
 ### Paleta
 
@@ -75,7 +76,7 @@ Modo oscuro: soportado vía tokens CSS (variables), no valores fijos en componen
 
 - Móvil: barra inferior (máx. 4–5 elementos) según rol. Objetivo: Empleado: Escáner · Actividad · Perfil. Cliente: Inicio · Historial · Mensajes · Perfil.
 - Escritorio: barra lateral con las secciones del rol.
-- Implementado hoy (T38, [17](17-riesgos-y-preguntas-abiertas.md)): barra lateral (desplegable en móvil), sin barra inferior todavía. Cliente: Mis tickets (T60: saldo, pestañas por estado y detalle; desde T61 el detalle de un ticket activo tiene «Mostrar QR», con renovación, y la pestaña «Impreso» con PDF y regeneración; y al canjearlo se muestra «¡Canjeado!» en vivo, T84). Empleado: Escanear (T62: botón que enciende la cámara, previsualización, sede si hace falta y resultado verde o rojo) · Canjes · Mis tickets. Admin: Estadísticas · Miembros · Tickets · Tipos de ticket (T57) · Sedes · Escanear · Canjes · Ajustes · Mis tickets. Perfil está en el menú del header, junto al selector de organización y a la campana de notificaciones (T84).
+- Implementado hoy (T38, [17](17-riesgos-y-preguntas-abiertas.md)): barra lateral (desplegable en móvil), sin barra inferior todavía. Cliente: Mis tickets (T60: saldo, pestañas por estado y detalle; desde T61 el detalle de un ticket activo tiene «Mostrar QR», con renovación, y la pestaña «Impreso» con PDF y regeneración; y al canjearlo se muestra «¡Canjeado!» en vivo, T84) · Canjes · Contactar (T85). Empleado: Escanear (T62: botón que enciende la cámara, previsualización, sede si hace falta y resultado verde o rojo) · Canjes · Mis tickets. Admin: Estadísticas · Miembros · Tickets · Mensajes (bandeja con filtros, T86) · Tipos de ticket (T57) · Sedes · Escanear · Canjes · Ajustes · Mis tickets. Perfil está en el menú del header, junto al selector de organización y a la campana de notificaciones (T84). Ese menú lleva «Mi cuenta» (`/account`, T87: datos, correo, contraseña, sesiones, verificación en dos pasos y borrado de la cuenta), además de los accesos directos a sesiones y MFA.
 
 ## Textos y tono
 

@@ -276,26 +276,28 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T100 | api | Plataforma: localizar canjes | T54, T35 | ✅ |
 | T101 | app | Plataforma: pantalla de reversión de canjes | T100, T44 | ✅ |
 | T102 | api | Límite de canje por usuario | T52 | ✅ |
-| T103 | api | Alta de cuentas existentes solo con consentimiento | T30, T33 | ⬜ |
-| T104 | app | Alta de miembros con consentimiento | T103, T41, T42 | ⬜ |
-| T105 | api | Sede por defecto al crear organización | T28, T29, T46 | ⬜ |
-| T106 | api | Exigir `require_mfa` de la organización | T17b, T26 | ⬜ |
-| T107 | app | Pantalla de MFA obligatorio por organización | T106, T21, T39 | ⬜ |
+| T103 | api | Alta de cuentas existentes: membership directa con aviso (D115) | T30, T33 | ✅ |
+| T104 | app | Alta de miembros con aviso a la cuenta existente (D115) | T103, T41, T42 | ✅ |
+| T105 | api | Sede por defecto al crear organización (D116) | T28, T29, T46 | ✅ |
+| T106 | api | Recomendar MFA al personal (`mfa_recommended`, D117) | T17b, T26 | ✅ |
+| T107 | app | Aviso descartable de MFA recomendada | T106, T21, T39 | ✅ |
 | T108 | app | Páginas de términos y privacidad | T22 | ⬜ |
 | T109 | infra | Variables de la API que faltan en Compose | T19, T56 | ✅ |
 | T110 | api | MFA: códigos de recuperación y desactivación | T17b | ✅ |
 | T111 | app | MFA: recuperación y desactivación | T110, T21 | ✅ |
 | T112 | api | Purga por retención de datos | T49 | ✅ |
-| T113 | api | Baja de organización: exportación y purga | T26, T35 | ⬜ |
-| T114 | api | Logo de organización | T26, T55 | ⬜ |
-| T115 | app | Logo de organización | T114, T39 | ⬜ |
+| T113 | api | Baja de organización: exportación y purga | T26, T35 | ✅ |
+| T114 | api | Logo de organización | T26, T55 | ✅ |
+| T115 | app | Logo de organización | T114, T39 | ✅ |
 | T116 | api | Exportar estadísticas a CSV (S) | T66, T67 | ✅ |
 | T117 | app | Exportar estadísticas a CSV (S) | T116, T69 | ✅ |
-| T118 | api | Sentry en api y worker | T11 | ⬜ |
-| T119 | app | Sentry en la web | T07 | ⬜ |
+| T118 | api | Sentry en api y worker | T11 | ✅ |
+| T119 | app + infra | Sentry en la web (+ CSP del edge: `SENTRY_CONNECT_SRC`, rama `v0.1.0/feat/csp-sentry-web` en infra) | T07, T118 | ✅ |
 | T120 | api | CI: comprobaciones y publicación de la imagen | — | ⬜ |
 | T121 | app | CI de la web y disparo del despliegue | T70 | ⬜ |
-| T122 | manual | Verificación en navegadores móviles reales (Chrome/Android, Safari/iOS, PWA) | T61, T62, T70 | ⬜ |
+| T122 | manual | Verificación en navegadores móviles reales (Chrome/Android, Safari/iOS, PWA) | T61, T62, T70 | 🔄 |
+| T125 | api | Purga de cuentas (usuarios y empleados) inactivas 5 años: `users.last_seen_at` + job; ver D119 | T112, T113 | ✅ |
+| T126 | app | Pantalla de plataforma para exportar y ver el estado de baja de una organización (descarga del ZIP de T113) | T113, T44 | ✅ |
 
 ### Fase 3 — Comunicación y web móvil (solo web: T88–T94 aplazadas por el [ADR-018](../docs/16-decisiones-adr.md))
 
@@ -311,9 +313,9 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T82 | api | Perfil: edición, cambio de email y contraseña | T16, T76 | ✅ |
 | T83 | api | Borrado de cuenta (anonimización) | T82 | ✅ |
 | T84 | app | Centro de notificaciones y SSE | T38, T77 | ✅ |
-| T85 | app | Mensajería: cliente | T38, T81 | ⬜ |
-| T86 | app | Mensajería: organización | T85 | ⬜ |
-| T87 | app | Perfil y borrado de cuenta | T82, T83 | ⬜ |
+| T85 | app | Mensajería: cliente | T38, T81 | ✅ |
+| T86 | app | Mensajería: organización | T85 | ✅ |
+| T87 | app | Perfil y borrado de cuenta | T82, T83 | ✅ |
 | T88 | app | Capacitor: proyectos Android e iOS | T07 | ⏸️ solo web, ver ADR-018 |
 | T89 | app | Almacenamiento seguro del token y modo Bearer en móvil | T88 | ⏸️ solo web, ver ADR-018 |
 | T90 | app | Escáner QR nativo | T88, T62 | ⏸️ solo web, ver ADR-018 |
@@ -321,9 +323,9 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T92 | infra | Ficheros de app links / universal links en Caddy | T70 | ⏸️ solo web, ver ADR-018 |
 | T93 | app | Deep links de invitación | T37, T88, T92 | ⏸️ solo web, ver ADR-018 |
 | T94 | app | Registro de push nativo | T79, T89 | ⏸️ solo web, ver ADR-018 (sustituida por T124) |
-| T95 | app | PWA prioritaria (instalable, manifest, service worker solo de caché estática y push) | T07 | ⬜ |
-| T123 | api | Web Push (VAPID) en lugar de FCM (y variables VAPID en infra) | T79 | ⬜ |
-| T124 | app | Suscripción Web Push desde la PWA | T123, T95 | ⬜ |
+| T95 | app | PWA prioritaria (instalable, manifest, service worker solo de caché estática y push) | T07 | ✅ |
+| T123 | api | Web Push (VAPID) en lugar de FCM (y variables VAPID en infra) | T79 | ✅ |
+| T124 | app | Suscripción Web Push desde la PWA | T123, T95 | ✅ |
 
 La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, accesibilidad, legal; sin tiendas, [ADR-018](../docs/16-decisiones-adr.md)) y la **Fase 5** (backlog) se detallarán en tareas cuando termine la Fase 3, con el mismo formato.
 

@@ -16,7 +16,7 @@ Contacto de privacidad: `[EMAIL_PRIVACIDAD]`.
 ## 2. Qué datos tratamos
 - **Cuenta**: nombre, email, contraseña (almacenada cifrada con un algoritmo de hash, nunca en claro), teléfono (opcional), idioma, foto (opcional).
 - **Actividad**: tickets que recibes, canjes (quién, cuándo, en qué sede, qué tipo de QR), mensajes con la Organización.
-- **Técnicos**: dirección IP, tipo de dispositivo y aplicación, sesiones, registros de seguridad, token de notificaciones push.
+- **Técnicos**: dirección IP, tipo de dispositivo y aplicación, sesiones, registros de seguridad, suscripción de notificaciones push de tu navegador (si activas los avisos).
 - **No recogemos** datos de ubicación, fecha de nacimiento ni categorías especiales de datos.
 
 ## 3. Para qué y con qué base legal

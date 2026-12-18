@@ -1005,7 +1005,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T103 — API: añadir cuentas existentes solo con consentimiento
 
-> **Necesita decisión del usuario antes de implementar**: D23 (hallazgo de severidad media de la revisión de la fase 2). Recomendación: si el email ya tiene cuenta, el alta manual **crea una invitación** en vez de la membership y no devuelve nombre ni teléfono. Alternativa: membership «pendiente de aceptar» (cambia el modelo). En ambas sigue sabiéndose que la cuenta existe: confirmar que se acepta.
+> **Decidido por el usuario (2026-12-18, D115) y hecha**: en lugar de la recomendación siguiente, si el email ya tiene cuenta el alta manual da la membership directamente y avisa por notificación (`membership.updated`) y email (`membershipUpdated`); la respuesta no devuelve nombre ni teléfono de la cuenta; un aviso por organización cada 24 h. La ficha original queda como historial. Recomendación original: si el email ya tiene cuenta, el alta manual **crea una invitación** en vez de la membership y no devuelve nombre ni teléfono. Alternativa: membership «pendiente de aceptar» (cambia el modelo). En ambas sigue sabiéndose que la cuenta existe: confirmar que se acepta.
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/fix/alta-con-consentimiento`
 - **Depende de**: T30, T33
@@ -1028,31 +1028,31 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 ---
 
-#### T104 — App: alta de miembros con consentimiento
+#### T104 — App: alta de miembros con aviso a la cuenta existente
 
-> **Necesita decisión del usuario antes de implementar**: la de T103 (D23).
+> **Hecha (2026-12-18)**. **Decisión tomada (D115)**: no hay membership «pendiente»; la API da la membership al instante y avisa a la persona. T104 solo ajusta la pantalla: el texto del alta debe decir que si el email ya tiene cuenta entra directamente y recibe un aviso, y el nombre y teléfono no se completan con los de la cuenta.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/fix/alta-con-consentimiento-ui`
 - **Depende de**: T103, T41, T42
 - **Requisitos**: RF-ORG-01 · **Leer**: `docs/members.md`
 
 **Alcance**
-- Sí: esquemas copiados de `api`; el alta informa de si queda como miembro o como invitación pendiente; textos de ayuda y confirmación.
+- Sí: esquemas copiados de `api`; un único resultado (no hay «invitación pendiente» en el alta); el texto de ayuda y el de confirmación dicen que una cuenta existente entra directamente y recibe un aviso; releer miembros, invitaciones y plan.
 
 **Criterios de aceptación**
-- [ ] Los dos resultados tienen mensaje propio y releen miembros, invitaciones y plan.
+- [x] El alta explica el caso de cuenta existente (entra directa y se le avisa), sin nombre ni teléfono de la cuenta, y relee miembros, invitaciones y plan.
 
 **Verificación manual**
-1. Dar de alta un email nuevo y otro existente desde la web.
+1. Dar de alta un email nuevo y otro existente desde la web: ambos entran como miembros; el existente recibe notificación y correo.
 
-**Changelog**: `Cambiado — El alta de miembros informa cuando queda pendiente de aceptar (T104, D23).`
+**Changelog**: `Cambiado — El alta de miembros informa de que una cuenta existente entra directamente y recibe un aviso (T104, D115).`
 **Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
 
 ---
 
 #### T105 — API: sede por defecto al crear la organización
 
-> **Necesita decisión del usuario antes de implementar**: D22. Opción A (recomendada, es lo que dice `05`): crear una sede «Principal» en el alta manual y en la de invitación, y con una migración en las organizaciones sin ninguna. Opción B: dejarlo como está y cambiar `05`. Decidir en la misma respuesta D40 (tipo de ticket por defecto, que `05` también prevé; recomendación: no crearlo y corregir `05`, porque nombre y utilidad dependen de cada negocio).
+> **Decidido (2026-12-18, D116)**: opción A de D22 y D40 sin tipo por defecto. Opciones originales: A, crear una sede «Principal» en el alta manual y en la de invitación, y con una migración en las organizaciones sin ninguna. Opción B: dejarlo como está y cambiar `05`. Decidir en la misma respuesta D40 (tipo de ticket por defecto, que `05` también prevé; recomendación: no crearlo y corregir `05`, porque nombre y utilidad dependen de cada negocio).
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/sede-por-defecto`
 - **Depende de**: T28, T29, T46
@@ -1073,54 +1073,55 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 ---
 
-#### T106 — API: exigir el ajuste `require_mfa`
+#### T106 — API: recomendar MFA al personal (D117)
 
-> **Necesita decisión del usuario antes de implementar**: D13: a qué roles se exige (recomendación: `org_admin` y `employee`), si basta MFA activo o verificación reciente (recomendación: activo, verificado en el login), código de error (recomendación: nuevo `ORG_MFA_REQUIRED`, 403) y qué pasa con quien no lo tiene, incluido el admin que lo activa (recomendación: no poder activarlo sin tener MFA; el resto solo accede al alta TOTP).
+> **Decidido por el usuario (2026-12-18)**: la MFA NO es obligatoria; se recomienda a `org_admin` y `employee` al iniciar sesión (D117). Sin guardia ni `ORG_MFA_REQUIRED`.
 
-- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/exigir-mfa-organizacion`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/recomendar-mfa`
 - **Depende de**: T17b, T26
-- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/org-context.md`, `docs/auth.md` · `valeQR-docs/docs/02-usuarios-y-roles.md`, `valeQR-docs/docs/17` (D13)
+- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/org-context.md`, `docs/auth.md` · `valeQR-docs/docs/17` (D13, D117)
 
 **Alcance**
-- Sí: la guardia `orgContext` exige lo decidido; `me/memberships` indica que la organización lo requiere; código en `errors.ts`.
-- No: pantalla (T107); desactivar MFA (T110).
+- Sí: `mfa_recommended` (booleano) en `login`, `mfa/verify`, `GET /v1/me` y `GET /v1/me/memberships`: `true` si es `org_admin` o `employee` en alguna organización activa y no tiene MFA activo; `require_mfa` se conserva sin efecto; `mfa/disable` ya no se rechaza por él.
+- No: bloquear accesos; pantalla (T107); desactivar MFA (T110).
 
 **Criterios de aceptación**
-- [ ] Tests por rol con el ajuste activado y desactivado; `GET /v1/me` y el alta TOTP siguen accesibles.
+- [x] Tests por rol (`org_admin`, `employee`, `client`), que no bloquea con `require_mfa` activo y que se apaga al activar MFA.
 
 **Verificación manual**
-1. Activar el ajuste y entrar con un empleado sin MFA → rechazo; tras el alta TOTP → acceso.
+1. Entrar como empleado sin MFA y ver `mfa_recommended: true`; activar MFA y ver `false`.
 
-**Changelog**: `Añadido — La organización puede exigir MFA a su personal (T106, D13).`
+**Changelog**: `Añadido — MFA recomendada, no obligatoria: mfa_recommended (T106, D117).`
 **Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
 
 ---
 
-#### T107 — App: MFA obligatorio por organización
+#### T107 — App: aviso de MFA recomendada
 
-> **Necesita decisión del usuario antes de implementar**: la de T106 (D13).
+> **Decidido (D117)**: aviso no obligatorio y descartable; nunca bloquea.
 
-- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/exigir-mfa-organizacion-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/aviso-mfa-recomendada`
 - **Depende de**: T106, T21, T39
-- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/auth.md`, `docs/org-settings.md` · `valeQR-docs/docs/17` (D13, D30)
+- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/auth.md`, `docs/org-settings.md` · `valeQR-docs/docs/17` (D117)
 
 **Alcance**
-- Sí: esquemas copiados de `api`; ante el requisito, llevar a `/mfa/alta` explicando por qué y volver después; quitar de Ajustes la ayuda que dice que aún no se aplica.
+- Sí: esquemas copiados de `api` (`mfa_recommended`); al iniciar sesión y mientras sea `true`, aviso descartable (recordar el descarte en la sesión) con enlace a `/mfa/alta`; retirar de Ajustes el interruptor `require_mfa` (sin efecto).
+- No: redirecciones forzosas ni bloqueo.
 
 **Criterios de aceptación**
-- [ ] No hay bucles de redirección; se puede cambiar a otra organización que no lo exija.
+- [x] El aviso aparece solo con `mfa_recommended`, se puede descartar y no hay bucles de redirección.
 
 **Verificación manual**
-1. Entrar como empleado sin MFA en una organización que lo exige y completar el alta.
+1. Entrar como empleado sin MFA, descartar el aviso y, en otra sesión, completar el alta desde él.
 
-**Changelog**: `Añadido — Alta de MFA obligatoria cuando la organización la exige (T107).`
+**Changelog**: `Añadido — Aviso descartable que recomienda activar MFA (T107, D117).`
 **Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
 
 ---
 
 #### T114 — API: logo de organización
 
-> **Necesita decisión del usuario antes de implementar**: dónde se guarda (recomendación: en PostgreSQL, así entra en las copias; la alternativa de almacenamiento de objetos depende de N3), formatos y tamaño (recomendación: PNG o JPEG, ≤ 200 KB; sin SVG) y si sale en el PDF del ticket (recomendación: sí).
+> **Decidido (D118, 2026-12-18)**: PostgreSQL, PNG o JPEG ≤ 200 KB sin SVG, y logo en el PDF del ticket.
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/logo-organizacion`
 - **Depende de**: T26, T55
@@ -1143,7 +1144,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T115 — App: logo de organización
 
-> **Necesita decisión del usuario antes de implementar**: la de T114.
+> **Decisión tomada**: D118 (T114 hecha).
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/logo-organizacion-ui`
 - **Depende de**: T114, T39
@@ -1217,7 +1218,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 - **Requisitos**: RF-AUTH-06, R10 · **Leer**: `docs/auth.md`, skill `new-migration` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, `valeQR-docs/docs/17` (D4)
 
 **Alcance**
-- Sí: códigos de un solo uso (solo hash) al confirmar MFA y para regenerarlos; `mfa/verify` los admite; desactivar MFA con contraseña y código (no para `platform_admin`; tampoco si la organización lo exige, T106). Auditoría; los fallos cuentan para el bloqueo por cuenta (D99). Contrato en `src/contract/auth.ts`.
+- Sí: códigos de un solo uso (solo hash) al confirmar MFA y para regenerarlos; `mfa/verify` los admite; desactivar MFA con contraseña y código (no para `platform_admin`; la MFA es recomendada, no exigida: D117). Auditoría; los fallos cuentan para el bloqueo por cuenta (D99). Contrato en `src/contract/auth.ts`.
 - No: pantalla (T111); passkeys (RF-AUTH-07).
 
 **Criterios de aceptación**
@@ -1277,7 +1278,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T113 — API: baja de organización con exportación y purga
 
-> **Necesita decisión del usuario antes de implementar**: plazo entre la baja y la purga física, formato de la exportación (recomendación: ZIP de CSV/JSON descargable por la plataforma) y qué se conserva tras la purga (el libro y la auditoría son append-only).
+> **✅ Hecha (2026-12-18)** con las decisiones de [D119](../docs/17-riesgos-y-preguntas-abiertas.md): plazo de 5 años, ZIP de CSV/JSON descargable por la plataforma, libro y auditoría conservados sin datos personales. Quedan T125 (cuentas inactivas) y T126 (pantalla).
 
 - **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/baja-organizacion`
 - **Depende de**: T26, T35
@@ -1368,7 +1369,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T119 — App: integrar Sentry
 
-> **Necesita decisión del usuario antes de implementar**: además de la de T118 (D96), cómo llegan los eventos con la CSP actual (`connect-src 'self'`): abrirla a Sentry (tarea de `infra` aparte, a crear entonces) o un túnel por `/v1` (tarea de `api` aparte). Recomendación: abrir la CSP solo al host de ingestión UE.
+> **Hecha (2026-12-18)**, decisión D121: se abre la CSP solo al host de ingesta UE (`SENTRY_CONNECT_SRC` en Caddy `edge`, rama `v0.1.0/feat/csp-sentry-web` en `valeQR-infra`, hecha dentro de esta tarea). `@sentry/react` bajo demanda; sin DSN no hay red.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/sentry`
 - **Depende de**: T07 (`VITE_SENTRY_DSN` la dejó T74, ya fusionada aunque siga 🔄)
@@ -1435,6 +1436,27 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 ---
 
+#### T125 — API: purga de cuentas inactivas (5 años)
+
+> **✅ Hecha (2026-12-18)** con [D122](../docs/17-riesgos-y-preguntas-abiertas.md): `last_seen_at` diario, aviso por email a los 30 días previos, anonimización con la función de T83; excepciones `platform_admin` y último `org_admin` de organización activa.
+
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/purga-cuentas-inactivas` · **Depende de**: T112, T113 · **Requisitos**: RF-PLAT-03, RGPD (limitación del plazo de conservación)
+- **Alcance**: decisión del usuario (D119): usuarios y empleados inactivos se purgan a los 5 años. Hoy no se guarda actividad (las sesiones se purgan a los 30 días): añadir `users.last_seen_at` (se actualiza como mucho una vez al día al usar una sesión) y un job diario que anonimiza (función de T83) las cuentas activas sin actividad en 5 años que no sean `platform_admin` ni último `org_admin` de una organización activa, con aviso previo por email. Las cuentas existentes empiezan a contar desde la migración.
+- **Criterios**: no purga cuentas con actividad reciente, `platform_admin` ni último `org_admin`; el libro se conserva.
+- **Changelog**: `Añadido — Purga de cuentas inactivas (T125, D119).`
+
+---
+
+#### T126 — App: exportar y dar de baja organizaciones (plataforma)
+
+> **✅ Hecha (2026-12-18)**: `closed_at` en `organizationSchema` (api, copiado a app); botón «Exportar datos» (fetch con cookie y MFA reciente + enlace de descarga; la CSP no cambia) y aviso «Se purgará el …» en las cerradas.
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/baja-organizacion-ui` · **Depende de**: T113, T44
+- **Alcance**: en las organizaciones de plataforma, botón «Exportar datos» (descarga de `GET /v1/platform/orgs/{id}/export`, con MFA reciente) y, en las cerradas, aviso de la fecha de purga (`closed_at` + 5 años; requiere exponer `closed_at` en el esquema de organización de `api`).
+- **Changelog**: `Añadido — Exportación de organizaciones en plataforma (T126).`
+
+---
+
 #### T122 — Verificación en navegadores móviles reales (manual)
 
 - **Repo**: todos · **lo haces tú** (no es tarea de agente)
@@ -1450,6 +1472,17 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 **Verificación manual**
 1. La del alcance.
+
+> **🔄 Parcialmente hecha** (2026-12-18). Verificado por un agente en **Chrome de escritorio** (Linux, Chrome real, no Chromium de Playwright) con api, worker, app y Mailpit locales: aviso de MFA recomendada, descartarlo y alta TOTP con código de la clave mostrada (T107) y segundo paso del login con TOTP; alta de MFA obligatoria de `platform_admin`; sede «Principal» al crear una organización desde plataforma y aceptar la invitación del primer admin (T105); alta de un miembro con cuenta existente: entra directo y recibe el email (T104); logo en Ajustes (subir, vista previa, persistencia) y en la cabecera con `<img>` del mismo origen, sin errores de CSP (T115); exportar ZIP de una organización (11 ficheros) y, al cerrarla, aviso de purga con fecha (cierre + 1825 días, igual que el job) (T126); emitir un ticket, canjearlo desde el escáner (campo de desarrollo con el QR impreso; sin cámara, el error «No se ha encontrado ninguna cámara» es claro) y diseño a 390 px (iframe, sin desbordes salvo la tabla, que hace scroll propio). **Corregido**: el aviso del alta de miembro nombraba el nombre escrito (no el de la cuenta existente); ahora nombra el correo.
+>
+> **No verificado aquí (te toca)**:
+> 1. *Chrome/Android y Safari/iOS reales*: publica staging (o usa `adb reverse tcp:5173 tcp:5173` (y `3000` si no usas el proxy de Vite) con Chrome/Android y `chrome://inspect`; en iOS, un túnel HTTPS) y entra como cliente con tickets: «Mis tickets» → ticket → el QR dinámico en pantalla completa; en otro móvil, con el empleado, «Escanear QR» y concede la cámara: debe salir la previsualización y, al confirmar, el resultado verde. Repite con el **PDF impreso** (descargado por el `org_admin` desde el detalle del ticket) escaneando el QR impreso. Anota cada fallo como tarea `fix`.
+> 2. *Alta de MFA con una app TOTP real* (Google Authenticator, Aegis…): escanea el QR de `/mfa/alta`, introduce el código y comprueba que el login lo pide. Los códigos aquí se calcularon con la clave en texto.
+> 3. *PWA*: en Android «Instalar app» y abrir los atajos «Escanear» y «Mis tickets»; en iOS Safari «Añadir a pantalla de inicio» (la cámara en PWA instalada de iOS puede pedir permiso cada vez). Aviso de versión nueva tras un despliegue.
+> 4. *Web Push* con toque real sobre el aviso en Android e iOS instalada (T124): requiere claves VAPID en el entorno (aquí inactivo sin ellas).
+> 5. *Impresión real* del PDF A4 y A6 y lectura del QR con la cámara a distintas distancias.
+>
+> Hallazgo menor sin arreglar: en `/mfa/alta`, cuando es obligatoria (`platform_admin` sin MFA), no hay botón de cerrar sesión (la pantalla no tiene cabecera); hay que borrar la cookie o completar el alta.
 
 **Changelog**: ninguno (sin código).
 **Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
