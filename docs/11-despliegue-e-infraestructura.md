@@ -8,19 +8,19 @@
 | `staging` | Mismo VPS: proyecto Compose separado, BD y claves propias (preparado en T70, sin desplegar) | Validación de lo fusionado en `snapshot`, pruebas de la web y la PWA en móviles reales |
 | `prod` | VPS principal | Producción |
 
-Dominios (previstos; `autoqr.com` pendiente de registrar):
+Dominios (`valeqr.es`, registrado en DonDominio el 2026-12-18 con DNS en Cloudflare Free, registros A «DNS only» hacia el VPS; D125):
 
 | Host | Uso |
 |---|---|
-| `app.autoqr.com` | Web SPA, y la API bajo `/v1` (mismo origen) |
-| `api.autoqr.com` | API para la app móvil y la monitorización |
-| `staging.autoqr.com` / `api.staging.autoqr.com` | Staging: web (con `/v1`) y API |
-| `autoqr.com` | Landing mínima y enlaces legales |
-| `status.autoqr.com` | Página de estado (opcional) |
+| `app.valeqr.es` | Web SPA, y la API bajo `/v1` (mismo origen) |
+| `api.valeqr.es` | API para la app móvil y la monitorización |
+| `staging.valeqr.es` / `api.staging.valeqr.es` | Staging: web (con `/v1`) y API |
+| `valeqr.es` | Landing mínima y enlaces legales |
+| `status.valeqr.es` | Página de estado (opcional) |
 
 Variables de correo (en `compose/.env`, plantillas `*.env.example`): `SMTP_URL` (vacío = no se envía), `EMAIL_FROM` y `APP_PUBLIC_URL` (base de los enlaces de los emails). **Desarrollo**: `compose/dev.yml` incluye **Mailpit** (SMTP `smtp://127.0.0.1:1025`, bandeja web en `http://localhost:8025`), que no entrega nada fuera de la máquina. El proveedor real de email sigue sin decidir (N3).
 
-DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esencial para la entregabilidad de invitaciones). Buzón de soporte: `soporte@autoqr.com` (puede cambiar).
+DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esencial para la entregabilidad de invitaciones). Buzón de soporte: `soporte@valeqr.es` (puede cambiar; hoy no existe buzón). Estado real (2026-12-18): certificados de Let's Encrypt en `app`, `api`, `staging` y `api.staging`; correo por Brevo con el dominio autenticado (SPF, DKIM, DMARC `p=none`) y remitente `no-reply@valeqr.es`.
 
 ## VPS recomendado
 
