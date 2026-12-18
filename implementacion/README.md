@@ -297,7 +297,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T121 | app | CI de la web y disparo del despliegue | T70 | ⬜ |
 | T122 | manual | Verificación en navegadores móviles reales (Chrome/Android, Safari/iOS, PWA) | T61, T62, T70 | ⬜ |
 | T125 | api | Purga de cuentas (usuarios y empleados) inactivas 5 años: `users.last_seen_at` + job; ver D119 | T112, T113 | ✅ |
-| T126 | app | Pantalla de plataforma para exportar y ver el estado de baja de una organización (descarga del ZIP de T113) | T113, T44 | ⬜ |
+| T126 | app | Pantalla de plataforma para exportar y ver el estado de baja de una organización (descarga del ZIP de T113) | T113, T44 | ✅ |
 
 ### Fase 3 — Comunicación y web móvil (solo web: T88–T94 aplazadas por el [ADR-018](../docs/16-decisiones-adr.md))
 

@@ -1449,6 +1449,8 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T126 — App: exportar y dar de baja organizaciones (plataforma)
 
+> **✅ Hecha (2026-12-18)**: `closed_at` en `organizationSchema` (api, copiado a app); botón «Exportar datos» (fetch con cookie y MFA reciente + enlace de descarga; la CSP no cambia) y aviso «Se purgará el …» en las cerradas.
+
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/baja-organizacion-ui` · **Depende de**: T113, T44
 - **Alcance**: en las organizaciones de plataforma, botón «Exportar datos» (descarga de `GET /v1/platform/orgs/{id}/export`, con MFA reciente) y, en las cerradas, aviso de la fecha de purga (`closed_at` + 5 años; requiere exponer `closed_at` en el esquema de organización de `api`).
 - **Changelog**: `Añadido — Exportación de organizaciones en plataforma (T126).`

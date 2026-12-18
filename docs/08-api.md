@@ -168,7 +168,7 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 
 | Método | Ruta |
 |---|---|
-| GET/POST | `/v1/platform/orgs` (`POST` admite `admin_email`: invita al primer `org_admin`) |
+| GET/POST | `/v1/platform/orgs` (cada organización lleva `closed_at`, nulo si no está cerrada; T126; `POST` admite `admin_email`: invita al primer `org_admin`) |
 | GET/POST | `/v1/platform/org-invitations` |
 | POST | `/v1/platform/orgs/{id}/admin-invitations` (reinvitar al primer `org_admin`; 201 con enlace, 404 si cerrada) |
 | DELETE | `/v1/platform/org-invitations/{id}` (revocar; 204, o 404) |
