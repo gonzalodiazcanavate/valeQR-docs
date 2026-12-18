@@ -1073,47 +1073,48 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 ---
 
-#### T106 — API: exigir el ajuste `require_mfa`
+#### T106 — API: recomendar MFA al personal (D117)
 
-> **Necesita decisión del usuario antes de implementar**: D13: a qué roles se exige (recomendación: `org_admin` y `employee`), si basta MFA activo o verificación reciente (recomendación: activo, verificado en el login), código de error (recomendación: nuevo `ORG_MFA_REQUIRED`, 403) y qué pasa con quien no lo tiene, incluido el admin que lo activa (recomendación: no poder activarlo sin tener MFA; el resto solo accede al alta TOTP).
+> **Decidido por el usuario (2026-12-18)**: la MFA NO es obligatoria; se recomienda a `org_admin` y `employee` al iniciar sesión (D117). Sin guardia ni `ORG_MFA_REQUIRED`.
 
-- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/exigir-mfa-organizacion`
+- **Repo**: `valeQR-api` · **Rama**: `v‹ver›/feat/recomendar-mfa`
 - **Depende de**: T17b, T26
-- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/org-context.md`, `docs/auth.md` · `valeQR-docs/docs/02-usuarios-y-roles.md`, `valeQR-docs/docs/17` (D13)
+- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/org-context.md`, `docs/auth.md` · `valeQR-docs/docs/17` (D13, D117)
 
 **Alcance**
-- Sí: la guardia `orgContext` exige lo decidido; `me/memberships` indica que la organización lo requiere; código en `errors.ts`.
-- No: pantalla (T107); desactivar MFA (T110).
+- Sí: `mfa_recommended` (booleano) en `login`, `mfa/verify`, `GET /v1/me` y `GET /v1/me/memberships`: `true` si es `org_admin` o `employee` en alguna organización activa y no tiene MFA activo; `require_mfa` se conserva sin efecto; `mfa/disable` ya no se rechaza por él.
+- No: bloquear accesos; pantalla (T107); desactivar MFA (T110).
 
 **Criterios de aceptación**
-- [ ] Tests por rol con el ajuste activado y desactivado; `GET /v1/me` y el alta TOTP siguen accesibles.
+- [x] Tests por rol (`org_admin`, `employee`, `client`), que no bloquea con `require_mfa` activo y que se apaga al activar MFA.
 
 **Verificación manual**
-1. Activar el ajuste y entrar con un empleado sin MFA → rechazo; tras el alta TOTP → acceso.
+1. Entrar como empleado sin MFA y ver `mfa_recommended: true`; activar MFA y ver `false`.
 
-**Changelog**: `Añadido — La organización puede exigir MFA a su personal (T106, D13).`
+**Changelog**: `Añadido — MFA recomendada, no obligatoria: mfa_recommended (T106, D117).`
 **Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
 
 ---
 
-#### T107 — App: MFA obligatorio por organización
+#### T107 — App: aviso de MFA recomendada
 
-> **Necesita decisión del usuario antes de implementar**: la de T106 (D13).
+> **Decidido (D117)**: aviso no obligatorio y descartable; nunca bloquea.
 
-- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/exigir-mfa-organizacion-ui`
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/aviso-mfa-recomendada`
 - **Depende de**: T106, T21, T39
-- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/auth.md`, `docs/org-settings.md` · `valeQR-docs/docs/17` (D13, D30)
+- **Requisitos**: RF-ORG-06, RF-AUTH-06 · **Leer**: `docs/auth.md`, `docs/org-settings.md` · `valeQR-docs/docs/17` (D117)
 
 **Alcance**
-- Sí: esquemas copiados de `api`; ante el requisito, llevar a `/mfa/alta` explicando por qué y volver después; quitar de Ajustes la ayuda que dice que aún no se aplica.
+- Sí: esquemas copiados de `api` (`mfa_recommended`); al iniciar sesión y mientras sea `true`, aviso descartable (recordar el descarte en la sesión) con enlace a `/mfa/alta`; retirar de Ajustes el interruptor `require_mfa` (sin efecto).
+- No: redirecciones forzosas ni bloqueo.
 
 **Criterios de aceptación**
-- [ ] No hay bucles de redirección; se puede cambiar a otra organización que no lo exija.
+- [ ] El aviso aparece solo con `mfa_recommended`, se puede descartar y no hay bucles de redirección.
 
 **Verificación manual**
-1. Entrar como empleado sin MFA en una organización que lo exige y completar el alta.
+1. Entrar como empleado sin MFA, descartar el aviso y, en otra sesión, completar el alta desde él.
 
-**Changelog**: `Añadido — Alta de MFA obligatoria cuando la organización la exige (T107).`
+**Changelog**: `Añadido — Aviso descartable que recomienda activar MFA (T107, D117).`
 **Pasos manuales después**: ninguno (el merge lo hace el agente, §2.1).
 
 ---
@@ -1217,7 +1218,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 - **Requisitos**: RF-AUTH-06, R10 · **Leer**: `docs/auth.md`, skill `new-migration` · `valeQR-docs/docs/09-seguridad-y-privacidad.md`, `valeQR-docs/docs/17` (D4)
 
 **Alcance**
-- Sí: códigos de un solo uso (solo hash) al confirmar MFA y para regenerarlos; `mfa/verify` los admite; desactivar MFA con contraseña y código (no para `platform_admin`; tampoco si la organización lo exige, T106). Auditoría; los fallos cuentan para el bloqueo por cuenta (D99). Contrato en `src/contract/auth.ts`.
+- Sí: códigos de un solo uso (solo hash) al confirmar MFA y para regenerarlos; `mfa/verify` los admite; desactivar MFA con contraseña y código (no para `platform_admin`; la MFA es recomendada, no exigida: D117). Auditoría; los fallos cuentan para el bloqueo por cuenta (D99). Contrato en `src/contract/auth.ts`.
 - No: pantalla (T111); passkeys (RF-AUTH-07).
 
 **Criterios de aceptación**

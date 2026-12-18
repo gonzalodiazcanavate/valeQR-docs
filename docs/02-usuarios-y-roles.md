@@ -53,7 +53,7 @@ La columna `platform_admin` describe lo que puede hacer la plataforma sobre cual
 4. **Baja de miembro**: la membership pasa a `removed` (borrado lógico). Sus tickets y canjes históricos se conservan; los tickets activos quedan inutilizables mientras no esté activo.
 5. **Multi-organización**: un usuario autenticado elige su organización activa; la UI cambia según su rol en ella. El token de sesión no fija organización: se valida por petición.
 6. **Suplantación (impersonation)** por `platform_admin`: solo de lectura por defecto, con motivo obligatorio, límite temporal y registro en auditoría. Se evita el "control total" invisible.
-7. **MFA**: obligatorio para `platform_admin`; recomendado y activable por organización para `org_admin`.
+7. **MFA**: obligatorio para `platform_admin`; **recomendado, no obligatorio**, para `org_admin` y `employee` (la API lo indica con `mfa_recommended` al iniciar sesión; D117).
 8. **Varios `org_admin`** por organización permitidos; un `org_admin` también puede canjear (hereda permisos de empleado), salvo sus propios tickets.
 9. **Sedes**: son un atributo de la organización, no un límite de permisos. Los roles siguen siendo por organización; el empleado está asignado a una o varias sedes y el canje registra la sede.
 10. **Datos de contacto**: empleados y `org_admin` ven nombre, email y teléfono (opcional) de los clientes de su organización. El `org_admin` es quien decide sobre las reclamaciones.

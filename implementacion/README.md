@@ -279,8 +279,8 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T103 | api | Alta de cuentas existentes: membership directa con aviso (D115) | T30, T33 | ✅ |
 | T104 | app | Alta de miembros con aviso a la cuenta existente (D115) | T103, T41, T42 | ✅ |
 | T105 | api | Sede por defecto al crear organización (D116) | T28, T29, T46 | ✅ |
-| T106 | api | Exigir `require_mfa` de la organización | T17b, T26 | ⬜ |
-| T107 | app | Pantalla de MFA obligatorio por organización | T106, T21, T39 | ⬜ |
+| T106 | api | Recomendar MFA al personal (`mfa_recommended`, D117) | T17b, T26 | ✅ |
+| T107 | app | Aviso descartable de MFA recomendada | T106, T21, T39 | ⬜ |
 | T108 | app | Páginas de términos y privacidad | T22 | ⬜ |
 | T109 | infra | Variables de la API que faltan en Compose | T19, T56 | ✅ |
 | T110 | api | MFA: códigos de recuperación y desactivación | T17b | ✅ |
