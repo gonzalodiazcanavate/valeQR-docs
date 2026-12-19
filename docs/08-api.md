@@ -75,6 +75,8 @@ Orden de las guardias en todo `/v1/orgs/{orgId}/...` (implementado en T25): sesi
 
 **PDF imprimible** (implementado, T55; titular u `org_admin`). `GET …/tickets/{id}/pdf?format=a4|a6` (por defecto `a4`) responde `application/pdf` como adjunto, sin caché, con el QR estático vigente. Mismos errores que `GET …/static-qr`; formato no válido → 422 `VALIDATION_ERROR`. No escribe nada.
 
+**Guías de uso** (RF-PLT-06). `GET /v1/orgs/{orgId}/guides/{client|employee|org_admin}`: PDF (`attachment`, `private, no-store`). Rol mínimo = el de la guía (`403 FORBIDDEN_ROLE` si no llega); `platform_admin` y cualquier otro tipo → 404. La guía del administrador de plataforma no se sirve.
+
 | Método | Ruta | Rol mín. |
 |---|---|---|
 | GET/PATCH | `/v1/orgs/{orgId}` | C lectura / A edición |

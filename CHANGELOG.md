@@ -4,6 +4,14 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-19
+
+### Añadido
+- Guías de usuario en PDF (cliente, empleado, administrador) generadas con capturas reales: generador y contenido en `guias/` (RF-PLT-06). La guía del administrador de plataforma es privada y vive fuera de los repos.
+
+### Cambiado
+- Versión en curso `v1.0.1`: `v1.0.0` cerrada y etiquetada en los cuatro repos y desplegada en producción (2026-12-19).
+
 ## [1.0.0] - 2026-12-19
 
 ### Añadido
