@@ -57,3 +57,7 @@ La columna `platform_admin` describe lo que puede hacer la plataforma sobre cual
 8. **Varios `org_admin`** por organización permitidos; un `org_admin` también puede canjear (hereda permisos de empleado), salvo sus propios tickets.
 9. **Sedes**: son un atributo de la organización, no un límite de permisos. Los roles siguen siendo por organización; el empleado está asignado a una o varias sedes y el canje registra la sede.
 10. **Datos de contacto**: empleados y `org_admin` ven nombre, email y teléfono (opcional) de los clientes de su organización. El `org_admin` es quien decide sobre las reclamaciones.
+
+
+## Guías de uso por rol
+Cada rol del negocio descarga su guía en PDF (y las de los roles inferiores) desde **Guías** en la web; el servidor comprueba el rol en cada descarga (RF-PLT-06, [guias/README.md](../guias/README.md)). La guía del administrador de plataforma es privada y no se sirve.
