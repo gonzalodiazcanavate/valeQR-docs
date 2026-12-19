@@ -6,7 +6,7 @@ Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que 
 |---|---|---|
 | 1 — Cierre de cimientos (flujo, worker, email, auth completa) — **✅ completa — 2026-12-12** | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 (incluye T17b) |
 | 2 — Núcleo del producto (organizaciones, tickets, QR, canje, estadísticas, staging) | [fase-2-nucleo.md](fase-2-nucleo.md) | T24–T74 y T96–T122 |
-| 3 — Comunicación y web móvil (notificaciones, SSE, Web Push, mensajería, perfil, PWA; sin app nativa, [ADR-018](../docs/16-decisiones-adr.md)) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95, T123, T124, T127 |
+| 3 — Comunicación y web móvil (notificaciones, SSE, Web Push, mensajería, perfil, PWA; sin app nativa, [ADR-018](../docs/16-decisiones-adr.md)) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95, T123, T124, T127, T128 |
 
 El roadmap de producto está en [docs/15-roadmap.md](../docs/15-roadmap.md) y el flujo de ramas en [docs/10-repositorios.md](../docs/10-repositorios.md#flujo-de-ramas-y-versiones).
 
@@ -327,6 +327,7 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T123 | api | Web Push (VAPID) en lugar de FCM (y variables VAPID en infra) | T79 | ✅ |
 | T124 | app | Suscripción Web Push desde la PWA | T123, T95 | ✅ |
 | T127 | app | Instalación guiada de la PWA (marca valeQR, aviso «Instalar», página pública `/instalar` con QR) | T95 | ✅ |
+| T128 | app | Instalar la app más visible (tarjetas en acceso e inicio, botón de cabecera, menú, barra de marca, diálogo de iOS, descarte 3 días) | T127 | ✅ |
 
 La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, accesibilidad, legal; sin tiendas, [ADR-018](../docs/16-decisiones-adr.md)) y la **Fase 5** (backlog) se detallarán en tareas cuando termine la Fase 3, con el mismo formato.
 
