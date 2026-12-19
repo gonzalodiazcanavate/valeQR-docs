@@ -6,8 +6,8 @@
 |---|---|---|---|
 | Administrador de plataforma | El desarrollador. Operación y soporte | Web escritorio | Control total, trazabilidad de sus propias acciones |
 | Administrador de organización (`org_admin`) | Dueño/jefe de la autoescuela | Web escritorio + móvil | Gestionar personas, emitir tickets, ver estadísticas |
-| Empleado (`employee`) | Profesor de autoescuela | Móvil | Escanear y canjear en segundos, con una mano |
-| Cliente (`client`) | Alumno | Móvil | Ver saldo, enseñar el QR, reclamar. Mínima fricción |
+| Empleado (`employee`) | Profesor de autoescuela | Web móvil (PWA) | Escanear y canjear en segundos, con una mano |
+| Cliente (`client`) | Alumno | Web móvil (PWA) | Ver saldo, enseñar el QR, reclamar. Mínima fricción |
 
 ## Modelo de roles
 
@@ -43,6 +43,8 @@
 | Gestionar cualquier usuario de cualquier organización | — | — | — | ✔ |
 | Ver auditoría global | — | — | — | ✔ |
 
+La columna `platform_admin` describe lo que puede hacer la plataforma sobre cualquier organización mediante sus rutas (`/v1/platform/*`) o la suplantación (regla 6). Las rutas `/v1/orgs/{orgId}/...` exigen hoy membership también a `platform_admin` ([17](17-riesgos-y-preguntas-abiertas.md), D11).
+
 ## Reglas especiales
 
 1. **Canjes inmutables**: ni siquiera `org_admin` puede editar o borrar un canje. Solo `platform_admin`, mediante una *reversión* registrada (no se borra el canje original). Ver [modelo](05-modelo-de-dominio.md).
@@ -51,7 +53,7 @@
 4. **Baja de miembro**: la membership pasa a `removed` (borrado lógico). Sus tickets y canjes históricos se conservan; los tickets activos quedan inutilizables mientras no esté activo.
 5. **Multi-organización**: un usuario autenticado elige su organización activa; la UI cambia según su rol en ella. El token de sesión no fija organización: se valida por petición.
 6. **Suplantación (impersonation)** por `platform_admin`: solo de lectura por defecto, con motivo obligatorio, límite temporal y registro en auditoría. Se evita el "control total" invisible.
-7. **MFA**: obligatorio para `platform_admin`; recomendado y activable por organización para `org_admin`.
+7. **MFA**: obligatorio para `platform_admin`; **recomendado, no obligatorio**, para `org_admin` y `employee` (la API lo indica con `mfa_recommended` al iniciar sesión; D117).
 8. **Varios `org_admin`** por organización permitidos; un `org_admin` también puede canjear (hereda permisos de empleado), salvo sus propios tickets.
 9. **Sedes**: son un atributo de la organización, no un límite de permisos. Los roles siguen siendo por organización; el empleado está asignado a una o varias sedes y el canje registra la sede.
 10. **Datos de contacto**: empleados y `org_admin` ven nombre, email y teléfono (opcional) de los clientes de su organización. El `org_admin` es quien decide sobre las reclamaciones.

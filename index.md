@@ -36,6 +36,7 @@ Punto de entrada. Cada fila indica qué funcionalidad/tema cubre cada documento.
 | Riesgos y preguntas abiertas (**leer primero**) | [docs/17-riesgos-y-preguntas-abiertas.md](docs/17-riesgos-y-preguntas-abiertas.md) |
 | Glosario | [docs/18-glosario.md](docs/18-glosario.md) |
 | Estado de implementación y pasos manuales pendientes | [docs/19-estado-de-implementacion.md](docs/19-estado-de-implementacion.md) |
+| **Guía de implementación paso a paso**: ciclo por tarea, ramas, changelog, prompt para agentes y tablero de tareas T00–T124 | [implementacion/README.md](implementacion/README.md) |
 
 ## Legal (borradores pendientes de revisión por asesor)
 
@@ -52,7 +53,7 @@ Punto de entrada. Cada fila indica qué funcionalidad/tema cubre cada documento.
 
 | Recurso | Ubicación |
 |---|---|
-| `AGENTS.md`, `index.md` y documento de contexto para cada repo de código | [templates/repo/](templates/repo/) |
+| `AGENTS.md`, `CHANGELOG.md`, plantilla de PR, `index.md` y documento de contexto para cada repo de código | [templates/repo/](templates/repo/) |
 | Definiciones de agentes (`*.agent.md`) | [templates/agents/](templates/agents/) |
-| Skills (`SKILL.md`) | [templates/skills/](templates/skills/) |
+| Skills (`SKILL.md`, incl. `release` para cerrar versión) | [templates/skills/](templates/skills/) |
 | Logo y marca (SVG) | [assets/](assets/) |

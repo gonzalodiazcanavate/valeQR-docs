@@ -1,2 +1,4 @@
 .DS_Store
 *.swp
+# Notas locales, nunca se suben
+/local/

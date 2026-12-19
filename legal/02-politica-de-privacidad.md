@@ -16,7 +16,7 @@ Contacto de privacidad: `[EMAIL_PRIVACIDAD]`.
 ## 2. Qué datos tratamos
 - **Cuenta**: nombre, email, contraseña (almacenada cifrada con un algoritmo de hash, nunca en claro), teléfono (opcional), idioma, foto (opcional).
 - **Actividad**: tickets que recibes, canjes (quién, cuándo, en qué sede, qué tipo de QR), mensajes con la Organización.
-- **Técnicos**: dirección IP, tipo de dispositivo y aplicación, sesiones, registros de seguridad, token de notificaciones push.
+- **Técnicos**: dirección IP, tipo de dispositivo y aplicación, sesiones, registros de seguridad, suscripción de notificaciones push de tu navegador (si activas los avisos).
 - **No recogemos** datos de ubicación, fecha de nacimiento ni categorías especiales de datos.
 
 ## 3. Para qué y con qué base legal
@@ -39,15 +39,16 @@ No usamos tus datos para publicidad, perfilado comercial ni los vendemos.
 | `[PROVEEDOR_VPS]` | Alojamiento del servidor y la base de datos | `[UE / España]` |
 | `[PROVEEDOR_ALMACENAMIENTO]` | Copias de seguridad cifradas | `[UE]` |
 | `[PROVEEDOR_EMAIL]` | Envío de correos transaccionales | `[UE]` |
-| Google (Firebase Cloud Messaging) y Apple (APNs) | Notificaciones push | Posible transferencia fuera del EEE con garantías adecuadas |
+| Servicios push de tu navegador (p. ej. Google, Mozilla o Apple, según el navegador) | Entrega de notificaciones push web (Web Push), solo si las activas; reciben el aviso cifrado con las claves de tu dispositivo, sin cuenta ni credenciales nuestras en esos servicios | Posible transferencia fuera del EEE con garantías adecuadas del proveedor del navegador |
 | Sentry | Registro de errores técnicos (sin contenido de mensajes ni credenciales) | UE |
 
 ## 5. Cuánto tiempo los conservamos
 | Dato | Plazo |
 |---|---|
-| Cuenta | Mientras la mantengas. Al borrarla se anonimiza |
-| Registros de canjes y auditoría | Se conservan anonimizados el tiempo necesario para la auditoría de la Organización (máx. `[24 meses]` para registros de seguridad) |
+| Cuenta | Mientras la mantengas. Al borrarla (desde tu perfil, con tu contraseña) se anonimiza al instante: desaparecen tu email, nombre, teléfono, sesiones, notificaciones y dispositivos, y el texto de tus mensajes y consultas |
+| Registros de canjes y auditoría | Se conservan sin identificarte (sin tu nombre ni email; quedan solo datos técnicos como IP y dispositivo) el tiempo necesario para la auditoría de la Organización (máx. `[24 meses]` para registros de seguridad) |
 | Sesiones caducadas | 30 días |
+| Enlaces de un solo uso (recuperación, verificación) e invitaciones caducados, usados o revocados | 30 días |
 | Copias de seguridad | Hasta 30 días |
 
 ## 6. Tus derechos

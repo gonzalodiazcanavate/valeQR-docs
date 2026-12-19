@@ -31,7 +31,7 @@ El código y el modelo de datos son **genéricos** (`organization`, `client`, `e
 - Mensajería cliente → organización (reclamaciones/consultas).
 - Notificaciones (in-app, push, email).
 - Perfil de usuario y gestión de cuenta (incluido borrado de cuenta).
-- Web (dashboard) + apps Android e iOS (mismo código) con escáner nativo.
+- Web responsive e instalable (PWA) para escritorio y móvil, con escáner por la cámara del navegador. **Sin app nativa ni tiendas** ([ADR-018](16-decisiones-adr.md)).
 
 ### Fuera del MVP (ver [roadmap](15-roadmap.md))
 

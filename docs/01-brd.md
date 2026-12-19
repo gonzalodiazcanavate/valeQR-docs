@@ -13,7 +13,6 @@ AutoQR es una plataforma SaaS multi-organización de gestión de vales con QR. E
 | Empleados (profesores) | Canjear rápido y sin errores, ver su actividad | Media |
 | Clientes (alumnos) | Saber su saldo, usar su vale fácilmente, reclamar | Media |
 | Autoridad de protección de datos / RGPD | Cumplimiento | Normativa |
-| Tiendas de apps (Google, Apple) | Cumplimiento de políticas | Normativa |
 
 ## 3. Objetivos de negocio
 
@@ -42,12 +41,11 @@ La aplicación **no gestiona cobros ni facturación**: el responsable cobra a la
 
 - Un solo desarrollador/operador; el desarrollo es asistido por agentes.
 - Despliegue en un VPS propio con dominio propio.
-- Cuentas de desarrollador necesarias para publicar: Google Play (pago único) y Apple Developer Program (cuota anual).
-- Compilar iOS requiere macOS (se resuelve con CI en runners macOS).
+- Solo web ([ADR-018](16-decisiones-adr.md)): sin cuentas de tienda (Google Play, Apple Developer) ni compilación iOS; todo se despliega en el VPS propio.
 
 ## 7. Riesgos de negocio principales
 
-Ver detalle en [17-riesgos-y-preguntas-abiertas.md](17-riesgos-y-preguntas-abiertas.md). Resumen: revisión de Apple para apps con cuentas solo por invitación, QR impreso copiable, dependencia de un único operador.
+Ver detalle en [17-riesgos-y-preguntas-abiertas.md](17-riesgos-y-preguntas-abiertas.md). Resumen: QR impreso copiable, dependencia de un único operador.
 
 ## 8. Criterios de aceptación del MVP
 
@@ -56,5 +54,5 @@ Ver detalle en [17-riesgos-y-preguntas-abiertas.md](17-riesgos-y-preguntas-abier
 3. El canje es atómico y auditable, y solo el administrador de plataforma puede revertirlo.
 4. Cada rol ve únicamente lo que le corresponde y nada de otras organizaciones (verificado por tests de aislamiento).
 5. Estadísticas básicas visibles para los tres roles.
-6. Apps publicadas en pruebas internas de Android e iOS (TestFlight) con escáner funcional.
+6. Web instalable (PWA) con escáner funcional probada en navegadores móviles reales (Chrome/Android y Safari/iOS).
 7. Copias de seguridad restauradas con éxito al menos una vez en un entorno de prueba.

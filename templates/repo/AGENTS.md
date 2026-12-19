@@ -16,7 +16,7 @@ Documentación de producto completa: repositorio `valeQR-docs` (ver su `index.md
    - **No** → es una funcionalidad nueva: crea un documento de contexto con [docs/_template.md](docs/_template.md) y añádelo al índice **como parte del cambio**.
 3. Implementa.
 4. Actualiza el documento de contexto afectado (comportamiento, reglas, endpoints, modelo, decisiones) y el índice.
-5. Si el cambio afecta a otro repo (contrato, datos, infra) o a producto, indícalo en el PR y actualiza `valeQR-docs`.
+5. Si el cambio afecta a otro repo (esquemas de API en `src/contract/`, datos, infra) o a producto, indícalo en el PR y actualiza `valeQR-docs`.
 
 ## Prácticas
 
@@ -28,9 +28,10 @@ Documentación de producto completa: repositorio `valeQR-docs` (ver su `index.md
 - Nunca modifiques ni borres filas de `redemptions`, `redemption_reversals`, `ticket_events` ni `audit_log`.
 - No añadas dependencias sin justificarlo en el PR. No hagas refactors ajenos a la tarea.
 - Sin secretos ni datos personales reales en código, tests, logs ni docs.
-- Commits convencionales; ramas cortas; PR obligatorio.
+- Commits convencionales. Ramas `v‹ver›/‹tipo›/‹titulo›` (`feat`, `fix`, `refactor`) creadas desde `v‹ver›/release`; `release` y `snapshot` solo reciben merges; `main` es solo histórico de versiones cerradas. Ver `valeQR-docs/docs/10-repositorios.md`.
+- `CHANGELOG.md` obligatorio: toda tarea añade su línea en `[Unreleased]` (formato Keep a Changelog, con el ID de la tarea).
 - Si falta contexto, pregunta o registra la duda; no inventes requisitos.
 
 ## Definición de hecho
 
-Código + tests en verde + lint/tipos + documentación y `docs/index.md` actualizados + PR con la plantilla completada.
+Código + tests en verde + lint/tipos + documentación y `docs/index.md` actualizados + `CHANGELOG.md` actualizado + PR con la plantilla completada.

@@ -1,6 +1,6 @@
 # 15 — Roadmap
 
-Por fases y con criterios de salida (sin estimaciones temporales).
+Por fases y con criterios de salida (sin estimaciones temporales). El desglose en tareas para agentes de las fases 1–3 está en la [guía de implementación](../implementacion/README.md); lo pendiente de la fase 2 son las tareas T96–T122 (incluyen adelantar RF-STAT-07, T116 y T117). **Solo web** ([ADR-018](16-decisiones-adr.md)): T88–T94 (app nativa) están aplazadas; se añaden T123 y T124 (Web Push).
 
 ## Fase 0 — Documentación y fundamentos (completada)
 
@@ -8,14 +8,15 @@ Por fases y con criterios de salida (sin estimaciones temporales).
 - Preguntas abiertas de [17](17-riesgos-y-preguntas-abiertas.md) respondidas por el responsable.
 - Salida: documentación aprobada por el responsable.
 
-## Fase 1 — Cimientos técnicos (en curso; ver [19](19-estado-de-implementacion.md))
+## Fase 1 — Cimientos técnicos (✅ completa — 2026-12-12; ver [19](19-estado-de-implementacion.md))
 
-- Crear repos con `AGENTS.md`, `docs/index.md`, CI, linting y plantillas de PR (**hecho**: repos `valeQR-*` inicializados).
-- `valeQR-contract`: roles, estados, errores, esquemas base.
-- `valeQR-infra`: Compose local/staging, Caddy, backups con prueba de restauración, monitorización mínima.
-- `valeQR-api`: esqueleto, config, logging, healthchecks, migraciones, RLS base, request-context, auditoría.
-- Auth completa (RF-AUTH-01..06, 08, 10), invitaciones, sesiones, MFA.
-- Salida: despliegue automático a staging; tests de aislamiento funcionando sobre un endpoint de ejemplo.
+Las tareas T00–T23 de la [guía](../implementacion/README.md#7-tablero-de-estado) están fusionadas en `v0.1.0/release` y `v0.1.0/snapshot` de los cuatro repos.
+
+- **Hecho**: repos `valeQR-*` con `AGENTS.md`, `docs/index.md`, changelog y plantillas de PR; flujo de ramas por versión (ADR-016); esquemas de la API en `src/contract/` de `valeQR-api` y `valeQR-app` (el repo `valeQR-contract` se retiró, ADR-017); CORS por configuración; router con rutas protegidas en la app; paginación por cursor en `/v1/platform/orgs`.
+- **Hecho**: worker pg-boss con encolado transaccional, servicio `worker` y Mailpit en Compose, módulo de email por cola (ADR-010).
+- **Hecho**: autenticación sin invitaciones — login/logout, recuperación de contraseña (RF-AUTH-04), verificación de email (RF-AUTH-03), MFA TOTP con login en dos pasos (RF-AUTH-06), sesiones remotas y bloqueo progresivo (RF-AUTH-05), aceptación de términos (RF-AUTH-10) y MFA reciente obligatorio en plataforma (R10), con sus pantallas en la web.
+- **Cambió de fase** respecto al plan inicial: invitaciones y alta por invitación (RF-AUTH-01, 08) → fase 2 (T27, T28, T33, T37); despliegue automático a staging → T70; monitorización → T74; WAL continuo → T73. Los tests de aislamiento RLS existen (`tenancy.test.ts`); la matriz automática rol × endpoint llega con T36.
+- Salida cumplida: tests de aislamiento sobre la base de datos real y flujo de auth completo en local. La CI de GitHub Actions se eliminó hasta que el proyecto esté más avanzado.
 
 ## Fase 2 — Núcleo del producto (web)
 
@@ -27,20 +28,19 @@ Por fases y con criterios de salida (sin estimaciones temporales).
 - Estadísticas básicas por rol (RF-STAT-01..06).
 - Salida: criterios 1–5 del [BRD](01-brd.md) cumplidos en staging.
 
-## Fase 3 — Móvil y comunicación
+## Fase 3 — Comunicación y web móvil
 
-- Capacitor Android/iOS, escáner nativo, deep links, almacenamiento seguro.
-- Push (FCM/APNs), SSE, notificaciones in-app y email (RF-NTF-01..03).
+- **PWA instalable (T95, prioritaria)**; sin app nativa, escáner nativo ni deep links ([ADR-018](16-decisiones-adr.md); T88–T94 ⏸️).
+- Web Push VAPID (T123, T124), SSE, notificaciones in-app y email (RF-NTF-01..03).
 - Mensajería cliente ⇄ organización (RF-MSG-01..05).
-- Perfil y borrado de cuenta (RF-PRF, RF-AUTH-09), versión mínima de app (RF-PLT-04).
-- Salida: TestFlight y pruebas internas de Google Play con flujo completo en dispositivos reales.
+- Perfil y borrado de cuenta (RF-PRF, RF-AUTH-09).
+- Salida: flujo completo en navegadores móviles reales (Chrome/Android, Safari/iOS) y como PWA instalada (T122).
 
 ## Fase 4 — Endurecimiento y piloto
 
 - Revisión de seguridad completa, pruebas de carga, accesibilidad, restauración de backup.
 - Documentos legales: borradores en [legal/](../legal/) (redactados por el agente); revisión por asesor legal antes de operar con datos reales.
 - Piloto con la autoescuela: migración de vales existentes, formación, soporte.
-- Publicación en tiendas (revisión de Apple/Google).
 - Salida: objetivos OB-01..OB-04 medidos durante el piloto.
 
 ## Fase 5 — Evolución (backlog priorizable)

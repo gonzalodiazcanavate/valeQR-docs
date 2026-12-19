@@ -5,8 +5,7 @@
 ```mermaid
 flowchart LR
     subgraph Clientes
-      W[Web SPA / PWA]
-      M[App Android / iOS<br/>Capacitor, mismo código]
+      W[Web SPA / PWA<br/>escritorio y móvil]
     end
     subgraph VPS["VPS (Docker Compose)"]
       C[Caddy<br/>TLS + reverse proxy + estáticos]
@@ -15,25 +14,25 @@ flowchart LR
       DB[(PostgreSQL)]
     end
     W -->|HTTPS| C
-    M -->|HTTPS| C
     C --> A
     A --> DB
     WK --> DB
     A -. SSE .-> W
-    A -. SSE .-> M
     WK --> SMTP[Proveedor email]
-    WK --> FCM[FCM / APNs]
+    WK -->|Web Push VAPID| PS[Servicios push del navegador]
+    PS -.-> W
     DB -. WAL + dumps cifrados .-> OBJ[(Object Storage UE)]
 ```
 
 ## Principios arquitectónicos
 
 - **Monolito modular** en el backend: un solo despliegue, módulos con fronteras claras (`auth`, `orgs`, `tickets`, `redemptions`, `stats`, `messaging`, `notifications`, `audit`). Se puede extraer un módulo a servicio si algún día hace falta; hoy no.
+- **Web y API en el mismo origen**: Caddy reenvía `/v1` del dominio de la web a la API (sin CORS; cookies de sesión y CSRF de ese dominio). El dominio propio de la API (CORS) queda disponible para otros clientes; hoy solo hay web.
 - **API sin estado**: todo el estado en PostgreSQL. Esto permite varias instancias detrás de Caddy.
-- **Un único cliente** (React) para web y móvil: Capacitor envuelve la SPA en Android/iOS y aporta plugins nativos (cámara/escáner, push, almacenamiento seguro, deep links).
-- **Contratos compartidos**: los esquemas Zod viven en un paquete común y generan tipos TypeScript y OpenAPI. Cliente y servidor no pueden divergir silenciosamente.
+- **Un único cliente** (React), **solo web** ([ADR-018](16-decisiones-adr.md)): SPA responsive e instalable como PWA en el móvil; cámara con `getUserMedia`, push con Web Push (VAPID) y sin app nativa ni tiendas.
+- **Contratos compartidos**: los esquemas Zod viven en `src/contract/` de `api` y se replican idénticos en `app` (ADR-017); generan tipos TypeScript y OpenAPI. Los tests de contrato en `api` evitan que servidor y esquemas diverjan; la copia de `app` se mantiene idéntica por procedimiento.
 - **Tenancy en los datos**: `organization_id` + RLS (ver [modelo](05-modelo-de-dominio.md)).
-- **Cola en PostgreSQL** (pg-boss) en lugar de Redis/RabbitMQ: un servicio menos que operar.
+- **Cola en PostgreSQL** (pg-boss) en lugar de Redis/RabbitMQ: un servicio menos que operar. Implementada (ADR-010): la imagen de la API arranca dos procesos (`node dist/main.js` y `node dist/worker.js`); pg-boss guarda sus tablas en el esquema `pgboss`, que instala `pnpm migrate` con el rol propietario; los jobs se **encolan dentro de la transacción** de negocio (con `ROLLBACK` el job no existe) y el worker los ejecuta con reintentos y apagado ordenado. El **email** sale siempre por cola: quien lo necesita encola `email.send` (plantillas `passwordReset`, `emailVerification`, `invitation`) y el worker lo envía por SMTP, de modo que un fallo del proveedor nunca rompe la petición.
 
 ## Módulos del backend
 
@@ -66,7 +65,7 @@ Hay **dos tipos de QR** por ticket, porque los tickets también pueden imprimirs
 | Mitigaciones | Un solo uso, estado en BD | Un solo uso (el segundo escaneo se rechaza), regeneración que invalida los impresos, registro del tipo (`qr_kind`) y auditoría; la organización puede desactivar el QR estático en sus ajustes |
 
 Común a ambos:
-1. Firma HMAC-SHA256 con clave del servidor, rotable con `kid`; no hay datos personales en el QR.
+1. Firma HMAC-SHA256 con clave del servidor, rotable con `kid` (va delante del HMAC, dentro de `<firma>`: `<kid><43 caracteres>`); claves en `QR_SIGNING_KEYS`, la primera firma y todas verifican. No hay datos personales en el QR.
 2. La validación comprueba firma, caducidad (dinámico), `qrVersion` (estático), organización, estado del ticket y rol del empleado.
 3. El canje es de **un solo uso** y comprueba el estado en base de datos, así que no depende de la vida del token.
 4. El PDF solo lo genera el titular o un `org_admin`; el servidor lo genera bajo demanda, no se almacena.
@@ -103,7 +102,7 @@ Garantías: atomicidad (una transacción), idempotencia (`Idempotency-Key` + `UN
 
 ## Tiempo real
 
-**Server-Sent Events** (`GET /v1/events`) para notificaciones y para que la pantalla de QR del cliente se actualice tras el canje. Más simple que WebSockets y suficiente (comunicación unidireccional). Fallback a polling corto.
+**Server-Sent Events** (`GET /v1/events`) para notificaciones y para que la pantalla de QR del cliente se actualice tras el canje. Más simple que WebSockets y suficiente (comunicación unidireccional). Fallback a polling corto. Implementado en T77: la API publica con `pg_notify` dentro de la transacción del canje o de la emisión (se entrega solo al `COMMIT`) y cada proceso reparte lo que recibe por `LISTEN` a los streams de sus usuarios; `Last-Event-ID` recupera, best-effort, lo perdido al reconectar. Caddy envía `/v1/events` sin búfer ni compresión (ver [11](11-despliegue-e-infraestructura.md)).
 
 ## Estadísticas
 
@@ -122,13 +121,15 @@ Garantías: atomicidad (una transacción), idempotencia (`Idempotency-Key` + `UN
 | 4 | Lecturas pesadas | Réplica de lectura para estadísticas |
 | 5 | Muy grande | Particionado de `redemptions`/`ticket_events` por fecha |
 
-## Cliente (web y móvil)
+## Cliente (web, también en el móvil)
 
 - SPA React; TanStack Router (rutas por rol/organización) y TanStack Query (caché, reintentos, invalidación por SSE).
 - Contexto de **organización activa** seleccionable; la navegación y permisos de UI derivan del rol en esa organización (la autoridad real es siempre el servidor).
-- Capa `platform/` que abstrae las diferencias web/nativo (escáner, push, almacenamiento seguro, share).
-- Almacenamiento de sesión: web → cookie `HttpOnly; Secure; SameSite=Lax`; móvil → token en Keychain/Keystore.
-- Escáner: plugin ML Kit de Capacitor (Android/iOS); en web, el escaneo es opcional vía `BarcodeDetector`/librería JS, pero el flujo principal es móvil.
+- Capa `platform/` que aísla las APIs del navegador (escáner, push, descarga/compartir de ficheros).
+- Almacenamiento de sesión: cookie `HttpOnly; Secure; SameSite=Lax` (también en el móvil); el modo Bearer (`X-Client: mobile`) de la API no se usa desde la web.
+- Escáner: cámara del navegador (`BarcodeDetector` o librería JS), probado en navegadores móviles (T62, T122).
+- PWA (T95): manifest instalable y service worker solo para caché de estáticos y eventos `push`; nunca cachea `/v1`.
+- Push (T123, T124): Web Push con VAPID enviado por el worker a los servicios push del navegador (Google, Mozilla, Apple); sin cuentas de terceros propias. En iOS exige la PWA instalada (16.4+).
 
 ## Observabilidad
 

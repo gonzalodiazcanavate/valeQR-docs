@@ -1,3 +1,6 @@
+## Tarea
+T‹NN› (ID de `valeQR-docs/implementacion/`)
+
 ## Qué y por qué
 <!-- Resumen del cambio y motivo -->
 
@@ -10,7 +13,7 @@
 ## Impacto
 - [ ] Seguridad / permisos / tenancy
 - [ ] Datos (migraciones, RLS)
-- [ ] Contrato (valeQR-contract) o API pública
+- [ ] Esquemas de la API (`src/contract/`) o API pública; si cambian, replicados en api/app
 - [ ] Otros repos o valeQR-docs
 
 ## Cómo se probó
@@ -19,6 +22,7 @@
 ## Checklist
 - [ ] Lint, tipos y tests en verde
 - [ ] Contexto y `docs/index.md` actualizados
+- [ ] CHANGELOG actualizado (`[Unreleased]`, con el ID de la tarea)
 - [ ] Sin secretos ni datos personales reales
 - [ ] Sin dependencias nuevas, o justificadas arriba
 - [ ] Migración reversible o expand/contract (si aplica)

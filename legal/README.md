@@ -13,3 +13,5 @@
 Marcadores comunes: `[TITULAR]` nombre o razón social, `[NIF]`, `[DOMICILIO]`, `[EMAIL_PRIVACIDAD]` (por defecto `soporte@autoqr.com`), `[FECHA]`, `[VERSION]`.
 
 Al publicar una versión nueva de términos o privacidad, incrementar `[VERSION]` y desplegar el cambio para que el sistema vuelva a pedir la aceptación.
+
+**Publicación en la web**: `valeQR-app` incluye copias de los documentos 01, 02 y 05 (`src/features/legal/content/`) y las sirve en `/legal/terms`, `/legal/privacy` y `/legal/notice` con un banner de borrador. Tras editar estos ficheros: `pnpm legal:sync` en `valeQR-app`, commit y despliegue (ver `valeQR-app/docs/legal.md`); retirar el banner solo cuando los revise un asesor.
