@@ -4,6 +4,9 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Cambiado
+- Versión en curso `v1.0.2`: `v1.0.1` cerrada y etiquetada en los cuatro repos (2026-12-19).
+
 ## [1.0.1] - 2026-12-19
 
 ### Añadido
