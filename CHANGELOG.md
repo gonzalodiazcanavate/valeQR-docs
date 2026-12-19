@@ -4,6 +4,12 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Añadido
+- T127 (instalación guiada de la PWA) y D127; nombre del producto «valeQR» en `docs/12` y en el logo.
+
+### Cambiado
+- Versión en curso `v1.0.0`: `v0.1.0` cerrada y etiquetada en los cuatro repos (2026-12-19); el VPS clona `v1.0.0/release` de `valeQR-infra`.
+
 ## [0.1.0] - 2026-12-19
 
 ### Cambiado
