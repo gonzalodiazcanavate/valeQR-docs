@@ -1,0 +1,56 @@
+module.exports = {
+  titulo: 'Guía del administrador',
+  subtitulo: 'Cómo gestionar tu negocio en valeQR: personas, tickets, mensajes, sedes, ajustes y estadísticas.',
+  rol: 'Para administradores del negocio',
+  pie: 'valeQR · Guía del administrador · Las pantallas son de una cuenta de prueba (negocio «Lavadero Demo»); en la tuya aparecerá tu negocio.',
+  introduccion: [
+    'Como **administrador** diriges tu negocio dentro de valeQR. Puedes dar de alta a tus empleados y clientes, regalar o vender tickets a tus clientes, contestar sus mensajes, ver estadísticas y ajustar cómo funciona tu negocio.',
+    'Además puedes hacer todo lo que hacen los empleados (escanear y canjear tickets) y los clientes. Esas partes están en la **Guía del empleado** y la **Guía del cliente**, que también puedes descargar desde **Guías**.',
+    'Lo ideal es usar valeQR desde un ordenador, aunque también funciona en el móvil.',
+  ],
+  pasos: [
+    { capitulo: 'Primeros pasos' },
+    { t: 'Entra y conoce el menú', p: ['A la izquierda tienes el menú con todo lo que puedes hacer. La primera pantalla al entrar son las **Estadísticas**.'], tabla: [
+      ['Menú', 'Para qué sirve'],
+      ['**Estadísticas**', 'Cuántos tickets se emiten y se canjean, y quién lo hace.'],
+      ['**Miembros**', 'Tus empleados y clientes: altas, cambios de rol, bajas e invitaciones.'],
+      ['**Tickets**', 'Todos los tickets: emitir, consultar, anular y reimprimir.'],
+      ['**Mensajes**', 'Las consultas y reclamaciones de tus clientes.'],
+      ['**Tipos de ticket**', 'Los distintos tickets que ofreces (por ejemplo, «Lavado básico»).'],
+      ['**Sedes**', 'Tus locales o puntos de atención.'],
+      ['**Escanear** y **Canjes**', 'Canjear tickets y ver todo lo canjeado.'],
+      ['**Ajustes**', 'Datos del negocio, logo y plan contratado.'],
+      ['**Mis tickets** y **Guías**', 'Tus propios tickets y las guías en PDF.'],
+    ], img: 'a02-estadisticas', ancho: true, cap: 'Pantalla de estadísticas, con el menú a la izquierda' },
+    { t: 'Protege tu cuenta con la verificación en dos pasos', p: ['Arriba puede aparecer un aviso azul que te recomienda activar la **verificación en dos pasos**. Es una capa extra de seguridad: además de la contraseña, te pide un código de una aplicación del móvil.', 'Pulsa **Activar ahora** y sigue los pasos, o entra en tu cuenta (tu nombre, arriba a la derecha → **Mi cuenta**). Si lo dejas para más tarde, pulsa **Ahora no**.'], consejo: 'Como administrador controlas datos de tus clientes. Te recomendamos activarla.', img: 'a01-estadisticas-banner', ancho: true, cap: 'Aviso de seguridad en la parte superior' },
+
+    { capitulo: 'Tus miembros' },
+    { t: 'Ver a tus empleados y clientes', p: ['En **Miembros** aparece todo el mundo que pertenece a tu negocio, con su **rol** (Cliente, Empleado o Administrador) y su **estado** (Activo o Suspendido).', 'Arriba se ve cuántos empleados y clientes tienes y el máximo que permite tu plan. Puedes **filtrar por rol** o **buscar por nombre o correo**.'], img: 'a04-miembros', ancho: true, cap: 'Lista de miembros' },
+    { t: 'Dar de alta a una persona', ol: ['Pulsa **Nuevo miembro**.', 'Escribe su **correo electrónico** y su **nombre y apellidos** (el teléfono es opcional).', 'Elige su **Rol**: Cliente, Empleado o Administrador.', 'Pulsa **Dar de alta**.'], p: ['Qué pasa después:'], ul: ['Si esa persona **ya tiene cuenta** en valeQR, entra directamente en tu negocio y recibe un aviso.', 'Si **no tiene cuenta**, recibe un correo para elegir su contraseña.'], img: 'a05-nuevo-miembro', ancho: true, cap: 'Formulario de alta' },
+    { t: 'Cambiar el rol, suspender o dar de baja', p: ['Pulsa **Gestionar** junto a una persona. Desde ahí puedes:'], ul: ['**Cambiar rol**: por ejemplo, de cliente a empleado.', '**Suspender**: bloquea su acceso a tu negocio sin borrar nada. Se puede reactivar.', '**Dar de baja**: deja de pertenecer a tu negocio.', 'A los empleados, elegir en qué **sedes** pueden canjear y pulsar **Guardar sedes**.'], aviso: 'Un mismo empleado puede estar en varias sedes. Si no le asignas ninguna, no podrá canjear tickets.', img: 'a06-gestionar-miembro', ancho: true, cap: 'Gestionar a un miembro' },
+    { t: 'Invitaciones pendientes', p: ['En la pestaña **Invitaciones** ves los correos de invitación que aún no se han aceptado. Puedes pulsar **Invitar** para enviar otra, **Reenviar** una que no ha llegado o **Revocar** una que ya no quieres.', 'Las invitaciones pendientes ocupan plaza de tu plan hasta que se aceptan, se revocan o caducan.'], img: 'a07-invitaciones', ancho: true, cap: 'Invitaciones' },
+
+    { capitulo: 'Tickets' },
+    { t: 'Primero, define qué tipos de ticket ofreces', p: ['En **Tipos de ticket** creas lo que vendes o regalas: por ejemplo «Lavado básico» o «Clase de prueba». Cada tipo tiene un **nombre**, una **descripción** opcional y, si quieres, una **caducidad por defecto**.', 'Con **Editar** cambias un tipo y con **Desactivar** dejas de ofrecerlo (los tickets ya emitidos siguen valiendo). Se puede reactivar.'], img: 'a13-tipos-de-ticket', ancho: true, cap: 'Tipos de ticket' },
+    { t: 'Crear un tipo nuevo', p: ['Pulsa **Nuevo tipo**, escribe el **Nombre** y, si quieres, el resto de campos. Con **Añadir dato** puedes guardar información extra (por ejemplo, «duración: 45 min»). Pulsa **Crear tipo**.'], img: 'a14-nuevo-tipo', ancho: true, cap: 'Formulario de nuevo tipo' },
+    { t: 'Emitir tickets a tus clientes', ol: ['Pulsa **Emitir tickets** (está en **Tickets** y en **Miembros**).', 'Busca y marca uno o varios **clientes**.', 'Elige el **Tipo de ticket** y cuántos quieres dar a cada cliente.', 'Si quieres, pon una **caducidad** y una **nota interna** (por ejemplo, la referencia del pago; el cliente no la ve).', 'Pulsa **Emitir**.'], p: ['El cliente recibe un aviso y ve los tickets en su pantalla.'], img: 'a08-emitir-tickets', ancho: true, cap: 'Emitir tickets' },
+    { t: 'Consultar todos los tickets', p: ['En **Tickets** ves todo lo emitido, con su código, cliente, tipo, estado, fecha de emisión y caducidad. Filtra por **estado**, **tipo** o **cliente**.'], img: 'a09-tickets', ancho: true, cap: 'Lista de tickets' },
+    { t: 'Detalle, anulación y QR impreso', p: ['Pulsa **Ver** en un ticket para abrir su ficha, con su **historial** (cuándo se emitió, canjeó, anuló…).', 'Desde la ficha puedes:'], ul: ['**Anular ticket**: el cliente ya no podrá canjearlo. Pide un **motivo** (de 3 a 300 caracteres) y **no se puede deshacer**.', '**Descargar el PDF** con el QR impreso del cliente para entregárselo.', '**Regenerar el QR impreso** si el cliente lo ha perdido o se ha compartido: las hojas anteriores dejan de valer y el cliente no recibe aviso.'], img: 'a10-ticket-detalle', ancho: true, cap: 'Ficha de un ticket' },
+
+    { capitulo: 'Mensajes de los clientes' },
+    { t: 'Leer y contestar', p: ['En **Mensajes** llegan las consultas y reclamaciones de tus clientes. Por defecto ves las **Abiertas**; con los filtros puedes ver las cerradas o solo un tipo (consultas o reclamaciones).', 'Pulsa una conversación para leerla. Si el cliente se refiere a un ticket o a un canje, puedes verlo desde ahí.'], img: 'a11-mensajes', ancho: true, cap: 'Bandeja de mensajes' },
+    { t: 'Escribir la respuesta', p: ['Escribe en **Mensaje** y pulsa **Enviar**. El cliente recibe un aviso. Cuando esté resuelto, pulsa **Cerrar conversación**; si queda cerrada, solo el cliente puede reabrirla.'], img: 'a12-responder', ancho: true, cap: 'Responder a un cliente' },
+
+    { capitulo: 'Sedes, canjes y ajustes' },
+    { t: 'Tus sedes', p: ['Las **sedes** son tus locales o puntos de atención. Cada canje queda anotado con la sede donde se hizo.', 'Con **Nueva sede** añades una, con **Editar** cambias sus datos y con **Desactivar** la retiras (se puede reactivar). Arriba ves cuántas tienes activas y el máximo de tu plan. No puedes desactivar la última sede activa.'], img: 'a15-sedes', ancho: true, cap: 'Sedes' },
+    { t: 'Canjes: todo lo que se ha usado', p: ['En **Canjes** ves todos los canjes de tu negocio: qué ticket, qué cliente, en qué sede, qué empleado lo canjeó y cuándo. Filtra por **fechas**, **sede**, **empleado** o **cliente**.', 'Tú también puedes canjear tickets desde **Escanear**: se hace igual que explica la Guía del empleado.'], img: 'a16-canjes', ancho: true, cap: 'Historial de canjes' },
+    { t: 'Estadísticas', p: ['En **Estadísticas** eliges el periodo (**7 días**, **30 días**, **12 semanas**, **12 meses** o **Entre fechas**) y, si quieres, filtras por **sede**, **empleado**, **tipo de ticket** o **cliente**. Arriba aparecen los totales de tickets **emitidos**, **canjeados**, **caducados** y **anulados**, con una gráfica diaria de cada uno.', 'Más abajo hay rankings de **empleados** y de **clientes** (con más canjes, **sin saldo** o **inactivos**). Con **Exportar CSV** descargas los datos para abrirlos en una hoja de cálculo.'], consejo: 'Los clientes **sin saldo** o **inactivos** son una buena lista para ofrecerles más tickets con el botón **Emitir**.', img: 'a03-estadisticas-rankings', ancho: true, cap: 'Rankings de empleados y clientes' },
+    { t: 'Ajustes del negocio', p: ['En **Ajustes** puedes cambiar:'], ul: ['El **nombre** y la **zona horaria** de tu negocio.', 'La **caducidad por defecto** de los tickets, en días (vacío = no caducan).', '**Permitir QR impreso**: si lo desmarcas, no se podrán descargar ni regenerar los PDF con QR.', 'El **logo** (imagen PNG o JPEG de hasta 200 KB): aparece en la cabecera y en los PDF de los tickets.'], img: 'a17-ajustes', ancho: true, cap: 'Ajustes' },
+    { t: 'Tu plan y su uso', p: ['Más abajo, **Plan y uso** muestra tu plan y cuántas **sedes**, **empleados** y **clientes** llevas frente al máximo. Si llegas al límite no podrás dar de alta más hasta cambiar de plan.', 'Para **cambiar de plan**, contacta con valeQR.'], img: 'a18-ajustes-plan', ancho: true, cap: 'Plan y uso' },
+
+    { capitulo: 'Tu seguridad' },
+    { t: 'Verificación en dos pasos', p: ['En **Mi cuenta** → **Activar verificación en dos pasos** conectas una aplicación de autenticación del móvil. Al terminar te daremos unos **códigos de recuperación**: guárdalos en un lugar seguro, porque sirven para entrar si pierdes el móvil y no se vuelven a mostrar.'], img: 'a19-verificacion-dos-pasos', ancho: true, cap: 'Verificación en dos pasos' },
+    { t: 'Lo que no puedes hacer', sinNumero: true, ul: ['**Revertir un canje**: un canje confirmado solo lo puede corregir el equipo de valeQR. Si hay un error, escríbeles indicando el código del ticket.', '**Crear o eliminar negocios** y **cambiar de plan**: lo hace valeQR.', 'Ver datos de otros negocios: cada negocio solo ve lo suyo.'] },
+    { t: 'Consejos', sinNumero: true, ul: ['Revisa **Mensajes** a diario: un cliente que recibe respuesta rápida es un cliente tranquilo.', 'Da de baja o suspende a los empleados que dejan el negocio el mismo día.', 'Comprueba de vez en cuando en **Miembros** que cada persona tiene el rol que debe: los empleados solo necesitan el rol **Empleado**.', 'No compartas tu contraseña con nadie, ni siquiera con tu equipo: crea para cada persona su propia cuenta.'] },
+  ],
+};
