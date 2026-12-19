@@ -2,3 +2,7 @@
 *.swp
 # Notas locales, nunca se suben
 /local/
+
+# Capturas generadas (se regeneran con capturar.cjs)
+/guias/capturas/
+/guias/.tmp-*

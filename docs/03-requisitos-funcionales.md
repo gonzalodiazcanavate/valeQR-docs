@@ -136,6 +136,7 @@ Los IDs son estables. Rol mínimo entre paréntesis: C=client, E=employee, A=org
 | RF-PLT-03 | [RETIRADO, ADR-018] Enlaces profundos a la app nativa: los enlaces de invitación se abren en el navegador | — | — |
 | RF-PLT-04 | Comprobación de versión mínima soportada del cliente (`426`); la pantalla de actualización forzada era de T91 (aplazada: en la web basta recargar; el service worker avisa de nueva versión, T95) | — | S |
 | RF-PLT-05 | Interfaz en español; estructura i18n lista para más idiomas | — | M |
+| RF-PLT-06 | Guías de uso en PDF (cliente, empleado, administrador del negocio) descargables desde la web solo por quien tiene ese rol o superior; la del administrador de plataforma es privada y no se sirve | C, E, A | S |
 
 ## AUD — Auditoría
 
