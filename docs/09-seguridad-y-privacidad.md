@@ -87,7 +87,7 @@
 | Brechas | Procedimiento de notificación a la AEPD en 72 h y a organizaciones sin demora |
 | Retención | Ver [modelo](05-modelo-de-dominio.md#borrado-y-retención-rgpd). Purga diaria en el worker de sesiones, claves de idempotencia, tokens e invitaciones vencidos (T112); `audit_log` sin purgar hasta fijar su plazo (D102); organizaciones cerradas: exportación por la plataforma y purga a los 5 años (T113, D119) |
 | Cookies | Solo cookies técnicas estrictamente necesarias; sin analítica de terceros ni seguimiento. Sin banner de consentimiento necesario; sí aviso informativo |
-| Documentos legales | Borradores en [legal/](../legal/) redactados por el agente; revisión posterior por asesor legal antes de operar con datos reales. Aceptación versionada en el primer acceso (RF-AUTH-10) |
+| Documentos legales | Borradores en [legal/](../legal/) redactados por el agente; revisión posterior por asesor legal antes de operar con datos reales. Aceptación versionada en el primer acceso (RF-AUTH-10). La web los publica sin sesión en `/legal/*` marcados como borrador (T108, D126) |
 
 ## 5. Respuesta a incidentes (resumen)
 

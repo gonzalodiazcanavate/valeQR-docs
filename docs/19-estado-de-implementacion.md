@@ -79,10 +79,10 @@ El trabajo pendiente está desglosado en tareas en la [guía de implementación]
 | Área | Pendiente |
 |---|---|
 | API | CI (T120); fase 3: completa |
-| App | Pantallas de T115, búsqueda de organizaciones (T99), páginas legales (T108), CI (T121); fase 3: completa; sin app nativa (T88–T94 aplazadas, ADR-018); i18n completa |
+| App | Pantallas de T115, búsqueda de organizaciones (T99), CI (T121); fase 3: completa; sin app nativa (T88–T94 aplazadas, ADR-018); i18n completa |
 | Infra | Desplegados en el VPS sin dominio (2026-12-18, D123): producción y staging (API, worker, PostgreSQL, Caddy por IP), web, cron de `host-check` y `backup`. Dominio, DNS y TLS hechos (D125). Falta la automatización de T70 (workflow en `main` y `DEPLOY_*`), automatización (T71, con T121), monitorización (T74: otra máquina, dominio `push.`, SMTP, Sentry), restauración de prueba de la copia y variables que faltan en Compose (T109); sin app links (T92 aplazada) |
 | Manual | Cámara, impresión y MFA en navegadores móviles reales, PWA instalada y push real (T122, 🔄: verificado en Chrome de escritorio con api, worker y app locales el 2026-12-18: T104, T105, T107, T115, T126, emisión y canje; pasos exactos en la ficha de T122) |
-| Legal | Completar marcadores `[TITULAR]`, `[NIF]`... y revisión por asesor |
+| Legal | Páginas públicas `/legal/*` con los borradores y banner (T108, D126). Falta: completar marcadores `[TITULAR]`, `[NIF]`... (N1), revisión por asesor, `pnpm legal:sync` en la app y retirar el banner |
 
 ## Pasos manuales para el responsable (una sola vez)
 

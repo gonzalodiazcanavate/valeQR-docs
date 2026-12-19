@@ -1171,6 +1171,7 @@ Añadidas el 2026-12-14 al contrastar el tablero con el código, los requisitos 
 
 #### T108 — App: páginas de términos y privacidad
 
+> **✅ Hecha (2026-12-19, D126)**: rutas `/legal/terms`, `/legal/privacy` y `/legal/notice` con los borradores de `legal/` y banner «BORRADOR, sin revisión legal»; el texto final y N1 siguen siendo un paso manual del usuario. Se actualiza con `pnpm legal:sync` (`valeQR-app/docs/legal.md`).
 > **Necesita decisión del usuario antes de implementar**: qué texto se publica y dónde (N1: datos del titular; los documentos de `legal/` son borradores sin revisar). Recomendación: páginas en la web con los borradores marcados como tales en staging, y no operar con datos reales hasta la revisión.
 
 - **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/paginas-legales`
