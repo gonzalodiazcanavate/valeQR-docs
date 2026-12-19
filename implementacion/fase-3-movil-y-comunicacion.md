@@ -1,4 +1,4 @@
-# Fase 3 — Comunicación y web móvil (T75–T95, T123, T124)
+# Fase 3 — Comunicación y web móvil (T75–T95, T123, T124, T127)
 
 Objetivo: notificaciones (in-app, SSE, email, Web Push), mensajería, perfil y borrado de cuenta, y la web instalable como PWA. **valeQR es solo web** ([ADR-018](../docs/16-decisiones-adr.md)): no hay app nativa (Capacitor, Android/iOS, tiendas) ni Firebase/FCM/APNs; las tareas T88–T94 quedan aplazadas. Salida: flujo completo en navegadores móviles reales (Chrome/Android y Safari/iOS, instalada como PWA). Proceso general en [README.md](README.md); reglas comunes de API y app al principio de [fase-2-nucleo.md](fase-2-nucleo.md).
 
@@ -234,6 +234,20 @@ Orden recomendado del resto de la fase: T81 → T82 → T83 → T84 → T85–T8
 **Changelog**: `Añadido — Notificaciones push en la web (T124, RF-NTF-02).`
 
 > **✅ Hecha** (2026-12-17). Ver `app/docs/push.md`. Probada en Chromium (Playwright) con API, worker y web locales contra el servicio push de Google: entrega, baja al cerrar sesión, cambio de cuenta y rotación de la clave. **Falta** la verificación manual en Chrome de escritorio y Android con un toque real sobre el aviso (el clic se simuló) e iOS instalada (T122). Decisiones en D114.
+
+### T127 — App: instalación guiada de la PWA
+
+- **Repo**: `valeQR-app` · **Rama**: `v‹ver›/feat/instalar-pwa`
+- **Depende de**: T95
+- **Requisitos**: RF-PLT-01
+
+**Alcance**
+- Sí: marca visible «valeQR» (manifiesto, `index.html`, textos, logo, título de las notificaciones); `platform/install` (evento `beforeinstallprompt` capturado antes de montar React, `appinstalled`, detección de modo instalado e iOS Safari, descarte recordado 30 días en `localStorage`); aviso `InstallBanner` solo en móvil (botón «Instalar» en Chromium, pasos de «Añadir a pantalla de inicio» en Safari de iOS); página pública `/instalar` con QR de su dirección para compartir o imprimir, exenta de la guardia de términos, y enlace en el pie de acceso.
+- No: APK/TWA o Google Play, apps nativas con Capacitor (T88–T94, aplazadas por [ADR-018](../docs/16-decisiones-adr.md)), CI/CD, cambios en `api` o `infra`. Los textos legales siguen con «AutoQR» hasta su revisión (D126).
+**Verificación manual**: instalar en un Android y en un iPhone reales (icono, arranque a pantalla completa, atajos y push) — pasos en T122.
+**Changelog**: `Añadido — Instalación guiada de la PWA (T127, RF-PLT-01).`
+
+> **✅ Hecha** (2026-12-19). Ver `app/docs/pwa.md` y [D127](../docs/17-riesgos-y-preguntas-abiertas.md). Probada con tests y en Chrome de escritorio sobre staging (manifiesto, `/instalar` con QR y `beforeinstallprompt`); **no en un móvil real** (T122).
 
 ---
 

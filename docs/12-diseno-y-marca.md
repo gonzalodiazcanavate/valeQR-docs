@@ -1,6 +1,6 @@
 # 12 — Diseño y marca
 
-> Nombre del producto: **AutoQR** (dominio previsto `autoqr.com`). Cambiarlo solo requiere actualizar este documento, `assets/` y la configuración de la app.
+> Nombre del producto: **valeQR** (dominio `valeqr.es`; antes «AutoQR», cambio visible en la web en T127; los borradores legales de `legal/` conservan el nombre antiguo hasta su revisión). Cambiarlo solo requiere actualizar este documento, `assets/` y la configuración de la app.
 
 ## Principios de diseño
 
@@ -19,7 +19,7 @@
 - Archivos: [assets/logo.svg](../assets/logo.svg) (horizontal con texto), [assets/logo-mark.svg](../assets/logo-mark.svg) (solo símbolo, para icono de app, favicon y avatar).
 - Zona de respeto: ½ de la altura del símbolo alrededor. Tamaño mínimo del símbolo: 24 px.
 - No deformar, no cambiar colores fuera de la paleta, no añadir sombras.
-- Iconos de la PWA (192/512, *maskable* y `apple-touch-icon`) generados del símbolo en `valeQR-app/public/icons/` (T95); en *maskable* y `apple-touch-icon` va invertido sobre fondo `brand-600`. Favicon: el propio SVG.
+- Iconos de la PWA (192/512, *maskable* y `apple-touch-icon`) generados del símbolo en `valeQR-app/public/icons/` (T95); en *maskable* y `apple-touch-icon` va invertido sobre fondo `brand-600`. Favicon: el propio SVG. Instalación: aviso «Instalar» y página pública `/instalar` con QR (T127, D127).
 - Pendiente de producción: imagen social.
 
 ### Paleta
