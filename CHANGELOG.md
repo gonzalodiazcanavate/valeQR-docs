@@ -4,6 +4,8 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-21
+
 ### Añadido
 - «Recuérdame» en el login: duración de sesión de 1 o 30 días (D129); actualizados API, seguridad, cookies y la guía de cliente.
 
