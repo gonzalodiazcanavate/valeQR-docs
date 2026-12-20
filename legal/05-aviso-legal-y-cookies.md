@@ -19,8 +19,8 @@ AutoQR utiliza **únicamente cookies técnicas estrictamente necesarias**, que n
 
 | Cookie | Finalidad | Duración | Tipo |
 |---|---|---|---|
-| Sesión (`__Host-session`) | Mantener tu sesión iniciada | Hasta cerrar sesión o caducidad (máx. 90 días) | Propia, técnica |
-| Protección CSRF | Evitar peticiones falsificadas | Sesión | Propia, técnica |
+| Sesión (`autoqr_session`) | Mantener tu sesión iniciada | 1 día, o 30 días si marcas «Recuérdame»; se borra al cerrar sesión | Propia, técnica |
+| Protección CSRF (`autoqr_csrf`) | Evitar peticiones falsificadas | La misma que la de sesión | Propia, técnica |
 
 No se usan cookies de analítica, publicidad ni seguimiento, ni se cargan recursos (fuentes, scripts) de terceros. Si en el futuro se añadiera alguna, se pedirá consentimiento previo y se actualizará esta política.
 
