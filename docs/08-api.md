@@ -28,9 +28,9 @@ Los esquemas Zod (roles, estados, errores de dominio, planes, paginación, forma
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/v1/auth/login` | Email + contraseña. Con MFA activo no abre sesión: responde 200 `{ mfa_required: true, mfa_token }` (5 min, un solo uso) |
+| POST | `/v1/auth/login` | Email + contraseña y `remember?` («Recuérdame»: sesión de 30 días; sin él, 1 día). Con MFA activo no abre sesión: responde 200 `{ mfa_required: true, mfa_token }` (5 min, un solo uso) |
 | POST | `/v1/auth/logout` | Cierra la sesión actual |
-| POST | `/v1/auth/mfa/verify` | Segundo factor del login: `{ mfa_token, code }` (`code` = TOTP de 6 dígitos o código de recuperación de un solo uso) → crea la sesión (`AUTH_TOKEN_INVALID` 410 / `AUTH_MFA_INVALID` 401). Los códigos erróneos cuentan para el bloqueo por cuenta; bloqueada → `AUTH_TOKEN_INVALID` |
+| POST | `/v1/auth/mfa/verify` | Segundo factor del login: `{ mfa_token, code, remember? }` (`remember` como en `login`: aquí es donde se crea la sesión) (`code` = TOTP de 6 dígitos o código de recuperación de un solo uso) → crea la sesión (`AUTH_TOKEN_INVALID` 410 / `AUTH_MFA_INVALID` 401). Los códigos erróneos cuentan para el bloqueo por cuenta; bloqueada → `AUTH_TOKEN_INVALID` |
 | POST | `/v1/auth/mfa/enroll` · `/confirm` | Alta TOTP (requieren sesión): `enroll` devuelve `{ otpauth_url, secret }`; `confirm` `{ code }` la activa y responde 200 `{ recovery_codes }` (10 códigos de un solo uso, solo se ven esta vez) |
 | POST | `/v1/auth/mfa/recovery-codes` | Regenera los códigos de recuperación (requiere sesión): `{ code }` TOTP actual → 200 `{ recovery_codes }`; los anteriores dejan de valer (T110) |
 | POST | `/v1/auth/mfa/disable` | Desactiva MFA (requiere sesión): `{ password, code }` (TOTP o de recuperación) → 204. `platform_admin` → `FORBIDDEN_ROLE` 403; sin MFA activo → `VALIDATION_ERROR` 422; los fallos cuentan para el bloqueo por cuenta (T110) |

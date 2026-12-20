@@ -4,7 +4,7 @@
 
 Foto del avance al **cierre de la Fase 1** ([roadmap](15-roadmap.md)): tareas T00–T23 de la [guía](../implementacion/README.md#7-tablero-de-estado) fusionadas, 2026-12-12. Actualizar al fusionar cambios relevantes en cualquier repo.
 
-Sin tarea a propósito: identificadores UUID v7 (08 lo dice; las tablas usan UUID v4), `/v1/openapi.json` (descrito en 08, no existe), caducidad de sesiones de 09 (D5) y los requisitos de prioridad S o C salvo RF-STAT-07 (fase 5 del [roadmap](15-roadmap.md)).
+Sin tarea a propósito: identificadores UUID v7 (08 lo dice; las tablas usan UUID v4), `/v1/openapi.json` (descrito en 08, no existe), caducidad por inactividad de las sesiones (D5) y los requisitos de prioridad S o C salvo RF-STAT-07 (fase 5 del [roadmap](15-roadmap.md)).
 
 ## Repositorios
 
