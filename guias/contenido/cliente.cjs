@@ -10,7 +10,7 @@ module.exports = {
   pasos: [
     { capitulo: 'Empezar' },
     { t: 'Recibe tu invitación y crea tu cuenta', p: ['Tu negocio te invitará por correo electrónico. Abre el mensaje, pulsa el enlace, elige una contraseña y acepta los términos. Si ya tenías cuenta en valeQR, entrarás directamente.', 'Si no te llega el correo, mira en la carpeta de «no deseado» y, si sigue sin aparecer, pide a tu negocio que te lo vuelva a enviar.'] },
-    { t: 'Entra en valeQR', p: ['Escribe tu **correo electrónico** y tu **contraseña** y pulsa **Entrar**.', 'Si no recuerdas la contraseña, pulsa **¿Has olvidado tu contraseña?** y te enviaremos un enlace para crear otra.'], img: 'c01-entrar', cap: 'Pantalla de entrada' },
+    { t: 'Entra en valeQR', p: ['Escribe tu **correo electrónico** y tu **contraseña** y pulsa **Entrar**.', 'Si es tu móvil o tu ordenador, marca **Recuérdame** para seguir dentro durante 30 días. Si no la marcas, tendrás que volver a entrar al día siguiente. No la marques en un equipo compartido.', 'Si no recuerdas la contraseña, pulsa **¿Has olvidado tu contraseña?** y te enviaremos un enlace para crear otra.'], img: 'c01-entrar', cap: 'Pantalla de entrada' },
     { t: 'Instala valeQR en tu móvil (opcional)', p: ['Así tendrás un icono en la pantalla de inicio, como cualquier app, y recibirás avisos.'], ul: ['**Android:** abre el menú del navegador (⋮) y elige **Instalar aplicación** o **Añadir a pantalla de inicio**.', '**iPhone o iPad:** abre valeQR con **Safari**, pulsa **Compartir**, elige **Añadir a pantalla de inicio** y pulsa **Añadir**.'], consejo: 'En la pantalla de entrada también encontrarás el enlace **Instalar la app** con los pasos.' },
 
     { capitulo: 'Tus tickets' },
