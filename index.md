@@ -36,6 +36,7 @@ Punto de entrada. Cada fila indica qué funcionalidad/tema cubre cada documento.
 | Riesgos y preguntas abiertas (**leer primero**) | [docs/17-riesgos-y-preguntas-abiertas.md](docs/17-riesgos-y-preguntas-abiertas.md) |
 | Glosario | [docs/18-glosario.md](docs/18-glosario.md) |
 | Estado de implementación y pasos manuales pendientes | [docs/19-estado-de-implementacion.md](docs/19-estado-de-implementacion.md) |
+| **Web pública `valeqr.es`**: estrategia de contenido, palabras clave, SEO y arquitectura del sitio estático (`valeQR-public`) | [docs/20-web-publica.md](docs/20-web-publica.md) |
 | Guías de usuario en PDF (cliente, empleado, administrador): generador, contenido y cómo regenerarlas | [guias/README.md](guias/README.md) |
 | **Guía de implementación paso a paso**: ciclo por tarea, ramas, changelog, prompt para agentes y tablero de tareas T00–T124 | [implementacion/README.md](implementacion/README.md) |
 

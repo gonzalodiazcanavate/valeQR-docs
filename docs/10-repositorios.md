@@ -13,9 +13,10 @@ Cuenta en GitHub: `gonzalodiazcanavate`. Todos los repos son **privados** y se a
 | `valeQR-docs` | `git@github.com:gonzalodiazcanavate/valeQR-docs.git` | Esta documentación: producto, requisitos, arquitectura, plantillas de agentes/skills, marca, borradores legales | Markdown, Mermaid, SVG |
 | `valeQR-api` | `git@github.com:gonzalodiazcanavate/valeQR-api.git` | Backend: API Fastify, worker pg-boss, migraciones, tests y esquemas Zod de la API (`src/contract/`) | Node.js, Fastify, Drizzle, PostgreSQL |
 | `valeQR-app` | `git@github.com:gonzalodiazcanavate/valeQR-app.git` | Cliente único: SPA web (PWA, también en el móvil); copia de los esquemas de la API (`src/contract/`) | React, Vite, Tailwind |
+| `valeQR-public` | `git@github.com:gonzalodiazcanavate/valeQR-public.git` | Web pública estática de `valeqr.es`: presentación del producto y SEO ([20](20-web-publica.md), [ADR-019](16-decisiones-adr.md)) | Astro 7, Tailwind CSS 4 |
 | `valeQR-infra` | `git@github.com:gonzalodiazcanavate/valeQR-infra.git` | Docker Compose, Caddy, scripts de despliegue y backup, runbooks, monitorización | Docker, Bash, YAML, sops/age |
 
-> Los nombres de repo conservan el prefijo `valeQR`; el producto se llama **AutoQR**.
+> Los nombres de repo conservan el prefijo `valeQR`; el producto se llama **valeQR** (antes «AutoQR»).
 
 > **Esquemas de la API**: el repo `valeQR-contract` fue retirado ([ADR-017](16-decisiones-adr.md)). `api` y `app` llevan cada uno sus esquemas Zod en `src/contract/` (ficheros idénticos; el cambio se hace en `api` y se replica en `app`). No hay paquete, tags ni deploy key; la CI no necesita acceso a otro repo.
 
@@ -25,6 +26,7 @@ flowchart LR
     api -- esquemas src/contract copiados --> app
     api -- imagen Docker --> infra
     app -- build estático --> infra
+    public[valeQR-public] -- build estático --> infra
 ```
 
 > Alternativa considerada: monorepo (pnpm workspaces) con `api` y `app`. Es más simple para cambios transversales (un único PR). **Decisión**: se mantiene multi-repo, ya creado, con los esquemas duplicados en `src/contract/` ([ADR-009](16-decisiones-adr.md), [ADR-017](16-decisiones-adr.md)); **si la deriva entre copias resulta costosa, migrar a monorepo es la primera optimización**.
@@ -69,6 +71,22 @@ scripts/{deploy,backup,restore-test}
 secrets/              # cifrados con sops
 ```
 
+### `valeQR-public`
+```
+AGENTS.md
+docs/index.md       # contexto: seo, contenido, despliegue
+src/
+  layouts/Base.astro
+  components/       # Seo, Header, Footer, JsonLd, Faq, PlanTable, Shot
+  pages/            # una por URL (ver docs/20-web-publica.md)
+  content/          # textos largos y legales en Markdown
+  data/             # site.ts (constantes), plans.ts, faq.ts
+  styles/global.css # tokens de marca (@theme)
+public/             # favicon, robots.txt, fuentes
+scripts/check-dist.mjs
+```
+Versiona por separado desde `v0.1.0` (ramas `v0.1.0/release` y `snapshot` creadas desde `main`). Se despliega solo desde tag.
+
 ## Flujo de ramas y versiones
 
 Detalle operativo y ciclo por tarea en la [guía de implementación](../implementacion/README.md#2-ramas-y-versiones) (ADR-016).
@@ -80,7 +98,7 @@ Detalle operativo y ciclo por tarea en la [guía de implementación](../implemen
 | `v‹ver›/feat/‹titulo›` · `v‹ver›/fix/‹titulo›` · `v‹ver›/refactor/‹titulo›` | Una por tarea, creada desde `v‹ver›/release` por el agente |
 | `main` | Histórico de versiones cerradas |
 
-- `‹ver›` es la versión en curso de la línea de releases (hoy `0.1.0`), común a los cuatro repos; no sube por tarea.
+- `‹ver›` es la versión en curso de la línea de releases (cada repo versiona por separado y solo crea rama de versión si cambia en ella; `valeQR-public` empieza en `0.1.0`); no sube por tarea.
 - Con las comprobaciones en verde y el OK del responsable a la verificación manual, el **agente** fusiona la rama de tarea en `release` y en `snapshot` en local y hace `git push` ([procedimiento](../implementacion/README.md#21-merge-y-push-al-terminar-una-tarea-lo-hace-el-agente)). No toca `main`, no crea tags y nunca fuerza el push.
 - Cada repo tiene `CHANGELOG.md` (Keep a Changelog); cada tarea añade su entrada en `[Unreleased]`.
 - Commits convencionales (`feat:`, `fix:`, `docs:`, `refactor:`), versionado semántico por repo.

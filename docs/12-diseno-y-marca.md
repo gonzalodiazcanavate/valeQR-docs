@@ -20,7 +20,7 @@
 - Zona de respeto: ½ de la altura del símbolo alrededor. Tamaño mínimo del símbolo: 24 px.
 - No deformar, no cambiar colores fuera de la paleta, no añadir sombras.
 - Iconos de la PWA (192/512, *maskable* y `apple-touch-icon`) generados del símbolo en `valeQR-app/public/icons/` (T95); en *maskable* y `apple-touch-icon` va invertido sobre fondo `brand-600`. Favicon: el propio SVG. Instalación (muy visible, la acción principal en móvil): tarjeta en el acceso y en el inicio, botón «Instalar app» en la cabecera y el menú de perfil, barra inferior de color de marca y diálogo con los pasos de iOS; página pública `/instalar` con QR (T127, T128, D127, D128).
-- Pendiente de producción: imagen social.
+- Imagen social (1200×630) para la web pública: se genera en build a partir del logo y la paleta ([20](20-web-publica.md), T132). Pendiente de producción hasta entonces.
 
 ### Paleta
 

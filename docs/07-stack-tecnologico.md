@@ -15,6 +15,7 @@ Criterios: ligero, eficiente, sencillo, escalable, un único lenguaje (TypeScrip
 | Colas / jobs | **pg-boss** (sobre PostgreSQL) | Redis+BullMQ: servicio extra innecesario hoy |
 | Auth | Sesiones opacas en BD + argon2id + TOTP (`otplib`) + WebAuthn (`@simplewebauthn`) en fase S | JWT: difícil de revocar; Auth0/Clerk: coste y dependencia |
 | Frontend | **React + Vite + TypeScript** | Next.js: SSR innecesario para una app autenticada |
+| Web pública (`valeqr.es`) | **Astro 7** (salida estática, sin JS por defecto) + **Tailwind CSS 4** + `@astrojs/sitemap` ([20](20-web-publica.md), [ADR-019](16-decisiones-adr.md)) | Next.js/SSR: servidor innecesario; añadir páginas a la SPA: HTML sin renderizar, mal SEO y tamaño de la app; WordPress: superficie de ataque y mantenimiento |
 | Routing / datos | TanStack Router + TanStack Query | — |
 | UI | **Tailwind CSS** + componentes **shadcn/ui** (Radix) | Material UI (pesado) |
 | Gráficas | **Recharts** (o uPlot si hay series grandes) | — |
