@@ -15,7 +15,7 @@ Dominios (`valeqr.es`, registrado en DonDominio el 2026-12-18 con DNS en Cloudfl
 | `app.valeqr.es` | Web SPA, y la API bajo `/v1` (mismo origen) |
 | `api.valeqr.es` | API para la app móvil y la monitorización |
 | `staging.valeqr.es` / `api.staging.valeqr.es` | Staging: web (con `/v1`) y API |
-| `valeqr.es` (y `www.valeqr.es` → 301 al apex) | **Web pública estática** (`valeQR-public`, [20](20-web-publica.md)): presentación, SEO, contacto y textos legales. Caddy la sirve desde `/srv/site/current` (symlink atómico), con 404 real y su propia CSP; despliegue por script desde un tag (T135). Los registros DNS del apex y `www` **aún no se crean** |
+| `valeqr.es` (y `www.valeqr.es` → 301 al apex) | **Web pública estática** (`valeQR-public`, [20](20-web-publica.md)): presentación, SEO, contacto y textos legales. Caddy la sirve desde `/srv/site/current` (symlink atómico), con 404 real y su propia CSP; despliegue por script desde un tag (T135). Variables `SITE_DOMAIN` (inactivo por defecto) y `SITE_ROOT`; `scripts/site-release.sh` y `site-deploy.sh` (hechos en T135). Los registros DNS del apex y `www` **aún no se crean** |
 | `status.valeqr.es` | Página de estado (opcional) |
 
 Variables de correo (en `compose/.env`, plantillas `*.env.example`): `SMTP_URL` (vacío = no se envía), `EMAIL_FROM` y `APP_PUBLIC_URL` (base de los enlaces de los emails). **Desarrollo**: `compose/dev.yml` incluye **Mailpit** (SMTP `smtp://127.0.0.1:1025`, bandeja web en `http://localhost:8025`), que no entrega nada fuera de la máquina. El proveedor real de email sigue sin decidir (N3).
@@ -34,7 +34,7 @@ DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esenc
 
 | Servicio | Imagen | Notas |
 |---|---|---|
-| `caddy` | `caddy:2` | Proyecto Compose propio (`compose/edge/`), común a producción y staging y único con puertos: TLS automático, HTTP/3, sirve las SPA, proxy de `/v1` y de los dominios de la API, cabeceras de seguridad. El límite de peticiones lo aplica la API |
+| `caddy` | `caddy:2` | Proyecto Compose propio (`compose/edge/`), común a producción y staging y único con puertos: TLS automático, HTTP/3, sirve las SPA y el sitio público, proxy de `/v1` y de los dominios de la API, cabeceras de seguridad. El límite de peticiones lo aplica la API |
 | `api` | `ghcr.io/gonzalodiazcanavate/valeqr-api:<tag>` | Usuario no root, healthcheck `/readyz`, límite de memoria |
 | `worker` | misma imagen que `api`, comando `node dist/worker.js` | Jobs (pg-boss): emails ya implementados; push, caducidad y limpieza, pendientes. Sin puertos ni healthcheck HTTP (`deploy.sh` comprueba que siga `running`); `stop_grace_period: 40s`; mismo endurecimiento que la API, 384 MB |
 | `migrate` (perfil `tools`) | misma imagen, `node dist/db/migrate-cli.js` | Migraciones SQL y esquema `pgboss`; se ejecuta antes de levantar `api` y `worker` |
@@ -62,6 +62,7 @@ flowchart LR
 ```
 
 - **API**: imagen a GHCR con tag inmutable (SHA y semver). `deploy.sh` descarga `api`, `worker`, `migrate` y `caddy`, ejecuta las migraciones **antes** de levantar la nueva versión (job `migrate` una sola vez), arranca después `api` y `worker` (nunca antes de migrar) y comprueba que la API esté `healthy` y el worker `running`; las migraciones deben ser compatibles hacia atrás (patrón expand/contract) para permitir rollback.
+- **Sitio público** (`valeQR-public`): build estático desde un tag `v‹ver›` con `scripts/site-release.sh` (`npm ci`, `check-dist`) y `site-deploy.sh` (symlink atómico, 5 versiones); solo producción y a mano (T135; ver `valeQR-infra/docs/deploy.md#sitio-público`). La SPA de `app.valeqr.es` lleva `X-Robots-Tag: noindex, nofollow` (N9), no en `/v1/*`.
 - **Web**: build estático servido por Caddy desde un volumen; despliegue atómico (carpeta versionada + symlink). Hoy se lanza a mano con `scripts/web-release.sh` o `deploy-web.yml` (T71; ver `valeQR-infra/docs/deploy.md`).
 - **Rollback**: re-desplegar el tag anterior; si hubo migración, solo con migraciones expand/contract. Procedimiento en runbook.
 - **Móvil**: no hay app nativa ([ADR-018](16-decisiones-adr.md)); la PWA se despliega con la web. Web Push: claves VAPID (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`) en el `.env` de cada entorno (la privada es secreto sops y solo la recibe el worker; la pública, también la API); rotarlas invalida las suscripciones.
