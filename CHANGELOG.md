@@ -4,6 +4,8 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
 ### Añadido
 - D130: pantalla «Inicio» como entrada de los tres roles en la organización (sustituye las entradas de D29).
 
