@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - Estrategia de la web pública `valeqr.es` ([20](docs/20-web-publica.md), ADR-019, D131, N7–N11): palabras clave como hipótesis, mapa de URLs, SEO técnico, arquitectura y puesta en producción; tareas T129–T137 en `implementacion/fase-web-publica.md` y nuevo repo `valeQR-public` en `docs/10-repositorios.md`.
 
 ### Cambiado
+- Estado de `valeQR-public` en [19](docs/19-estado-de-implementacion.md) y [20](docs/20-web-publica.md): T129–T136 hechas (verificación de calidad con el Caddy real, Lighthouse 100 en las indexables); falta T137 (manual).
 - Versión en curso `v1.1.1` en app y docs: `v1.1.0` (pantalla «Inicio», D130) cerrada y etiquetada el 2026-12-21.
 
 ## [1.1.0] - 2026-12-21
