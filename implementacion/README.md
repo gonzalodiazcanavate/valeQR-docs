@@ -336,7 +336,7 @@ La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, ac
 
 | ID | Repo | Tarea | Depende de | Estado |
 |---|---|---|---|---|
-| T129 | public | Base del sitio: Tailwind, layout, SEO base y documentación del repo | — | ⬜ |
+| T129 | public | Base del sitio: Tailwind, layout, SEO base y documentación del repo | — | ✅ |
 | T130 | public | Inicio | T129 | ⬜ |
 | T131 | public | Páginas de contenido (autoescuelas, funcionalidades, cómo funciona, seguridad, planes, FAQ, contacto) | T130 | ⬜ |
 | T132 | public | Capturas del producto e imagen social | T131 | ⬜ |
