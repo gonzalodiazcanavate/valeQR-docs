@@ -43,6 +43,10 @@ Las tareas T00–T23 de la [guía](../implementacion/README.md#7-tablero-de-esta
 - Piloto con la autoescuela: migración de vales existentes, formación, soporte.
 - Salida: objetivos OB-01..OB-04 medidos durante el piloto.
 
+## Web pública (transversal a las fases)
+
+- Sitio estático `valeqr.es` (`valeQR-public`): presentación, SEO y contacto. Estrategia en [20](20-web-publica.md); tareas T129–T137 en [fase-web-publica](../implementacion/fase-web-publica.md). Debe estar publicada **antes del piloto** (Fase 4) si se quiere captar más organizaciones; los textos legales dependen de N1.
+
 ## Fase 5 — Evolución (backlog priorizable)
 
 | Elemento | Requisito |
