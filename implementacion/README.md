@@ -339,7 +339,7 @@ La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, ac
 | T129 | public | Base del sitio: Tailwind, layout, SEO base y documentación del repo | — | ✅ |
 | T130 | public | Inicio | T129 | ✅ |
 | T131 | public | Páginas de contenido (autoescuelas, funcionalidades, cómo funciona, seguridad, planes, FAQ, contacto) | T130 | ✅ |
-| T132 | public | Capturas del producto e imagen social | T131 | ⬜ |
+| T132 | public | Capturas del producto e imagen social | T131 | ✅ |
 | T133 | public | Páginas legales (borrador, `noindex`) desde `legal/` | T129 | ⬜ |
 | T134 | public | SEO técnico: datos estructurados, sitemap y auditoría de metadatos | T131, T132, T133 | ⬜ |
 | T135 | infra | Servir `valeqr.es` desde Caddy y script de despliegue | T129 | ⬜ |
