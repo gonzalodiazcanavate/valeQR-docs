@@ -26,7 +26,7 @@
 
 | # | Pregunta | Decisión por defecto | Bloqueante |
 |---|---|---|---|
-| N1 | Datos del titular para los documentos legales (nombre o razón social, NIF/CIF, domicilio, email de contacto) | Marcadores `[TITULAR]`, `[NIF]`, `[DOMICILIO]` en los borradores | **Sí, antes del piloto** |
+| N1 | Datos del titular para los documentos legales (nombre o razón social, NIF/CIF, domicilio, email de contacto) | Marcadores `[TITULAR]`, `[NIF]`, `[DOMICILIO]` en los borradores. `valeQR-docs/legal/` y las copias de la app conservan «AutoQR»/`autoqr.com` (pendiente del asesor, D126/D127); la web pública (`valeQR-public`, T133) publica una copia con solo la marca cambiada a valeQR/`valeqr.es` y `noindex` mientras `LEGAL_DRAFT` sea `true` | **Sí, antes del piloto** |
 | N2 | ~~Registrar `autoqr.com` y confirmar `soporte@autoqr.com`~~ **Superada**: el dominio es `valeqr.es` (registrado 2026-12-18, D125); el buzón de soporte pasa a N8 | — | No |
 | N3 | Proveedor concreto de VPS, email transaccional y almacenamiento de backups | Se evaluarán opciones UE de bajo coste al empezar el despliegue. **Estado tras la fase 1**: el código envía por SMTP genérico (`SMTP_URL`, `nodemailer`; Mailpit en desarrollo) y cambiar de proveedor solo exige configurar la URL o implementar `EmailSender`; sigue **abierta** (sin proveedor real no se envía ningún email en staging/producción) | Antes de staging |
 | N4 | ~~¿Cuenta de desarrollador de Apple/Google a nombre de persona física o de empresa?~~ **Obsoleta** ([ADR-018](16-decisiones-adr.md), 2026-12-15): solo web, sin cuentas de tienda | — | No |
