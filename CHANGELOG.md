@@ -4,6 +4,9 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Cambiado
+- Versión en curso `v1.1.1` en app y docs: `v1.1.0` (pantalla «Inicio», D130) cerrada y etiquetada el 2026-12-21.
+
 ## [1.1.0] - 2026-12-21
 
 ### Añadido
