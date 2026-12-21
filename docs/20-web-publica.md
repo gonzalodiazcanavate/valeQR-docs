@@ -3,7 +3,7 @@
 - **Repo**: `valeQR-public` (nuevo; ver [10](10-repositorios.md) y [ADR-019](16-decisiones-adr.md))
 - **Requisitos**: ninguno funcional del producto; apoya RF-PLAT-11 (planes) y RF-PLT-01 (web instalable)
 - **Roles implicados**: visitante anónimo (potencial cliente: negocio con vales/bonos)
-- **Estado**: en desarrollo (T129 hecha el 2026-12-21; resto de T129–T137 pendiente, [fase-web-publica](../implementacion/fase-web-publica.md))
+- **Estado**: en desarrollo (T129 y T130 hechas el 2026-12-21; resto de T129–T137 pendiente, [fase-web-publica](../implementacion/fase-web-publica.md))
 
 ## Propósito
 
@@ -138,3 +138,4 @@ Todo en español, tono directo, B2B. Cada página: un `<h1>`, ≥ 300 palabras �
 |---|---|---|
 | 2026-12-21 | Estrategia inicial (T129–T137) | `v1.1.1/docs/web-publica` |
 | 2026-12-21 | T129 hecha: base del sitio en `valeQR-public` (`v0.1.0/feat/base-sitio`). Matices: etiqueta «FAQ» en el menú; navegación en línea desde 1280 px y menú `<details>` por debajo; `check-dist.mjs` también exige `<title>` ≤ 60 y `description` de 120–155, `og:title`, canónica correcta y 404 `noindex`, y tolera con aviso los enlaces a páginas aún no creadas (lista `PENDING`, que se vacía al cerrar T133); el modo borrador se lee de `LEGAL_DRAFT` en `src/data/site.ts`; `@font-face` propio solo con el subconjunto latin; `npm run verify` encadena las comprobaciones | `v0.1.0/feat/base-sitio` |
+| 2026-12-21 | T130 hecha: Inicio (`v0.1.0/feat/inicio`). Matices: `src/data/plans.ts` es copia de `plans.ts` de la API **sin zod** (más etiquetas y `formatPrice`); `SHOW_PRICES = true` en `site.ts` (con `false` se oculta el precio y el JSON-LD pierde `offers`); h1 «Software de bonos con QR para tu negocio» y `<title>` «Software de bonos con QR para negocios»; JSON-LD `SoftwareApplication` con `offers` por plan solo si `SHOW_PRICES`; FAQ de inicio en `src/data/faq.ts`; Lighthouse móvil 100/100/100/100 | `v0.1.0/feat/inicio` |
