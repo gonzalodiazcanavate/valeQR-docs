@@ -7,6 +7,7 @@ Plan de ejecución de AutoQR en **tareas pequeñas**, cada una pensada para que 
 | 1 — Cierre de cimientos (flujo, worker, email, auth completa) — **✅ completa — 2026-12-12** | [fase-1-cimientos.md](fase-1-cimientos.md) | T00–T23 (incluye T17b) |
 | 2 — Núcleo del producto (organizaciones, tickets, QR, canje, estadísticas, staging) | [fase-2-nucleo.md](fase-2-nucleo.md) | T24–T74 y T96–T122 |
 | 3 — Comunicación y web móvil (notificaciones, SSE, Web Push, mensajería, perfil, PWA; sin app nativa, [ADR-018](../docs/16-decisiones-adr.md)) | [fase-3-movil-y-comunicacion.md](fase-3-movil-y-comunicacion.md) | T75–T95, T123, T124, T127, T128 |
+| Web pública `valeqr.es` (sitio estático Astro, SEO; [ADR-019](../docs/16-decisiones-adr.md), [20](../docs/20-web-publica.md)) | [fase-web-publica.md](fase-web-publica.md) | T129–T137 |
 
 El roadmap de producto está en [docs/15-roadmap.md](../docs/15-roadmap.md) y el flujo de ramas en [docs/10-repositorios.md](../docs/10-repositorios.md#flujo-de-ramas-y-versiones).
 
@@ -48,7 +49,7 @@ Reglas del ciclo:
 | `v‹ver›/refactor/‹titulo›` | Cambio sin funcionalidad nueva (también tareas de mantenimiento: changelog, dependencias, tests) | Agente |
 | `main` | Histórico de versiones cerradas | Solo tú |
 
-- `‹ver›` es la **versión en curso**: la de la rama `v*/release` más alta que exista (hoy `v1.1.1` en app y docs; `v0.1.0`, `v1.0.0` y `v1.0.1` quedaron cerradas y etiquetadas el 2026-12-19, `v1.0.2` y `v1.1.0` el 2026-12-21). Cada repo versiona por separado: solo tienen rama de la versión los que cambian en ella (`v1.1.0` solo tocó app y docs; api e infra siguen en `v1.0.2`/`v1.1.0/release`). No se sube por tarea.
+- `‹ver›` es la **versión en curso**: la de la rama `v*/release` más alta que exista (hoy `v1.1.1` en app y docs y `v0.1.0` en `valeQR-public`; `v0.1.0`, `v1.0.0` y `v1.0.1` quedaron cerradas y etiquetadas el 2026-12-19, `v1.0.2` y `v1.1.0` el 2026-12-21). Cada repo versiona por separado: solo tienen rama de la versión los que cambian en ella (`v1.1.0` solo tocó app y docs; api e infra siguen en `v1.0.2`/`v1.1.0/release`). No se sube por tarea.
 - `‹titulo›` en kebab-case, en español, corto (`recuperar-password`, `sedes-ui`). La ficha propone uno.
 - Para **cerrar una versión** (decisión tuya): fusionar `v‹ver›/release` en `main`, etiquetar `v‹ver›` en los repos de código, mover `[Unreleased]` del CHANGELOG a `[‹ver›]` y crear `v‹ver+1›/release` y `v‹ver+1›/snapshot` desde `main`.
 
@@ -330,6 +331,20 @@ El agente marca la columna **Estado** al fusionar en `release` (⬜ pendiente ·
 | T128 | app | Instalar la app más visible (tarjetas en acceso e inicio, botón de cabecera, menú, barra de marca, diálogo de iOS, descarte 3 días) | T127 | ✅ |
 
 La **Fase 4** (endurecimiento y piloto: revisión de seguridad, carga con k6, accesibilidad, legal; sin tiendas, [ADR-018](../docs/16-decisiones-adr.md)) y la **Fase 5** (backlog) se detallarán en tareas cuando termine la Fase 3, con el mismo formato.
+
+### Web pública — `valeQR-public` (T129–T137; [fase-web-publica](fase-web-publica.md))
+
+| ID | Repo | Tarea | Depende de | Estado |
+|---|---|---|---|---|
+| T129 | public | Base del sitio: Tailwind, layout, SEO base y documentación del repo | — | ⬜ |
+| T130 | public | Inicio | T129 | ⬜ |
+| T131 | public | Páginas de contenido (autoescuelas, funcionalidades, cómo funciona, seguridad, planes, FAQ, contacto) | T130 | ⬜ |
+| T132 | public | Capturas del producto e imagen social | T131 | ⬜ |
+| T133 | public | Páginas legales (borrador, `noindex`) desde `legal/` | T129 | ⬜ |
+| T134 | public | SEO técnico: datos estructurados, sitemap y auditoría de metadatos | T131, T132, T133 | ⬜ |
+| T135 | infra | Servir `valeqr.es` desde Caddy y script de despliegue | T129 | ⬜ |
+| T136 | public | Verificación: Lighthouse, accesibilidad, CSP y móvil | T134, T135 | ⬜ |
+| T137 | manual | Lanzamiento: datos legales, buzón, precios, DNS, despliegue y Search Console | T133, T135, T136, N1, N8, N10 | ⬜ |
 
 ## 8. Formato de una ficha
 

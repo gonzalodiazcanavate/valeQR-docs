@@ -15,7 +15,7 @@ Dominios (`valeqr.es`, registrado en DonDominio el 2026-12-18 con DNS en Cloudfl
 | `app.valeqr.es` | Web SPA, y la API bajo `/v1` (mismo origen) |
 | `api.valeqr.es` | API para la app móvil y la monitorización |
 | `staging.valeqr.es` / `api.staging.valeqr.es` | Staging: web (con `/v1`) y API |
-| `valeqr.es` | Landing mínima y enlaces legales |
+| `valeqr.es` (y `www.valeqr.es` → 301 al apex) | **Web pública estática** (`valeQR-public`, [20](20-web-publica.md)): presentación, SEO, contacto y textos legales. Caddy la sirve desde `/srv/site/current` (symlink atómico), con 404 real y su propia CSP; despliegue por script desde un tag (T135). Los registros DNS del apex y `www` **aún no se crean** |
 | `status.valeqr.es` | Página de estado (opcional) |
 
 Variables de correo (en `compose/.env`, plantillas `*.env.example`): `SMTP_URL` (vacío = no se envía), `EMAIL_FROM` y `APP_PUBLIC_URL` (base de los enlaces de los emails). **Desarrollo**: `compose/dev.yml` incluye **Mailpit** (SMTP `smtp://127.0.0.1:1025`, bandeja web en `http://localhost:8025`), que no entrega nada fuera de la máquina. El proveedor real de email sigue sin decidir (N3).
