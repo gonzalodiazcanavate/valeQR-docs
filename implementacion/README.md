@@ -48,7 +48,7 @@ Reglas del ciclo:
 | `v‹ver›/refactor/‹titulo›` | Cambio sin funcionalidad nueva (también tareas de mantenimiento: changelog, dependencias, tests) | Agente |
 | `main` | Histórico de versiones cerradas | Solo tú |
 
-- `‹ver›` es la **versión en curso**: la de la rama `v*/release` más alta que exista (hoy `v1.1.0`; `v0.1.0`, `v1.0.0` y `v1.0.1` quedaron cerradas y etiquetadas el 2026-12-19 y `v1.0.2` el 2026-12-21). No se sube por tarea.
+- `‹ver›` es la **versión en curso**: la de la rama `v*/release` más alta que exista (hoy `v1.1.1` en app y docs; `v0.1.0`, `v1.0.0` y `v1.0.1` quedaron cerradas y etiquetadas el 2026-12-19, `v1.0.2` y `v1.1.0` el 2026-12-21). Cada repo versiona por separado: solo tienen rama de la versión los que cambian en ella (`v1.1.0` solo tocó app y docs; api e infra siguen en `v1.0.2`/`v1.1.0/release`). No se sube por tarea.
 - `‹titulo›` en kebab-case, en español, corto (`recuperar-password`, `sedes-ui`). La ficha propone uno.
 - Para **cerrar una versión** (decisión tuya): fusionar `v‹ver›/release` en `main`, etiquetar `v‹ver›` en los repos de código, mover `[Unreleased]` del CHANGELOG a `[‹ver›]` y crear `v‹ver+1›/release` y `v‹ver+1›/snapshot` desde `main`.
 
