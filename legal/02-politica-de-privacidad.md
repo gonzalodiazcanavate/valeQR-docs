@@ -14,6 +14,7 @@ AutoQR se usa en un contexto con dos figuras:
 Contacto de privacidad: `[EMAIL_PRIVACIDAD]`.
 
 ## 2. Qué datos tratamos
+- **Formulario de contacto**: nombre, email, motivo y mensaje. Los usamos solo para responderte (consentimiento e interés legítimo); se guardan temporalmente en la cola de envío del servidor y nos llegan por correo.
 - **Cuenta**: nombre, email, contraseña (almacenada cifrada con un algoritmo de hash, nunca en claro), teléfono (opcional), idioma, foto (opcional).
 - **Actividad**: tickets que recibes, canjes (quién, cuándo, en qué sede, qué tipo de QR), mensajes con la Organización.
 - **Técnicos**: dirección IP, tipo de dispositivo y aplicación, sesiones, registros de seguridad, suscripción de notificaciones push de tu navegador (si activas los avisos).
