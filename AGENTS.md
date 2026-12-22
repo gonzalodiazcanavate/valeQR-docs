@@ -2,6 +2,15 @@
 
 Fuente de verdad de la documentación de **AutoQR**: plataforma multi-negocio de gestión de vales/tickets con QR. Este repositorio no contiene código de la aplicación.
 
+## Versionado: cada repositorio va por su cuenta
+
+**No hay versión común de valeQR.** `api`, `app`, `public`, `infra` y `docs` tienen cada uno sus versiones, ramas, tags y `CHANGELOG.md`; la API puede publicar una versión sin que el frontend cambie, y al revés.
+
+- La versión en curso se mira **en el repo que se va a tocar**, nunca se deduce de otro: `git fetch --tags && git branch -r --list 'origin/v*/release' --sort=-v:refname | head -1` (y `git tag --sort=-v:refname | head -1` para la última cerrada).
+- Solo se crean ramas, tags o versiones nuevas en los repos que cambian. No se «alinean» números entre repos.
+- Al hablar de una versión, decir de qué repo es («API 1.0.2», «app 1.1.0»).
+- Regla completa: `valeQR-docs/docs/10-repositorios.md`.
+
 ## Cómo trabajar aquí
 
 1. Lee [index.md](index.md). Busca si lo pedido encaja con un documento existente.
