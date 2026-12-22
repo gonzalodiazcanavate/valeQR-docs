@@ -188,7 +188,7 @@ Reglas comunes:
 - **Repo**: `valeQR-public`, `valeQR-infra` · **Depende de**: T133, T135, T136, N1, N8, N10 resueltas
 
 **Pasos**
-1. Rellenar titular/NIF/domicilio en `legal/` y en los `.md` del sitio; `LEGAL_DRAFT=false`; dirección de contacto que figure en las legales (el contacto de la web ya es el formulario de D132, que necesita `CONTACT_EMAIL_TO` en el VPS); decidir `SHOW_PRICES` (N10).
+1. Legales del sitio: hechas (D133, `LEGAL_DRAFT=false`). Pendiente: `CONTACT_EMAIL_TO` en el VPS para el formulario de contacto (D132) y decidir `SHOW_PRICES` (N10).
 2. Fusionar `v0.1.0/release` en `main`, etiquetar `v0.1.0` y crear las ramas de la versión siguiente.
 3. DNS en Cloudflare (DNS only): `A`/`AAAA` de `valeqr.es` y `www` al VPS; definir `SITE_DOMAIN` y `SITE_ROOT` en el `.env` del edge; `scripts/edge.sh`; `scripts/site-release.sh build prod v0.1.0 …` y `send`.
 4. Search Console: propiedad de dominio con TXT en Cloudflare; enviar `https://valeqr.es/sitemap-index.xml`; Bing Webmaster Tools.
