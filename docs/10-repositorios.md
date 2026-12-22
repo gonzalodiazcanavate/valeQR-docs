@@ -89,6 +89,8 @@ Versiona por separado desde `v0.1.0` (ramas `v0.1.0/release` y `snapshot` creada
 
 ## Flujo de ramas y versiones
 
+**Cada repositorio tiene su propio versionado. No existe una versión común del producto.** La API puede avanzar sin que el frontend se actualice, y al revés: ramas `v‹ver›/*`, tags y `CHANGELOG.md` son de cada repo, solo se crean donde hay cambios y los números no se alinean. La versión en curso de un repo es la de su `origin/v*/release` más alta; no se apunta a mano en los docs (se queda vieja) ni se deduce de otro repo. Los cambios que cruzan repos mantienen la compatibilidad (API primero y compatible hacia atrás), no el número.
+
 Detalle operativo y ciclo por tarea en la [guía de implementación](../implementacion/README.md#2-ramas-y-versiones) (ADR-016).
 
 | Rama | Uso |
