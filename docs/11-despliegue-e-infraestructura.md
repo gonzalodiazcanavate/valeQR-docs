@@ -20,7 +20,7 @@ Dominios (`valeqr.es`, registrado en DonDominio el 2026-12-18 con DNS en Cloudfl
 
 Variables de correo (en `compose/.env`, plantillas `*.env.example`): `SMTP_URL` (vacío = no se envía), `EMAIL_FROM` y `APP_PUBLIC_URL` (base de los enlaces de los emails). **Desarrollo**: `compose/dev.yml` incluye **Mailpit** (SMTP `smtp://127.0.0.1:1025`, bandeja web en `http://localhost:8025`), que no entrega nada fuera de la máquina. El proveedor real de email sigue sin decidir (N3).
 
-DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esencial para la entregabilidad de invitaciones). Buzón de soporte: `soporte@valeqr.es` (puede cambiar; hoy no existe buzón). Estado real (2026-12-18): certificados de Let's Encrypt en `app`, `api`, `staging` y `api.staging`; correo por Brevo con el dominio autenticado (SPF, DKIM, DMARC `p=none`) y remitente `no-reply@valeqr.es`.
+DNS con registros A/AAAA y CAA; SPF, DKIM y DMARC para el correo saliente (esencial para la entregabilidad de invitaciones). Sin buzón en el dominio: los usuarios escriben con el formulario de contacto (D132), que la API envía por Brevo a `CONTACT_EMAIL_TO` (solo en el `.env` del servidor). Estado real (2026-12-18): certificados de Let's Encrypt en `app`, `api`, `staging` y `api.staging`; correo por Brevo con el dominio autenticado (SPF, DKIM, DMARC `p=none`) y remitente `no-reply@valeqr.es`.
 
 ## VPS recomendado
 
