@@ -185,7 +185,7 @@ Reglas comunes:
 
 ### T137 — Lanzamiento (manual del responsable, sin agente)
 
-- **Repo**: `valeQR-public`, `valeQR-infra` · **Depende de**: T133, T135, T136, N1, N8, N10 resueltas
+- **Repo**: `valeQR-public`, `valeQR-infra` · **Depende de**: T133, T135, T136, N10 resuelta
 
 **Pasos**
 1. Legales del sitio: hechas (D133, `LEGAL_DRAFT=false`). Pendiente: `CONTACT_EMAIL_TO` en el VPS para el formulario de contacto (D132) y decidir `SHOW_PRICES` (N10).
