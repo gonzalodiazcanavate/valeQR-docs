@@ -200,6 +200,8 @@ Orden de las guardias en todo `/v1/platform/*`: sesión (401) → `platform_admi
 |---|---|
 | GET | `/healthz` (liveness) · `/readyz` (BD) |
 | GET | `/v1/app-config` (versión mínima y clave pública VAPID: `{ min_app_version, vapid_public_key }`) |
+| POST | `/v1/contact` (pública, D132): `{ name, email, topic, message, website? }` → 204. `topic`: `signup`, `question`, `suggestion`, `complaint`; `website` es un señuelo; 5 envíos por IP y hora y tope diario |
+| POST | `/v1/me/contact` (sesión, D132): `{ topic, message }` → 204; nombre y email salen de la sesión |
 
 ## Códigos de error de dominio (selección)
 

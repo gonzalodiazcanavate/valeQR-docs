@@ -70,7 +70,7 @@ Todo en español, tono directo, B2B. Cada página: un `<h1>`, ≥ 300 palabras �
 | Seguridad | Datos en la UE, cifrado en tránsito, QR firmado y de un solo uso, libro de canjes inmutable con reversión auditada, aislamiento entre organizaciones, MFA, copias de seguridad, sin cookies de seguimiento; enlaza a privacidad. **Sin certificaciones que no existan** (no decir «ISO 27001», «certificado»…) |
 | Planes | Tabla `basic/advanced/professional` leída de una constante (`src/data/plans.ts`) copiada de `src/contract/plans.ts` de la API; texto «cobro fuera de la aplicación» |
 | FAQ | ¿Necesito instalar algo? (PWA, no hay tienda) · ¿Funciona sin internet? (no, [ADR-014](16-decisiones-adr.md)) · ¿Se pueden imprimir? · ¿Quién ve mis datos? · ¿Puedo tener varias sedes? · ¿Caducan? · ¿Cómo doy de alta a mis clientes? · ¿Qué pasa si se pierde un ticket impreso? · ¿Hay app para iPhone/Android? · ¿Cuánto cuesta? |
-| Contacto | Correo (constante `CONTACT_EMAIL`), qué información mandar, sin plazo de respuesta concreto («te responderemos lo antes posible»); sin formulario con terceros |
+| Contacto | Formulario propio contra `POST /v1/contact` en el mismo origen (D132), qué información mandar para el alta, sin plazo de respuesta concreto («te responderemos lo antes posible») |
 
 ### Imágenes y vídeo
 

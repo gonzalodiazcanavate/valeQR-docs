@@ -5,6 +5,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Añadido
+- D132: formulario de contacto en la web pública y la app (resuelve N8); 08, 11, 19, 20 y política de privacidad actualizados.
 - Estrategia de la web pública `valeqr.es` ([20](docs/20-web-publica.md), ADR-019, D131, N7–N11): palabras clave como hipótesis, mapa de URLs, SEO técnico, arquitectura y puesta en producción; tareas T129–T137 en `implementacion/fase-web-publica.md` y nuevo repo `valeQR-public` en `docs/10-repositorios.md`.
 
 ### Cambiado
