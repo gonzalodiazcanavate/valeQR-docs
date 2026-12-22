@@ -116,7 +116,7 @@ Todo en español, tono directo, B2B. Cada página: un `<h1>`, ≥ 300 palabras �
 
 ## Puesta en producción (lo que hace el responsable)
 
-1. Cerrar N1 (titular), N8 (buzón) y N10 (precios) de [17](17-riesgos-y-preguntas-abiertas.md); sustituir marcadores en `src/data/site.ts` y los `.md` legales; quitar `noindex` de las legales.
+1. Decidir N10 (precios) de [17](17-riesgos-y-preguntas-abiertas.md) y tener en producción la API con `/v1/contact` y `CONTACT_EMAIL_TO` (las legales citan el formulario como vía escrita). N1 y N8 están resueltas para la web (D132, D133).
 2. Tag `v0.1.0` en `valeQR-public` y despliegue con el script de T135.
 3. DNS en Cloudflare (DNS only, como el resto): `A`/`AAAA` de `valeqr.es` y `www` al VPS (hoy sin sitio en el apex); recargar Caddy; certificados automáticos. **No se tocan hasta que lo pidas.**
 4. Alta en Search Console (TXT DNS), enviar `sitemap-index.xml`, comprobar cobertura a los 7 días; alta en Bing.
@@ -126,7 +126,7 @@ Todo en español, tono directo, B2B. Cada página: un `<h1>`, ≥ 300 palabras �
 
 | Riesgo | Mitigación |
 |---|---|
-| Publicar textos legales sin titular ni revisión | `noindex` + marcador `[TITULAR]` detectado por `check-dist.mjs` (falla el build de producción si quedan marcadores y no es modo borrador) |
+| Textos legales publicados sin NIF, domicilio, email ni revisión de asesor (D133) | Riesgo asumido por el responsable; revisarlos con un asesor y, si aporta los datos, añadirlos. `check-dist.mjs` sigue fallando si queda algún marcador |
 | Prometer precios o funciones que cambian | Datos en `src/data/plans.ts` replicados de la API; la sección se revisa en cada versión de producto (parte de «docs siempre al día») |
 | Contenido delgado o duplicado entre landings | Mínimo de contenido propio por página y sin páginas de ciudad hasta tener contenido real |
 | Capturas con datos personales | Revisión manual por captura (T132); usar solo datos de demostración |
