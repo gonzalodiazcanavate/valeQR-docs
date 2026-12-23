@@ -1,6 +1,6 @@
 # 12 — Diseño y marca
 
-> Nombre del producto: **valeQR** (dominio `valeqr.es`; antes «AutoQR», cambio visible en la web en T127; los borradores legales de `legal/` conservan el nombre antiguo hasta su revisión). Cambiarlo solo requiere actualizar este documento, `assets/` y la configuración de la app.
+> Nombre del producto: **valeQR** (dominio `valeqr.es`; antes «AutoQR», cambio visible en la web en T127; `legal/` 03 y 04, aún borradores, conservan el nombre antiguo; 01, 02 y 05 ya usan valeQR, D133). Cambiarlo solo requiere actualizar este documento, `assets/` y la configuración de la app.
 
 ## Principios de diseño
 
