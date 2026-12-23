@@ -1,6 +1,6 @@
 # Textos legales — valeQR
 
-> **01, 02 y 05 son los textos publicados** (web y app) desde 2026-12-23 (D133): titular valeQR S.L. y teléfono, sin NIF, domicilio ni email; **no los ha revisado un asesor**. **03 y 04 siguen en borrador** con marcadores `[...]` y no se publican.
+> **01, 02 y 05 son los textos publicados** (web y app) desde 2026-12-23 (D133): titular valeQR S.L. y teléfono, sin NIF, domicilio ni email; **no los ha revisado un asesor**. **03 es la plantilla de contrato lista para rellenar y firmar** con cada organización (sus datos y las firmas van en blanco); no se publica. **04 sigue en borrador** con marcadores `[...]`.
 
 | Documento | Para quién | Archivo |
 |---|---|---|
@@ -10,6 +10,6 @@
 | Registro de actividades de tratamiento (RAT) | Interno | [04-registro-actividades-tratamiento.md](04-registro-actividades-tratamiento.md) |
 | Aviso legal y política de cookies | Sitio web | [05-aviso-legal-y-cookies.md](05-aviso-legal-y-cookies.md) |
 
-Marcadores de 03 y 04: `[TITULAR]`, `[NIF]`, `[DOMICILIO]`, `[EMAIL_PRIVACIDAD]`, `[FECHA]`, `[VERSION]`…
+Marcadores de 04: `[TITULAR]`, `[NIF]`, `[DOMICILIO]`, `[EMAIL_PRIVACIDAD]`, `[FECHA]`, `[VERSION]`…
 
 **Publicación**: web y app se cambian juntas. Editar aquí; en `valeQR-app`, `pnpm legal:sync` (`/legal/terms`, `/legal/privacy`, `/legal/notice`); en `valeQR-public`, llevar el mismo texto a `src/content/legal/`. Si cambian términos o privacidad, subir `TERMS_VERSION`/`PRIVACY_VERSION` al desplegar para que se vuelva a pedir la aceptación.

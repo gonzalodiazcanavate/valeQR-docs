@@ -40,7 +40,7 @@ Punto de entrada. Cada fila indica qué funcionalidad/tema cubre cada documento.
 | Guías de usuario en PDF (cliente, empleado, administrador): generador, contenido y cómo regenerarlas | [guias/README.md](guias/README.md) |
 | **Guía de implementación paso a paso**: ciclo por tarea, ramas, changelog, prompt para agentes y tablero de tareas T00–T124 | [implementacion/README.md](implementacion/README.md) |
 
-## Legal (01, 02 y 05 publicados sin revisión de asesor; 03 y 04 en borrador)
+## Legal (01, 02 y 05 publicados sin revisión de asesor; 03 plantilla para firmar; 04 en borrador)
 
 | Tema | Documento |
 |---|---|

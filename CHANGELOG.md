@@ -8,6 +8,7 @@ Todos los cambios relevantes de este repositorio. Formato: [Keep a Changelog](ht
 - El versionado es independiente por repositorio: regla explícita y sin versiones «en curso» escritas a mano.
 
 ### Añadido
+- D134: contrato de encargo del tratamiento (`legal/03`) como plantilla para firmar, con valeQR S.L. y medidas ajustadas a lo que existe.
 - D133: textos legales 01, 02 y 05 definitivos (valeQR S.L.), iguales a los de la web.
 - D133: web pública con «Casos de uso», legales definitivas (titular valeQR S.L.), teléfono y WhatsApp; 17, 20 y ficha T137 actualizados.
 - D132: formulario de contacto en la web pública y la app (resuelve N8); 08, 11, 19, 20 y política de privacidad actualizados.
