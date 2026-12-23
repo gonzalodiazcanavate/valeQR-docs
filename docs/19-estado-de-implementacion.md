@@ -1,6 +1,6 @@
 # 19 — Estado de implementación
 
-**Web pública (D133, 2026-12-23)**: «Casos de uso» con «Autoescuelas» como submenú, textos legales definitivos (titular valeQR S.L.), teléfono y botón de WhatsApp; en `v0.1.0/release` de `valeQR-public`, **sin desplegar**. Los legales de la app siguen en borrador.
+**Web pública (D133, 2026-12-23)**: «Casos de uso» con «Autoescuelas» como submenú, textos legales definitivos (titular valeQR S.L.), teléfono y botón de WhatsApp; en `v0.1.0/release` de `valeQR-public`, **sin desplegar**. Los legales de la app, igualados a los de la web, están en `v1.1.1/release` de `valeQR-app`, **sin desplegar**; al desplegar, subir `TERMS_VERSION` y `PRIVACY_VERSION`.
 
 **Formulario de contacto (D132, 2026-12-23)**: implementado en API, app, web pública e infra y **desplegado en staging** (API `sha-5dac1f2`, web de `v1.1.1/snapshot`, envío por Brevo comprobado); **falta producción**.
 
