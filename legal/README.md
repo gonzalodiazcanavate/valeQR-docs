@@ -1,6 +1,6 @@
-# Borradores legales — AutoQR
+# Textos legales — valeQR
 
-> **BORRADOR sin validez legal hasta su revisión por un asesor.** Redactados por el agente a partir de la documentación técnica ([09](../docs/09-seguridad-y-privacidad.md)). Los marcadores `[...]` deben completarse (ver pregunta N1 en [17](../docs/17-riesgos-y-preguntas-abiertas.md)).
+> **01, 02 y 05 son los textos publicados** (web y app) desde 2026-12-23 (D133): titular valeQR S.L. y teléfono, sin NIF, domicilio ni email; **no los ha revisado un asesor**. **03 y 04 siguen en borrador** con marcadores `[...]` y no se publican.
 
 | Documento | Para quién | Archivo |
 |---|---|---|
@@ -10,8 +10,6 @@
 | Registro de actividades de tratamiento (RAT) | Interno | [04-registro-actividades-tratamiento.md](04-registro-actividades-tratamiento.md) |
 | Aviso legal y política de cookies | Sitio web | [05-aviso-legal-y-cookies.md](05-aviso-legal-y-cookies.md) |
 
-Marcadores comunes: `[TITULAR]` nombre o razón social, `[NIF]`, `[DOMICILIO]`, `[EMAIL_PRIVACIDAD]` (por defecto `soporte@autoqr.com`), `[FECHA]`, `[VERSION]`.
+Marcadores de 03 y 04: `[TITULAR]`, `[NIF]`, `[DOMICILIO]`, `[EMAIL_PRIVACIDAD]`, `[FECHA]`, `[VERSION]`…
 
-Al publicar una versión nueva de términos o privacidad, incrementar `[VERSION]` y desplegar el cambio para que el sistema vuelva a pedir la aceptación.
-
-**Publicación en la web**: `valeQR-app` incluye copias de los documentos 01, 02 y 05 (`src/features/legal/content/`) y las sirve en `/legal/terms`, `/legal/privacy` y `/legal/notice` con un banner de borrador. Tras editar estos ficheros: `pnpm legal:sync` en `valeQR-app`, commit y despliegue (ver `valeQR-app/docs/legal.md`); retirar el banner solo cuando los revise un asesor.
+**Publicación**: web y app se cambian juntas. Editar aquí; en `valeQR-app`, `pnpm legal:sync` (`/legal/terms`, `/legal/privacy`, `/legal/notice`); en `valeQR-public`, llevar el mismo texto a `src/content/legal/`. Si cambian términos o privacidad, subir `TERMS_VERSION`/`PRIVACY_VERSION` al desplegar para que se vuelva a pedir la aceptación.
